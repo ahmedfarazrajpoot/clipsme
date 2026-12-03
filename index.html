@@ -6141,7 +6141,8 @@ function cmDownloadLinkClip(c,btn,watchUrl){
   btn.disabled=true;btn.textContent="Downloading…";
   var info=ytId?{plat:"YouTube",id:ytId,url:url,start:c.start,end:c.end,ratio:c.ratio||"9:16"}:{plat:c.platform||"Video",id:c.id||"",url:url,start:c.start,end:c.end,ratio:c.ratio||"9:16"};
   (window.__cmResolveWithConsent||window.__cmResolveVideo)(info,720).then(function(remote){
-    return window.__cmFetchBlob(remote.url).then(function(blob){
+    var blobPromise=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
+    return blobPromise.then(function(blob){
       if(remote&&remote.trimmed){
         var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
         downloadBlob(blob,expName);
@@ -7518,15 +7519,27 @@ var dlAllBusy=false;
   syncExtUI();
   try{
     var locH=window.location&&window.location.hostname;
-    if(!localStorage.getItem("cmExtractorUrl")&&(locH==="127.0.0.1"||locH==="localhost"||window.location.protocol==="file:")){
-      var autoBase="http://127.0.0.1:8787";
-      fetch(autoBase+"/health").then(function(r){return r.ok?r.json():null}).then(function(j){
-        if(j&&j.ok){
-          window.CM_EXTRACTOR_URL=autoBase;
-          if(inp&&!inp.value)inp.value=autoBase;
-          syncExtUI("<b style='color:var(--green)'>Local Extractor Server auto-connected!</b> yt-dlp: "+(j.ytdlp?"ready":"missing")+" · ffmpeg: "+(j.ffmpeg?"ready (exact trims &amp; 9:16 crop)":"missing")+". One-click ⬇ Download is active.",true);
-        }
+    var primaryExt=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl?window.CM_SITE_CONFIG.extractorUrl.trim():"")||"";
+    var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
+    if(savedExt){
+      fetch(savedExt.replace(/\/+$/,"")+"/health").then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(j&&j.ok){window.CM_EXTRACTOR_URL=savedExt;syncExtUI("<b style='color:var(--green)'>Extractor Server connected!</b> One-click ⬇ Download tries this first.",true)}
       }).catch(function(){});
+    }else if(primaryExt){
+      if(inp&&!inp.value)inp.value=primaryExt;
+      syncExtUI("Primary Extractor: <code>"+escapeHtml(primaryExt)+"</code> (tries first, then Cloudflare Worker, then free routes).");
+      fetch(primaryExt.replace(/\/+$/,"")+"/health").then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(j&&j.ok)syncExtUI("<b style='color:var(--green)'>Primary Extractor online!</b> (<code>"+escapeHtml(primaryExt)+"</code>). Tries first, then Worker, then free routes.",true);
+      }).catch(function(){
+        if(locH==="127.0.0.1"||locH==="localhost"||window.location.protocol==="file:"){
+          fetch("http://127.0.0.1:8787/health").then(function(r){return r.ok?r.json():null}).then(function(j){
+            if(j&&j.ok){
+              window.CM_EXTRACTOR_URL="http://127.0.0.1:8787";
+              syncExtUI("<b>Primary Render waking/unreachable</b> — local backup <code>http://127.0.0.1:8787</code> connected ✓ (Render tried first, then Worker, then free routes, then local backup).",true);
+            }
+          }).catch(function(){});
+        }
+      });
     }
   }catch(e){}
 })();
@@ -13617,7 +13630,7 @@ function detectLink(u){
    stay an OPTIONAL top-reliability extra, never a requirement. ---------- */
 /* Centralized production settings — paste your deployed HTTPS URLs here before publishing */
 window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
-  extractorUrl:"", /* e.g. "https://clipsme-extractor.onrender.com" or Cloudflare Tunnel URL */
+  extractorUrl:"https://clipsme-extractor.onrender.com", /* primary yt-dlp extractor URL */
   workerUrl:"",    /* optional custom *.workers.dev URL */
   youtubeApiKey:"" /* optional YouTube Data API v3 key for live Channel Stats */
 };
@@ -13841,40 +13854,66 @@ function cmResolveYtRelay(id,q){
  });
  return cmRace(tasks);
 }
-function cmBuildExtResult(base,info,q){
+function cmBuildExtUrl(base,info,q){
  var qStr="url="+encodeURIComponent(info.url||"")+"&quality="+q+"&stream=1";
  if(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start)qStr+="&start="+info.start.toFixed(2)+"&end="+info.end.toFixed(2);
  if(info.ratio||info.frame)qStr+="&ratio="+encodeURIComponent(info.ratio||info.frame);
- return{url:base.replace(/\/+$/,"")+"/download?"+qStr,title:"",trimmed:(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start),via:"ClipsMe extractor server"};
+ return base.replace(/\/+$/,"")+"/download?"+qStr;
+}
+function cmTryExtractor(base,info,q){
+ var cleanBase=String(base||"").trim().replace(/\/+$/,"");
+ if(!cleanBase)return Promise.reject(new Error("no extractor url"));
+ var healthMs=cleanBase.indexOf("127.0.0.1")>-1?1800:15000;
+ return cmFetchTO(cleanBase+"/health",{},healthMs).then(function(hr){
+  if(!hr.ok)throw new Error("extractor health http "+hr.status);
+  var dlUrl=cmBuildExtUrl(cleanBase,info,q);
+  return cmFetchTO(dlUrl,{},180000).then(function(r){
+   if(!r.ok)throw new Error("extractor download http "+r.status);
+   var cd="";try{cd=(r.headers&&r.headers.get)?(r.headers.get("content-disposition")||""):""}catch(e){}
+   var finalUrl=r.url||dlUrl;
+   return r.blob().then(function(b){
+    var t=(b&&b.type)||"";
+    if(!b||b.size<20000||/text\/html|application\/json/.test(t))throw new Error("extractor returned non-video");
+    var hasRange=(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start);
+    var serverTrimmed=hasRange&&cd.indexOf("clipsme-clip.mp4")>-1;
+    return{url:finalUrl,blob:b,title:"",trimmed:serverTrimmed,via:"ClipsMe extractor server ("+cleanBase+")"};
+   });
+  });
+ });
 }
 function cmResolveVideo(info,q){
  q=parseInt(q,10)||720;
- var dynExt=CM_DL_SERVER;try{if(!dynExt)dynExt=(window.CM_EXTRACTOR_URL||localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
- if(dynExt)return Promise.resolve(cmBuildExtResult(dynExt,info,q));
+ var tasks=[];
+ var seenExt={};
+ function addExt(u){
+  u=String(u||"").trim().replace(/\/+$/,"");
+  if(u&&!seenExt[u]){seenExt[u]=1;tasks.push(function(){return cmTryExtractor(u,info,q)})}
+ }
+ /* 1. Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor FIRST */
+ var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
+ if(savedExt)addExt(savedExt);
+ if(CM_DL_SERVER)addExt(CM_DL_SERVER);
+ if(window.CM_EXTRACTOR_URL&&window.CM_EXTRACTOR_URL.indexOf("127.0.0.1")===-1)addExt(window.CM_EXTRACTOR_URL);
+ /* 2. Cloudflare Worker SECOND */
+ cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
+ /* 3. Free public routes THIRD (Piped -> Invidious -> CORS Relay) */
+ if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
+  tasks.push(function(){return cmResolvePiped(info.id,q)});
+  tasks.push(function(){return cmResolveInvidious(info.id,q)});
+  tasks.push(function(){return cmResolveYtRelay(info.id,q)});
+ }
+ if(info.plat==="Vimeo"&&/^\d+$/.test(info.id||"")){
+  tasks.push(function(){return cmResolveVimeo(info.id,q)});
+ }
+ /* 4. Local dev extractor safety net on localhost/127.0.0.1 if cloud routes fail */
  var locH=(typeof location!=="undefined"&&location.hostname)||"";
- var probeLocal=(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:"))
-  ?cmFetchTO("http://127.0.0.1:8787/health",{},1500).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(j&&j.ok&&j.ytdlp){window.CM_EXTRACTOR_URL="http://127.0.0.1:8787";return cmBuildExtResult("http://127.0.0.1:8787",info,q)}
-    return null;
-   }).catch(function(){return null})
-  :Promise.resolve(null);
- return probeLocal.then(function(localRes){
-  if(localRes)return localRes;
-  var tasks=[];
-  cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
-  if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
-   tasks.push(function(){return cmResolvePiped(info.id,q)});
-   tasks.push(function(){return cmResolveInvidious(info.id,q)});
-   tasks.push(function(){return cmResolveYtRelay(info.id,q)});
-  }
-  if(info.plat==="Vimeo"&&/^\d+$/.test(info.id||"")){
-   tasks.push(function(){return cmResolveVimeo(info.id,q)});
-  }
-  if(!tasks.length)return Promise.reject(cmNoServerError());
-  var chain=cmTrySequence(tasks).catch(function(){throw cmNoServerError()});
-  var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},26000)});
-  return Promise.race([chain,deadline]);
- });
+ if(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:")){
+  addExt("http://127.0.0.1:8787");
+ }
+ if(!tasks.length)return Promise.reject(cmNoServerError());
+ var chain=cmTrySequence(tasks).catch(function(){throw cmNoServerError()});
+ var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},90000)});
+ return Promise.race([chain,deadline]);
 }
 /* One-tap consent, asked AT the download. The free public routes
    stay OFF by default and nothing is sent anywhere before consent; but
