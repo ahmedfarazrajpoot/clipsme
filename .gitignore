@@ -3,5 +3,6 @@ __pycache__/
 *.pyo
 *.zip
 /clipsme/
+/clipsme-extractor-clean/
 .DS_Store
 Thumbs.db
