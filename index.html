@@ -28,6 +28,11 @@
    only registered at the end of the page, slow phones miss it and the
    Download button looks dead. The download script at the bottom adopts
    window.__cmBIP and calls the real prompt from the button tap. */
+window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
+  extractorUrl:"https://clipsme-extractor.onrender.com", /* primary yt-dlp extractor URL */
+  workerUrl:"",    /* optional custom *.workers.dev URL */
+  youtubeApiKey:"" /* optional YouTube Data API v3 key for live Channel Stats */
+};
 window.__cmBIP=null;window.__cmInstalled=false;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__cmBIP=e;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
 window.addEventListener("appinstalled",function(){window.__cmInstalled=true;window.__cmBIP=null;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
