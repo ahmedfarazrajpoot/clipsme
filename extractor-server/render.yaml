@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: clipsme-extractor
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: PORT
+        value: "8787"
+      - key: ALLOWED_ORIGIN
+        value: "*"
+      - key: YTDLP_PROXY
+        sync: false
+      - key: YTDLP_COOKIES_FILE
+        sync: false

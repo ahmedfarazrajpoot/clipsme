@@ -1,0 +1,316 @@
+#!/usr/bin/env python3
+"""ClipsMe yt-dlp + FFmpeg Extractor Server.
+
+Provides /health, /info, /captions, and /download endpoints with CORS headers.
+Supports trimmed MP4 streaming (with optional 9:16 / 1:1 crop) when ffmpeg is
+installed, plus optional proxy (e.g. Cloudflare WARP socks5h://127.0.0.1:1080)
+and cookies.txt for YouTube bot-check mitigation.
+"""
+
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse, parse_qs
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from collections import defaultdict
+
+HOST = os.environ.get("HOST", "0.0.0.0")
+PORT = int(os.environ.get("PORT", "8787"))
+API_KEY = os.environ.get("EXTRACTOR_API_KEY", "").strip()
+COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
+PROXY_URL = os.environ.get("YTDLP_PROXY", "").strip()
+ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
+RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "30"))
+
+_rate_buckets = defaultdict(list)
+
+
+def _ytdlp_cmd_prefix():
+    exe = shutil.which("yt-dlp")
+    if exe:
+        return [exe]
+    if importlib.util.find_spec("yt_dlp") is not None:
+        return [sys.executable, "-m", "yt_dlp"]
+    return ["yt-dlp"]
+
+
+def _has_ytdlp() -> bool:
+    return bool(shutil.which("yt-dlp") or importlib.util.find_spec("yt_dlp") is not None)
+
+
+def _ffmpeg_bin():
+    return shutil.which("ffmpeg")
+
+
+def _base_cmd():
+    cmd = _ytdlp_cmd_prefix() + ["--no-playlist", "--no-warnings"]
+    if COOKIES_FILE and os.path.isfile(COOKIES_FILE):
+        cmd.extend(["--cookies", COOKIES_FILE])
+    if PROXY_URL:
+        cmd.extend(["--proxy", PROXY_URL])
+    return cmd
+
+
+def _valid_http_url(u: str) -> bool:
+    try:
+        parsed = urlparse(u)
+        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+    except Exception:
+        return False
+
+
+def _parse_vtt(vtt_text: str):
+    lines = []
+    ts_re = re.compile(r"(\d{1,2}:)?(\d{2}):(\d{2})[.,](\d{3})\s*-->")
+    cur_sec = None
+    buf = []
+
+    def flush():
+        if cur_sec is not None and buf:
+            clean = re.sub(r"<[^>]+>", "", " ".join(buf))
+            clean = re.sub(r"\s+", " ", clean).strip()
+            if clean and (not lines or lines[-1]["text"] != clean):
+                lines.append({"t": cur_sec, "text": clean})
+
+    for raw in vtt_text.splitlines():
+        s = raw.strip()
+        m = ts_re.search(s)
+        if m:
+            flush()
+            buf = []
+            h = int(m.group(1)[:-1]) if m.group(1) else 0
+            mi = int(m.group(2))
+            sec = int(m.group(3))
+            cur_sec = h * 3600 + mi * 60 + sec
+        elif not s:
+            flush()
+            buf = []
+            cur_sec = None
+        elif cur_sec is not None and not s.isdigit():
+            buf.append(s)
+    flush()
+    return lines
+
+
+class ExtractorHandler(BaseHTTPRequestHandler):
+    server_version = "ClipsMeExtractor/1.1"
+
+    def _cors_headers(self):
+        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
+        self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length")
+
+    def _json(self, code: int, payload: dict):
+        body = json.dumps(payload).encode("utf-8")
+        self.send_response(code)
+        self._cors_headers()
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def _send_mp4_file(self, path: str, filename: str):
+        size = os.path.getsize(path)
+        self.send_response(200)
+        self._cors_headers()
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Content-Length", str(size))
+        self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.end_headers()
+        with open(path, "rb") as f:
+            while True:
+                chunk = f.read(65536)
+                if not chunk:
+                    break
+                self.wfile.write(chunk)
+
+    def _check_auth_and_rate(self) -> bool:
+        if API_KEY:
+            got = self.headers.get("X-API-Key", "").strip()
+            if not got:
+                qs = parse_qs(urlparse(self.path).query)
+                got = (qs.get("key") or [""])[0].strip()
+            if got != API_KEY:
+                self._json(401, {"error": "unauthorized"})
+                return False
+        ip = self.client_address[0]
+        now = time.time()
+        bucket = [t for t in _rate_buckets[ip] if now - t < 60]
+        if len(bucket) >= RATE_LIMIT_PER_MIN:
+            _rate_buckets[ip] = bucket
+            self._json(429, {"error": "rate limit exceeded"})
+            return False
+        bucket.append(now)
+        _rate_buckets[ip] = bucket
+        return True
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self._cors_headers()
+        self.end_headers()
+
+    def do_GET(self):
+        parsed = urlparse(self.path)
+        qs = parse_qs(parsed.query)
+
+        if parsed.path == "/health":
+            self._json(200, {
+                "ok": True,
+                "ytdlp": _has_ytdlp(),
+                "ffmpeg": bool(_ffmpeg_bin()),
+                "proxy": bool(PROXY_URL),
+            })
+            return
+
+        if not self._check_auth_and_rate():
+            return
+
+        target = (qs.get("url") or [""])[0].strip()
+        if not _valid_http_url(target):
+            self._json(400, {"error": "valid http(s) url parameter required"})
+            return
+
+        if parsed.path == "/info":
+            self._handle_info(target)
+        elif parsed.path == "/captions":
+            lang = re.sub(r"[^a-zA-Z0-9_-]", "", (qs.get("lang") or ["en"])[0]) or "en"
+            self._handle_captions(target, lang)
+        elif parsed.path == "/download":
+            q_str = (qs.get("quality") or ["720"])[0]
+            q = int(q_str) if q_str.isdigit() else 720
+            start_s = (qs.get("start") or [""])[0].strip()
+            end_s = (qs.get("end") or [""])[0].strip()
+            ratio = (qs.get("ratio") or [""])[0].strip()
+            stream_mode = (qs.get("stream") or ["1"])[0] == "1"
+            start = float(start_s) if re.match(r"^\d+(\.\d+)?$", start_s) else None
+            end = float(end_s) if re.match(r"^\d+(\.\d+)?$", end_s) else None
+            self._handle_download(target, max(144, min(2160, q)), start, end, ratio, stream_mode)
+        else:
+            self._json(404, {"error": "not found"})
+
+    def _handle_info(self, target: str):
+        cmd = _base_cmd() + ["--dump-single-json", "--skip-download", target]
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+            if res.returncode != 0:
+                self._json(502, {"error": res.stderr.strip()[:300] or "yt-dlp failed"})
+                return
+            info = json.loads(res.stdout)
+            dur = int(round(info.get("duration") or 0))
+            self._json(200, {
+                "id": info.get("id", ""),
+                "title": info.get("title", ""),
+                "duration": dur,
+                "lengthSeconds": dur,
+                "thumbnail": info.get("thumbnail", ""),
+                "uploader": info.get("uploader", ""),
+            })
+        except subprocess.TimeoutExpired:
+            self._json(504, {"error": "yt-dlp info timed out"})
+        except Exception as exc:
+            self._json(500, {"error": str(exc)})
+
+    def _handle_captions(self, target: str, lang: str):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            out_tpl = os.path.join(tmpdir, "sub")
+            cmd = _base_cmd() + [
+                "--skip-download",
+                "--write-subs",
+                "--write-auto-subs",
+                "--sub-langs",
+                f"{lang},en.*",
+                "--sub-format",
+                "vtt",
+                "-o",
+                out_tpl,
+                target,
+            ]
+            try:
+                subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+                vtts = [f for f in os.listdir(tmpdir) if f.endswith(".vtt")]
+                if not vtts:
+                    self._json(404, {"error": "no captions found", "lines": []})
+                    return
+                vtt_path = os.path.join(tmpdir, vtts[0])
+                vtt_text = open(vtt_path, "r", encoding="utf-8", errors="replace").read()
+                lines = _parse_vtt(vtt_text)
+                self._json(200, {"lang": lang, "lines": lines})
+            except subprocess.TimeoutExpired:
+                self._json(504, {"error": "caption extraction timed out"})
+            except Exception as exc:
+                self._json(500, {"error": str(exc)})
+
+    def _handle_download(self, target: str, quality: int, start, end, ratio: str, stream_mode: bool):
+        ffmpeg = _ffmpeg_bin()
+        # If trim range is requested (or stream_mode=1), download & stream MP4 directly with CORS *
+        if stream_mode:
+            with tempfile.TemporaryDirectory() as tmpdir:
+                raw_out = os.path.join(tmpdir, "source.mp4")
+                final_out = os.path.join(tmpdir, "clip.mp4")
+                fmt = f"bestvideo[ext=mp4][height<={quality}]+bestaudio[ext=m4a]/best[ext=mp4][height<={quality}]/best"
+                cmd = _base_cmd() + ["-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
+                if start is not None and end is not None and end > start:
+                    cmd.extend(["--download-sections", f"*{start:.2f}-{end:.2f}"])
+                    if ffmpeg:
+                        cmd.append("--force-keyframes-at-cuts")
+                cmd.append(target)
+                try:
+                    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+                    src_file = raw_out if os.path.isfile(raw_out) else None
+                    if not src_file:
+                        # yt-dlp may write .webm/.mkv if merge wasn't needed
+                        cands = [os.path.join(tmpdir, f) for f in os.listdir(tmpdir)]
+                        src_file = cands[0] if cands else None
+                    if res.returncode != 0 or not src_file:
+                        self._json(502, {"error": res.stderr.strip()[:300] or "yt-dlp download failed"})
+                        return
+                    if ffmpeg and (ratio in ("9:16", "1:1") or not src_file.endswith(".mp4")):
+                        vf = []
+                        if ratio == "9:16":
+                            vf.append("crop=if(gt(iw/ih\\,9/16)\\,ih*9/16\\,iw):if(gt(iw/ih\\,9/16)\\,ih\\,iw*16/9):(iw-ow)/2:(ih-oh)/2,scale=1080:1920,setsar=1")
+                        elif ratio == "1:1":
+                            vf.append("crop=min(iw\\,ih):min(iw\\,ih),scale=720:720,setsar=1")
+                        ff_cmd = [ffmpeg, "-y", "-i", src_file]
+                        if vf:
+                            ff_cmd.extend(["-vf", ",".join(vf)])
+                        ff_cmd.extend(["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart", final_out])
+                        ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
+                        if ff_res.returncode == 0 and os.path.isfile(final_out):
+                            self._send_mp4_file(final_out, "clipsme-clip.mp4")
+                            return
+                    self._send_mp4_file(src_file, "clipsme-clip.mp4")
+                    return
+                except subprocess.TimeoutExpired:
+                    self._json(504, {"error": "download timed out"})
+                    return
+                except Exception as exc:
+                    self._json(500, {"error": str(exc)})
+                    return
+
+        fmt = f"best[ext=mp4][height<={quality}]/best[height<={quality}]/best"
+        cmd = _base_cmd() + ["-f", fmt, "--get-url", "--get-title", target]
+        try:
+            res = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
+            lines = [ln.strip() for ln in res.stdout.splitlines() if ln.strip()]
+            stream_url = next((ln for ln in reversed(lines) if ln.startswith("http")), "")
+            title = lines[0] if len(lines) > 1 and not lines[0].startswith("http") else ""
+            if res.returncode != 0 or not stream_url:
+                self._json(502, {"error": res.stderr.strip()[:300] or "no direct stream URL resolved"})
+                return
+            self._json(200, {"url": stream_url, "title": title, "quality": quality})
+        except subprocess.TimeoutExpired:
+            self._json(504, {"error": "download resolve timed out"})
+        except Exception as exc:
+            self._json(500, {"error": str(exc)})
+
+
+if __name__ == "__main__":
+    print(f"ClipsMe extractor listening on http://{HOST}:{PORT}")
+    ThreadingHTTPServer((HOST, PORT), ExtractorHandler).serve_forever()
