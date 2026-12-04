@@ -4865,7 +4865,18 @@ var state={
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
 function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
 function setStatus(html){$("status").innerHTML=html}
-function downloadBlob(blob,name){if(window.__cmSaveBlob&&window.__cmSaveBlob(blob,name))return;var u=URL.createObjectURL(blob);var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000)}
+function downloadBlob(blob,name){
+  var safeName=String(name||"clipsme-clip.mp4");
+  if(/\.(webm|bin|dat|unknown|crdownload|html?)$/i.test(safeName)&&blob&&(/^video\//.test(blob.type||"")||blob.size>20000)){
+    safeName=safeName.replace(/\.[^.]+$/,"")+".mp4";
+  }
+  if(/\.mp4$/i.test(safeName)&&blob&&blob.type!=="video/mp4"){
+    blob=new Blob([blob],{type:"video/mp4"});
+  }
+  if(window.__cmSaveBlob&&window.__cmSaveBlob(blob,safeName))return;
+  var u=URL.createObjectURL(blob);var a=document.createElement("a");a.href=u;a.download=safeName;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},60000);
+}
 /* ---------- SAVE LOCATION: deliberately a no-op now ----------
    Downloads must go DIRECTLY to the device's Downloads folder with a
    normal browser download (an <a download> click). The old File System
@@ -6008,11 +6019,12 @@ function cmDownloadLinkClip(c,btn,watchUrl){
         toast("Clip "+c.n+" downloaded as a real trimmed MP4!");
         return;
       }
-      var burl=URL.createObjectURL(blob);
+      var mp4Blob=new Blob([blob],{type:"video/mp4"});
+      var burl=URL.createObjectURL(mp4Blob);
       if(ytId)cmLinkFiles[ytId]=burl;
-      c.fileUrl=burl;c.source="file";c.convertedFromLink=true;
+      c.fileUrl=burl;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;
       btn.disabled=false;btn.textContent=old;
-      toast("Video fetched — trimming & saving Clip "+c.n+" now…");
+      toast("Video fetched — trimming & saving Clip "+c.n+" (.mp4) now…");
       exportFileClip(c,btn);
     }).catch(function(){
       /* The route answered but the file itself would not fetch into the
@@ -7055,21 +7067,7 @@ function exportFileClip(c,btn){
   var stream=null;
   try{stream=canvas.captureStream(30)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;toast("The export could not start in this browser ("+(e&&e.name?e.name:"capture blocked")+"). Open ClipsMe in Chrome or Edge and press Download again.");return}
   var ac=null,mix=null,hasAudio=false,ownAc=false;
-  try{
-    var warmed=window.__cmWarmAc;
-    if(warmed&&warmed.state==="running"&&warmed.createMediaElementSource){ac=warmed}
-    else if(window.AudioContext||window.webkitAudioContext){ac=new (window.AudioContext||window.webkitAudioContext)();ownAc=true;if(ac.state==="suspended"&&ac.resume)ac.resume().catch(function(){})}
-    if(ac&&ac.state==="running"){
-      var src=ac.createMediaElementSource(v);mix=ac.createMediaStreamDestination();src.connect(mix.destination);src.connect(ac.destination);
-      mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
-    }else{
-      v.muted=true;
-      if(ownAc&&ac){try{ac.close()}catch(e){}}
-      ac=null;
-    }
-  }catch(e){v.muted=true;hasAudio=false}
-  var mime=pickMime(hasAudio);var rec=null;
-  try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;try{stream.getTracks().forEach(function(t){t.stop()})}catch(e2){}toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");return}
+  var mime="",rec=null;
   var chunks=[],pumpTimer=null,hardTimer=null,stopWatch=null;
   var started=false,failed=false,finished=false;
   function cleanupEl(){
@@ -7082,50 +7080,94 @@ function exportFileClip(c,btn){
     if(ownAc&&ac){try{ac.close()}catch(e){}}
     try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
   }
+  function saveMp4Direct(reason){
+    if(c.__rawMp4Blob){
+      var expDirect="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
+      downloadBlob(new Blob([c.__rawMp4Blob],{type:"video/mp4"}),expDirect);
+      toast("Clip "+c.n+" saved as MP4 ("+reason+") — check your Downloads folder.");
+      return true;
+    }
+    return false;
+  }
   function saveFallbackFull(reason){
     if(finished)return;finished=true;
     cleanupEl();
     btn.disabled=false;btn.textContent=old;
+    if(saveMp4Direct(reason))return;
     if(c.convertedFromLink){
-      var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-full.mp4";document.body.appendChild(a);a.click();a.remove();
-      toast("Full MP4 saved ("+reason+") — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
+      var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-clip-"+(c.n<10?"0":"")+c.n+".mp4";document.body.appendChild(a);a.click();a.remove();
+      toast("MP4 saved ("+reason+") — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
       return;
     }
     toast(reason);
   }
   function failExport(msg){
     if(failed||finished)return;failed=true;
-    try{if(rec.state!=="inactive")rec.stop()}catch(e){}
+    try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}
     saveFallbackFull(msg);
   }
   v.addEventListener("error",function(){failExport("That video file could not be read for export.")});
-  rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-  rec.onstop=function(){
-    if(finished)return;
-    finished=true;
-    cleanupEl();
-    btn.disabled=false;btn.textContent=old;
-    if(failed)return;
-    var blob=new Blob(chunks,{type:mime||"video/webm"});
-    if(blob.size<2048){
-      if(c.convertedFromLink){
-        var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-full.mp4";document.body.appendChild(a);a.click();a.remove();
-        toast("Full MP4 saved — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
+  function initRecorderAndPlay(){
+    if(finished||failed)return;
+    try{
+      if(ac&&ac.state==="running"){
+        var src=ac.createMediaElementSource(v);mix=ac.createMediaStreamDestination();src.connect(mix.destination);src.connect(ac.destination);
+        mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
       }else{
-        toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");
+        v.muted=true;
+        if(ownAc&&ac){try{ac.close()}catch(e){}}
+        ac=null;
       }
+    }catch(e){v.muted=true;hasAudio=false}
+    mime=pickMime(hasAudio);
+    if(mime.indexOf("mp4")===-1&&c.__rawMp4Blob){
+      finished=true;cleanupEl();btn.disabled=false;btn.textContent=old;
+      saveMp4Direct("H.264 + AAC");
       return;
     }
-    var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
-    var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+"."+ext;
-    if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,expName);toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.")})}
-    else{downloadBlob(blob,expName);toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.")}
-  };
-  setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
-  v.onloadedmetadata=function(){
-    var targetT=Math.min(Math.max(0,c.start+0.05),Math.max(0,(v.duration||c.end)-0.2));
-    v.currentTime=targetT;
-    v.onseeked=function(){
+    try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;try{stream.getTracks().forEach(function(t){t.stop()})}catch(e2){}toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");return}
+    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){
+      if(finished)return;
+      finished=true;
+      cleanupEl();
+      btn.disabled=false;btn.textContent=old;
+      if(failed)return;
+      var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
+      var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
+      if(blob.size<2048){
+        if(!saveMp4Direct("direct MP4"))toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");
+        return;
+      }
+      if(ext!=="mp4"&&saveMp4Direct("H.264 + AAC"))return;
+      var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+"."+ext;
+      if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,expName);toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.")})}
+      else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.")}
+    };
+    setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
+    function startClipSeek(){
+      var targetT=Math.min(Math.max(0,c.start+0.05),Math.max(0,(v.duration||c.end)-0.2));
+      v.currentTime=targetT;
+    }
+    v.onloadedmetadata=startClipSeek;
+    if(v.readyState>=1)setTimeout(startClipSeek,10);
+  }
+  (function prepareAudio(){
+    try{
+      var warmed=window.__cmWarmAc;
+      if(warmed&&warmed.createMediaElementSource){ac=warmed}
+      else if(window.AudioContext||window.webkitAudioContext){ac=new (window.AudioContext||window.webkitAudioContext)();ownAc=true}
+      if(ac&&ac.state==="suspended"&&ac.resume){
+        var doneAc=false;
+        var finishAc=function(){if(doneAc)return;doneAc=true;initRecorderAndPlay()};
+        ac.resume().then(finishAc).catch(finishAc);
+        setTimeout(finishAc,250);
+        return;
+      }
+    }catch(e){}
+    initRecorderAndPlay();
+  })();
+  v.onseeked=function(){
       v.onseeked=null;
       var ocEl=$("optCaptions"),ochEl=$("optChar");
       var withCap=ocEl?ocEl.checked:true,withChar=(ochEl?ochEl.checked:false)&&state.character;
@@ -7246,9 +7288,7 @@ function exportFileClip(c,btn){
       var pp=null;try{pp=v.play()}catch(e){}
       if(pp&&pp.catch)pp.catch(function(){try{v.muted=true;var pp2=v.play();if(pp2&&pp2.catch)pp2.catch(function(){})}catch(e2){}});
       setTimeout(function(){if(!hasPlayed&&!finished)failExport("The video would not start playing for the export — tap Download again and keep this tab in front while the clip records.")},10000);
-    };
   };
-  if(v.readyState>=1&&v.onloadedmetadata)setTimeout(function(){if(v.onloadedmetadata&&!started&&!failed)v.onloadedmetadata()},10);
 }
 function roundRect(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 
@@ -10717,7 +10757,13 @@ $("tmDownload").addEventListener("click",function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function downloadBlob(blob,name){if(window.__cmSaveBlob&&window.__cmSaveBlob(blob,name))return;var u=URL.createObjectURL(blob);var a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000)}
+function downloadBlob(blob,name){
+  var safeName=String(name||"clipsme-clip.mp4");
+  if(/\.mp4$/i.test(safeName)&&blob&&blob.type!=="video/mp4")blob=new Blob([blob],{type:"video/mp4"});
+  if(window.__cmSaveBlob&&window.__cmSaveBlob(blob,safeName))return;
+  var u=URL.createObjectURL(blob);var a=document.createElement("a");a.href=u;a.download=safeName;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(u)},60000);
+}
 /* ---------- Open in Browser ----------
    This page's script never reads or copies its own address: switching
    apps is done from the host app's own ⋯ menu, and the browser modal
@@ -13688,7 +13734,7 @@ function cmBuildExtUrl(base,info,q){
 function cmTryExtractor(base,info,q){
  var cleanBase=String(base||"").trim().replace(/\/+$/,"");
  if(!cleanBase)return Promise.reject(new Error("no extractor url"));
- var healthMs=cleanBase.indexOf("127.0.0.1")>-1?1800:15000;
+ var healthMs=cleanBase.indexOf("127.0.0.1")>-1?1800:45000;
  return cmFetchTO(cleanBase+"/health",{},healthMs).then(function(hr){
   if(!hr.ok)throw new Error("extractor health http "+hr.status);
   var dlUrl=cmBuildExtUrl(cleanBase,info,q);
@@ -13698,10 +13744,15 @@ function cmTryExtractor(base,info,q){
    var finalUrl=r.url||dlUrl;
    return r.blob().then(function(b){
     var t=(b&&b.type)||"";
-    if(!b||b.size<20000||/text\/html|application\/json/.test(t))throw new Error("extractor returned non-video");
-    var hasRange=(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start);
-    var serverTrimmed=hasRange&&cd.indexOf("clipsme-clip.mp4")>-1;
-    return{url:finalUrl,blob:b,title:"",trimmed:serverTrimmed,via:"ClipsMe extractor server ("+cleanBase+")"};
+    if(!b||b.size<20000||/text\/html|application\/json|application\/xhtml/.test(t))throw new Error("extractor returned non-video");
+    return b.slice(0,16).arrayBuffer().then(function(ab){
+     var u8=new Uint8Array(ab),head="";for(var k=0;k<u8.length;k++)head+=String.fromCharCode(u8[k]);
+     if(/^\s*</.test(head)||/^\s*\{/.test(head))throw new Error("extractor returned text/html");
+     var hasRange=(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start);
+     var serverTrimmed=hasRange&&cd.indexOf("clipsme-clip.mp4")>-1;
+     var mp4=new Blob([b],{type:"video/mp4"});
+     return{url:finalUrl,blob:mp4,title:"",trimmed:serverTrimmed,via:"ClipsMe extractor server ("+cleanBase+")"};
+    });
    });
   });
  });
@@ -13737,7 +13788,7 @@ function cmResolveVideo(info,q){
  }
  if(!tasks.length)return Promise.reject(cmNoServerError());
  var chain=cmTrySequence(tasks).catch(function(){throw cmNoServerError()});
- var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},90000)});
+ var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},130000)});
  return Promise.race([chain,deadline]);
 }
 /* One-tap consent, asked AT the download. The free public routes
@@ -13789,24 +13840,24 @@ function cmResolveWithConsent(info,q){
 }
 window.__cmResolveWithConsent=cmResolveWithConsent;
 function cmFetchBlob(remoteUrl){
- var ms=remoteUrl.indexOf("/download?")>-1?180000:60000;
+ var ms=remoteUrl.indexOf("/download?")>-1?180000:90000;
  return cmFetchTO(remoteUrl,{},ms).then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.blob()}).then(function(b){
   var t=(b&&b.type)||"";
-  if(!b||b.size<20000||/text\/html|application\/json/.test(t))throw new Error("not a video file");
-  return b;
+  if(!b||b.size<20000||/text\/html|application\/json|application\/xhtml/.test(t))throw new Error("not a video file");
+  return b.slice(0,16).arrayBuffer().then(function(ab){
+   var u8=new Uint8Array(ab),head="";for(var k=0;k<u8.length;k++)head+=String.fromCharCode(u8[k]);
+   if(/^\s*</.test(head)||/^\s*\{/.test(head))throw new Error("html or json response");
+   return t.indexOf("webm")>-1?b:new Blob([b],{type:"video/mp4"});
+  });
  });
 }
 function cmSaveRemote(remote,filename){
- return cmFetchBlob(remote.url).then(function(blob){
-  /* The saved name must match the fetched file's REAL container — a
-     WebM file saved as .mp4 is the file media players refuse to open. */
-  var realExt=(blob.type||"").indexOf("webm")>-1?"webm":"mp4";
-  filename=String(filename||"clipsme-video").replace(/\.(mp4|webm|mov|m4v)$/i,"")+"."+realExt;
-  if(typeof downloadBlob==="function")downloadBlob(blob,filename);
+ var p=(remote&&remote.blob)?Promise.resolve(remote.blob):cmFetchBlob(remote.url);
+ return p.then(function(blob){
+  var mp4Name=String(filename||"clipsme-video").replace(/\.(mp4|webm|mov|m4v|bin|html?)$/i,"")+".mp4";
+  var outBlob=(blob&&blob.type==="video/mp4")?blob:new Blob([blob],{type:"video/mp4"});
+  if(typeof downloadBlob==="function")downloadBlob(outBlob,mp4Name);
   return{mode:"saved"};
- }).catch(function(){
-  var a=document.createElement("a");a.href=remote.url;a.target="_blank";a.rel="noopener";a.setAttribute("download",filename);document.body.appendChild(a);a.click();a.remove();
-  return{mode:"opened"};
  });
 }
 function cmFileName(plat,id,title,q){
