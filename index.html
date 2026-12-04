@@ -6011,9 +6011,8 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       if(ytId)cmLinkFiles[ytId]=burl;
       c.fileUrl=burl;c.source="file";c.convertedFromLink=true;
       btn.disabled=false;btn.textContent=old;
-      toast("Video fetched — saving Clip "+c.n+" now…");
+      toast("Video fetched — trimming & saving Clip "+c.n+" now…");
       exportFileClip(c,btn);
-      if(state.clips&&state.clips.indexOf(c)>=0)setTimeout(function(){renderClips()},600);
     }).catch(function(){
       /* The route answered but the file itself would not fetch into the
          page (CORS): save the route's file directly instead — still one
@@ -7185,8 +7184,8 @@ function exportFileClip(c,btn){
       v.addEventListener("playing",beginExport);
       if(ac&&ac.resume){try{ac.resume()}catch(e){}}
       var pp=null;try{pp=v.play()}catch(e){}
-      if(pp&&pp.catch)pp.catch(function(){});
-      setTimeout(function(){if(!hasPlayed)failExport("The video would not start playing for the export — tap Download again and keep this tab in front while the clip records.")},6000);
+      if(pp&&pp.catch)pp.catch(function(){try{v.muted=true;var pp2=v.play();if(pp2&&pp2.catch)pp2.catch(function(){})}catch(e2){}});
+      setTimeout(function(){if(!hasPlayed)failExport("The video would not start playing for the export — tap Download again and keep this tab in front while the clip records.")},10000);
     };
   };
 }
