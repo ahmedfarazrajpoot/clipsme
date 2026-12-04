@@ -1268,6 +1268,12 @@ html[data-theme="light"] .toast{background:#ffffff;color:#111111;border:1px soli
 html[data-theme="light"] .lib-toolbar{background:#f8f7f4;border-color:rgba(201,162,39,.40)}
 html[data-theme="light"] .mobile-nav{background:#ffffff;border-top:1px solid rgba(201,162,39,.45);box-shadow:0 -10px 26px rgba(17,17,17,.08)}
 html[data-theme="light"] .mobile-nav a{color:#111111}
+.ext-hdr-pill{cursor:pointer;font-family:inherit;min-height:40px;padding:6px 13px;font-size:.73rem;white-space:nowrap;transition:transform .2s ease,border-color .2s ease}
+.ext-hdr-pill:hover{transform:translateY(-1px)}
+html[data-theme="light"] .pill{background:#ffffff;box-shadow:0 4px 12px rgba(17,17,17,.06)}
+html[data-theme="light"] .pill.ok{color:#176524;border-color:rgba(23,101,36,.45);background:#f3fbf4}
+html[data-theme="light"] .pill.warn{color:#8a6209;border-color:rgba(201,162,39,.55);background:#fffdf6}
+html[data-theme="light"] .pill.off{color:#9e1c1c;border-color:rgba(158,28,28,.45);background:#fff5f5}
 /* Touch devices: no sticky tilt/lift (a hover state must never trap a card) */
 @media(hover:none){.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side,html[data-theme="light"] .soc-pill{transition:none}.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover,.btn:hover,.btn:active,.btn.ghost:hover,.btn.ghost:active{transform:none}}
@@ -1281,6 +1287,7 @@ html[data-theme="light"] .mobile-nav a{color:#111111}
   <div class="wrap topbar-in">
     <a class="brand" href="#top">CLIPS<span>ME</span></a>
     <div class="header-actions">
+    <button type="button" class="pill warn ext-hdr-pill" id="hdrExtStatus" title="ClipsMe Extractor server status — click to re-check or wake">Waking Extractor…</button>
     <button type="button" class="open-browser-btn" id="openBrowserBtn" aria-label="How to open ClipsMe in your real browser">↗ Open in Browser</button>
     <button type="button" class="download-top-btn" id="downloadAppBtn" aria-label="Download and install the ClipsMe app">⬇ Download App</button>
     <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch between light and dark mode" aria-pressed="false">☀ Light Mode</button>
@@ -1487,6 +1494,7 @@ html[data-theme="light"] .mobile-nav a{color:#111111}
   <div class="sec-head"><h2>Studio</h2><p>Paste a link or upload a file, press <b style="color:var(--gold2)">Get Clips</b> — done. Your clips appear in the Library right below.</p></div>
 
   <div class="panel">
+    <div class="status" id="studioExtReady" style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>⏳ Waking ClipsMe Extractor (<code>clipsme-extractor.onrender.com</code>)… Studio will show ready automatically.</span></div>
     <div class="tabs" role="tablist" aria-label="Source">
       <button class="tab" id="tab-yt" role="tab" aria-selected="true">Paste a YouTube Link</button>
       <button class="tab" id="tab-upload" role="tab" aria-selected="false">Upload a Video File</button>
@@ -1776,16 +1784,16 @@ html[data-theme="light"] .mobile-nav a{color:#111111}
   <div class="panel" id="extServerPanel" hidden style="padding:16px 18px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="color:var(--gold2)">YouTube / Platform MP4 Download Server (yt-dlp + FFmpeg)</b>
-      <span class="pill idle" id="extServerPill">not configured</span>
+      <span class="pill warn" id="extServerPill">Waking Extractor…</span>
     </div>
-    <p style="color:var(--muted);font-size:.88rem;margin:6px 0 10px">YouTube blocks direct browser downloads from static sites. Run <code>extractor-server/server.py</code> locally (<code>http://127.0.0.1:8787</code>) or on a free VPS (Oracle Always Free / Fly.io), paste its address below, and <b>⬇ Download</b> will fetch real trimmed MP4 clips directly.</p>
+    <p style="color:var(--muted);font-size:.88rem;margin:6px 0 10px">ClipsMe uses our built-in Extractor Server (<code>https://clipsme-extractor.onrender.com</code>) automatically on every Download. You can also connect a local or custom <code>extractor-server/server.py</code> address below if needed.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input type="url" id="extServerUrl" placeholder="http://127.0.0.1:8787 or https://your-extractor-domain" style="flex:1;min-width:220px" aria-label="Extractor server URL">
+      <input type="url" id="extServerUrl" placeholder="https://clipsme-extractor.onrender.com" style="flex:1;min-width:220px" aria-label="Extractor server URL">
       <button class="btn small" id="extServerSave" type="button">Save &amp; Test</button>
       <button class="btn small ghost" id="extServerClear" type="button">Clear</button>
       <button class="btn small ghost" id="dlClipSheetBtn" type="button">⬇ Clip Sheet + Commands (.txt)</button>
     </div>
-    <div class="status" id="extServerStatus" style="margin-top:10px">No extractor server connected yet — link clips still play in-page, and you can download the Clip Sheet + yt-dlp/FFmpeg commands anytime.</div>
+    <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor.onrender.com</code>)… Downloads try it first automatically.</div>
   </div>
   <div class="status" id="dlAllStatus" hidden></div>
   <div id="libSuggest"></div>
@@ -6173,15 +6181,20 @@ function cmDownloadLinkClip(c,btn,watchUrl){
     }
     var stBox=$("dlAllStatus");
     var srvErr=String(window.__cmLastResolveError||"").trim();
+    var hasCfgExt=!!((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||window.CM_EXTRACTOR_URL);
     if(stBox){
       stBox.hidden=false;
-      if(srvErr){
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — server replied: <code>"+srvErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})+"</code>.<br><b>Fix:</b> Make sure <code>extractor-server/server.py</code> (<code>http://127.0.0.1:8787</code>) is running locally, or add <code>YTDLP_COOKIES_FILE</code> / <code>YTDLP_PROXY</code> on Render for bot-checked YouTube videos.";
+      if(hasCfgExt){
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b>"+(srvErr?(" — server replied: <code>"+srvErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})+"</code>."):" — Render may still be waking up or YouTube temporarily blocked this video.")+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
+        var rBtn=$("cmRetryClipDl");
+        if(rBtn)rBtn.addEventListener("click",function(){stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
+        var pBtn=$("cmTryPublicRoutesBtn");
+        if(pBtn)pBtn.addEventListener("click",function(){if(typeof window.__cmSetFreeRoutesOptIn==="function")window.__cmSetFreeRoutesOptIn(true);stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
       }else{
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — YouTube blocks browser downloads without an Extractor Server. <br><b>Fix in 1 step:</b> click <b>⚙ Download Server</b> above and connect <code>extractor-server/server.py</code> (<code>http://127.0.0.1:8787</code> or free VPS), OR download the <b>Clip Sheet + yt-dlp/FFmpeg Commands (.txt)</b>, OR upload the video file in Studio.";
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or upload the video file in Studio.";
       }
     }
-    toast(srvErr?("Extractor replied: "+srvErr.slice(0,95)):"No Extractor Server connected — see Download Server options in My Clips.");
+    toast(srvErr?("Extractor replied: "+srvErr.slice(0,95)):(hasCfgExt?"Extractor did not answer — press Retry.":"Download could not start — press Retry."));
   });
 }
 window.__cmDownloadLinkClip=cmDownloadLinkClip;
@@ -7552,38 +7565,80 @@ var dlAllBusy=false;
   });
 })();
 
-/* ---------- MY CLIPS: Extractor Server UI + Clip Sheet (.txt) ---------- */
+/* ---------- MY CLIPS: Extractor Server UI, Auto-Wake & Clip Sheet (.txt) ---------- */
 (function(){
   var tog=$("extToggleBtn"),panel=$("extServerPanel"),inp=$("extServerUrl"),pill=$("extServerPill"),st=$("extServerStatus");
   var saveB=$("extServerSave"),clrB=$("extServerClear"),sheetB=$("dlClipSheetBtn");
+  var hdrPill=$("hdrExtStatus"),studioReady=$("studioExtReady");
+  var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
+  function getPrimaryExt(){
+    return ((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?String(window.CM_SITE_CONFIG.extractorUrl).trim().replace(/\/+$/,""):"")||DEFAULT_EXT;
+  }
+  function fetchWithTO(url,ms){
+    if(window.AbortController){
+      var ac=new AbortController(),to=setTimeout(function(){try{ac.abort()}catch(e){}},ms||18000);
+      return fetch(url,{cache:"no-store",signal:ac.signal}).then(function(r){clearTimeout(to);return r}).catch(function(e){clearTimeout(to);throw e});
+    }
+    return fetch(url,{cache:"no-store"});
+  }
+  function setAllStatus(state,msg,showRetry){
+    if(hdrPill){
+      hdrPill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn")+" ext-hdr-pill";
+      hdrPill.textContent=state==="ok"?"Extractor Connected ✓":state==="off"?"Extractor Asleep — Retry":"Waking Extractor…";
+    }
+    if(pill){
+      pill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn");
+      pill.textContent=state==="ok"?"Extractor Connected ✓":state==="off"?"Needs Retry":"Waking Extractor…";
+    }
+    if(studioReady){
+      if(state==="ok"){
+        studioReady.innerHTML="<span><b style='color:var(--green)'>✓ Studio Ready</b> · <b>Extractor Connected ✓</b> — paste any YouTube link below and press <b>Get Clips</b>.</span>";
+      }else if(showRetry){
+        studioReady.innerHTML="<span><b>Extractor server did not answer yet</b> — click Retry to wake <code>"+escapeHtml(getPrimaryExt())+"</code>.</span><button class='btn small' type='button' id='studioExtRetry'>↻ Retry</button>";
+        var sr=$("studioExtRetry");if(sr)sr.addEventListener("click",function(){window.__cmWakeExtractor(true)});
+      }else{
+        studioReady.innerHTML="<span>⏳ "+escapeHtml(msg||"Waking ClipsMe Extractor… Studio will show ready automatically.")+"</span>";
+      }
+    }
+    if(st){
+      if(showRetry){
+        st.innerHTML=msg+" <button class='btn small' type='button' id='extRetryBtn' style='margin-left:8px'>↻ Retry</button>";
+        var er=$("extRetryBtn");if(er)er.addEventListener("click",function(){window.__cmWakeExtractor(true)});
+      }else if(msg){
+        st.innerHTML=msg;
+      }
+    }
+  }
   function syncExtUI(msg,ok){
-    var cur="";try{cur=localStorage.getItem("cmExtractorUrl")||""}catch(e){}
-    if(inp&&!inp.value&&cur)inp.value=cur;
-    if(pill){pill.className="pill "+(ok===true?"ok":ok===false?"off":cur?"warn":"idle");pill.textContent=ok===true?"connected ✓":ok===false?"unreachable":cur?"saved (untested)":"not configured"}
-    if(st&&msg)st.innerHTML=msg;
+    var cur="";try{cur=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
+    var active=cur||getPrimaryExt();
+    if(inp&&!inp.value)inp.value=active;
+    if(ok===true)setAllStatus("ok",msg||"<b style='color:var(--green)'>Extractor Connected ✓</b> — <code>"+escapeHtml(active)+"</code> is live and tried first on every Download.");
+    else if(ok===false)setAllStatus("off",msg||"Could not wake extractor.",true);
+    else setAllStatus("warn",msg||"⏳ Waking Extractor Server (<code>"+escapeHtml(active)+"</code>)…");
   }
   if(tog&&panel)tog.addEventListener("click",function(){
     panel.hidden=!panel.hidden;
     tog.setAttribute("aria-expanded",panel.hidden?"false":"true");
   });
+  if(hdrPill)hdrPill.addEventListener("click",function(){
+    if(window.__cmExtractorConnected)toast("Extractor Connected ✓ ("+(window.CM_EXTRACTOR_URL||getPrimaryExt())+")");
+    else{toast("Waking Extractor Server…");window.__cmWakeExtractor(true)}
+  });
   if(saveB)saveB.addEventListener("click",function(){
     var u=(inp?inp.value:"").trim().replace(/\/+$/,"");
-    if(!/^https?:\/\//.test(u)){syncExtUI("<b>Invalid URL:</b> paste e.g. <code>http://127.0.0.1:8787</code> or your HTTPS VPS URL.",false);return}
+    if(!/^https?:\/\//.test(u)){syncExtUI("<b>Invalid URL:</b> paste e.g. <code>https://clipsme-extractor.onrender.com</code> or <code>http://127.0.0.1:8787</code>.",false);return}
     try{localStorage.setItem("cmExtractorUrl",u)}catch(e){}
     window.CM_EXTRACTOR_URL=u;
     syncExtUI("Testing <code>"+escapeHtml(u)+"/health</code>…");
-    fetch(u+"/health").then(function(r){return r.ok?r.json():Promise.reject(new Error("HTTP "+r.status))}).then(function(j){
-      syncExtUI("<b style='color:var(--green)'>Extractor Server connected!</b> yt-dlp: "+(j.ytdlp?"ready":"missing")+" · ffmpeg: "+(j.ffmpeg?"ready (exact trims &amp; 9:16 crop)":"missing")+". Now press <b>⬇ Download</b> on any clip.",true);
-      toast("Extractor Server connected ✓");
-    }).catch(function(e){
-      syncExtUI("<b>Could not reach "+escapeHtml(u)+"</b> ("+escapeHtml(e&&e.message?e.message:"network error")+"). Start <code>python extractor-server/server.py</code> first.",false);
-    });
+    window.__cmWakeExtractor(true);
   });
   if(clrB)clrB.addEventListener("click",function(){
     try{localStorage.removeItem("cmExtractorUrl")}catch(e){}
-    window.CM_EXTRACTOR_URL="";
-    if(inp)inp.value="";
-    syncExtUI("Extractor Server cleared.",null);
+    var def=getPrimaryExt();
+    window.CM_EXTRACTOR_URL=def;
+    if(inp)inp.value=def;
+    window.__cmWakeExtractor(true);
   });
   if(sheetB)sheetB.addEventListener("click",function(){
     if(!state.clips.length){toast("Make clips in the Studio first.");return}
@@ -7602,32 +7657,63 @@ var dlAllBusy=false;
     downloadBlob(new Blob([lines.join("\n")],{type:"text/plain"}),"clipsme-clip-sheet.txt");
     toast("Clip Sheet + yt-dlp/FFmpeg commands downloaded (.txt)");
   });
-  syncExtUI();
-  try{
+
+  var activeWake=null;
+  window.__cmExtractorConnected=false;
+  window.__cmWakeExtractor=function(force){
+    if(activeWake&&!force)return activeWake;
     var locH=window.location&&window.location.hostname;
-    var primaryExt=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl?window.CM_SITE_CONFIG.extractorUrl.trim():"")||"";
-    var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
-    if(savedExt){
-      fetch(savedExt.replace(/\/+$/,"")+"/health").then(function(r){return r.ok?r.json():null}).then(function(j){
-        if(j&&j.ok){window.CM_EXTRACTOR_URL=savedExt;syncExtUI("<b style='color:var(--green)'>Extractor Server connected!</b> One-click ⬇ Download tries this first.",true)}
-      }).catch(function(){});
-    }else if(primaryExt){
-      if(inp&&!inp.value)inp.value=primaryExt;
-      syncExtUI("Primary Extractor: <code>"+escapeHtml(primaryExt)+"</code> (tries first, then Cloudflare Worker, then free routes).");
-      fetch(primaryExt.replace(/\/+$/,"")+"/health").then(function(r){return r.ok?r.json():null}).then(function(j){
-        if(j&&j.ok)syncExtUI("<b style='color:var(--green)'>Primary Extractor online!</b> (<code>"+escapeHtml(primaryExt)+"</code>). Tries first, then Worker, then free routes.",true);
-      }).catch(function(){
-        if(locH==="127.0.0.1"||locH==="localhost"||window.location.protocol==="file:"){
-          fetch("http://127.0.0.1:8787/health").then(function(r){return r.ok?r.json():null}).then(function(j){
-            if(j&&j.ok){
-              window.CM_EXTRACTOR_URL="http://127.0.0.1:8787";
-              syncExtUI("<b>Primary Render waking/unreachable</b> — local backup <code>http://127.0.0.1:8787</code> connected ✓ (Render tried first, then Worker, then free routes, then local backup).",true);
-            }
-          }).catch(function(){});
+    var isLocal=(locH==="127.0.0.1"||locH==="localhost"||window.location.protocol==="file:");
+    var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim().replace(/\/+$/,"")}catch(e){}
+    var primaryExt=savedExt||getPrimaryExt();
+    window.CM_EXTRACTOR_URL=primaryExt;
+    if(inp&&!inp.value)inp.value=primaryExt;
+    window.__cmExtractorConnected=false;
+    var maxAttempts=6;
+    function tryAttempt(n){
+      setAllStatus("warn","Waking Extractor Server (attempt "+n+"/"+maxAttempts+")…",false);
+      return fetchWithTO(primaryExt+"/health",18000).then(function(r){
+        if(!r.ok)throw new Error("HTTP "+r.status);
+        return r.json();
+      }).then(function(j){
+        if(!j||!j.ok)throw new Error("Extractor not ready");
+        window.__cmExtractorConnected=true;
+        window.CM_EXTRACTOR_URL=primaryExt;
+        setAllStatus("ok","<b style='color:var(--green)'>Extractor Connected ✓</b> — <code>"+escapeHtml(primaryExt)+"</code> returned <code>{\"ok\": true}</code> and is tried first on every Download.");
+        return true;
+      }).catch(function(err){
+        if(n<maxAttempts){
+          return new Promise(function(res){setTimeout(res,3000)}).then(function(){return tryAttempt(n+1)});
         }
+        if(isLocal){
+          return fetchWithTO("http://127.0.0.1:8787/health",2000).then(function(r){return r.ok?r.json():null}).then(function(j){
+            if(j&&j.ok){
+              window.__cmExtractorConnected=true;
+              setAllStatus("ok","<b style='color:var(--green)'>Extractor Connected ✓</b> (local backup <code>127.0.0.1:8787</code> live after Render wake check).");
+              return true;
+            }
+            throw err;
+          }).catch(function(){
+            setAllStatus("off","Could not wake <code>"+escapeHtml(primaryExt)+"</code> ("+escapeHtml(err&&err.message?err.message:"timeout")+"). Press Retry to wake it.",true);
+            return false;
+          });
+        }
+        setAllStatus("off","Could not wake <code>"+escapeHtml(primaryExt)+"</code> ("+escapeHtml(err&&err.message?err.message:"timeout")+"). Press Retry to wake it.",true);
+        return false;
       });
     }
-  }catch(e){}
+    activeWake=tryAttempt(1);
+    window.__cmExtractorReadyPromise=activeWake;
+    return activeWake;
+  };
+  window.__cmWaitExtractorReady=function(maxMs){
+    if(window.__cmExtractorConnected)return Promise.resolve(true);
+    var p=window.__cmExtractorReadyPromise||window.__cmWakeExtractor(false);
+    var cap=new Promise(function(res){setTimeout(function(){res(window.__cmExtractorConnected)},maxMs||45000)});
+    return Promise.race([p,cap]);
+  };
+  syncExtUI();
+  window.__cmWakeExtractor(false);
 })();
 
 /* ---------- BULK CLIPPING: a queue of many videos, processed one by one
@@ -13645,7 +13731,7 @@ window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
 };
 try{if(localStorage.getItem("cmTheme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}
 try{if(window.CM_SITE_CONFIG.youtubeApiKey&&!localStorage.getItem("ytKey"))localStorage.setItem("ytKey",window.CM_SITE_CONFIG.youtubeApiKey)}catch(e){}
-var CM_DL_SERVER=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl?window.CM_SITE_CONFIG.extractorUrl.trim():"");
+var CM_DL_SERVER=((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?window.CM_SITE_CONFIG.extractorUrl.trim():"")||"https://clipsme-extractor.onrender.com";
 var CM_DEFAULT_WORKER=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.workerUrl?window.CM_SITE_CONFIG.workerUrl.trim():"")||["https://clipsme","-downloader",".abduljawadwains",".workers",".dev"].join("");
 var CM_WORKERS=[CM_DEFAULT_WORKER];
 var CM_WORKERS_SAVED_KEY="cmWorkers";
@@ -13870,12 +13956,32 @@ function cmBuildExtUrl(base,info,q){
  if(info.ratio||info.frame)qStr+="&ratio="+encodeURIComponent(info.ratio||info.frame);
  return base.replace(/\/+$/,"")+"/download?"+qStr;
 }
+function cmConfiguredExtractors(){
+ var out=[],seen={};
+ function pushExt(u){u=String(u||"").trim().replace(/\/+$/,"");if(/^https?:\/\//.test(u)&&!seen[u]){seen[u]=1;out.push(u)}}
+ var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
+ if(savedExt&&savedExt!==CM_DL_SERVER)pushExt(savedExt);
+ if(CM_DL_SERVER)pushExt(CM_DL_SERVER);
+ if(window.CM_EXTRACTOR_URL&&window.CM_EXTRACTOR_URL.indexOf("127.0.0.1")===-1)pushExt(window.CM_EXTRACTOR_URL);
+ return out;
+}
 function cmTryExtractor(base,info,q){
  var cleanBase=String(base||"").trim().replace(/\/+$/,"");
  if(!cleanBase)return Promise.reject(new Error("no extractor url"));
- var healthMs=cleanBase.indexOf("127.0.0.1")>-1?1800:45000;
- return cmFetchTO(cleanBase+"/health",{},healthMs).then(function(hr){
-  if(!hr.ok)throw new Error("extractor health http "+hr.status);
+ var isLocal=cleanBase.indexOf("127.0.0.1")>-1||cleanBase.indexOf("localhost")>-1;
+ var healthMs=isLocal?1800:25000;
+ function checkHealth(retriesLeft){
+  return cmFetchTO(cleanBase+"/health",{cache:"no-store"},healthMs).then(function(hr){
+   if(!hr.ok)throw new Error("extractor health http "+hr.status);
+   return hr;
+  }).catch(function(err){
+   if(retriesLeft>0&&!isLocal){
+    return new Promise(function(res){setTimeout(res,3000)}).then(function(){return checkHealth(retriesLeft-1)});
+   }
+   throw err;
+  });
+ }
+ return checkHealth(1).then(function(){
   var dlUrl=cmBuildExtUrl(cleanBase,info,q);
   return cmFetchTO(dlUrl,{},180000).then(function(r){
    if(!r.ok){
@@ -13911,11 +14017,8 @@ function cmResolveVideo(info,q){
   u=String(u||"").trim().replace(/\/+$/,"");
   if(u&&!seenExt[u]){seenExt[u]=1;tasks.push(function(){return cmTryExtractor(u,info,q)})}
  }
- /* 1. Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor FIRST */
- var savedExt="";try{savedExt=(localStorage.getItem("cmExtractorUrl")||"").trim()}catch(e){}
- if(savedExt)addExt(savedExt);
- if(CM_DL_SERVER)addExt(CM_DL_SERVER);
- if(window.CM_EXTRACTOR_URL&&window.CM_EXTRACTOR_URL.indexOf("127.0.0.1")===-1)addExt(window.CM_EXTRACTOR_URL);
+ /* 1. Hard-coded Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor FIRST */
+ cmConfiguredExtractors().forEach(addExt);
  /* 2. Cloudflare Worker SECOND */
  cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
  /* 3. Local dev extractor safety net on localhost/127.0.0.1 BEFORE slow public relays */
@@ -13923,7 +14026,7 @@ function cmResolveVideo(info,q){
  if(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:")){
   addExt("http://127.0.0.1:8787");
  }
- /* 4. Free public routes FOURTH (Piped -> Invidious -> CORS Relay) */
+ /* 4. Free public routes FOURTH (Piped -> Invidious -> CORS Relay) — ONLY if explicitly opted in */
  if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
   tasks.push(function(){return cmResolvePiped(info.id,q)});
   tasks.push(function(){return cmResolveInvidious(info.id,q)});
@@ -13974,8 +14077,15 @@ function cmAskFreeRoutes(){
  });
 }
 function cmResolveWithConsent(info,q){
- return cmResolveVideo(info,q).catch(function(err){
-  if(err&&err.code==="noserver"&&info&&info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&!cmFreeRoutesOn()){
+ var hasOwnExt=cmConfiguredExtractors().length>0;
+ var waitReady=(typeof window.__cmWaitExtractorReady==="function")?window.__cmWaitExtractorReady(45000):Promise.resolve(false);
+ return waitReady.then(function(){
+  return cmResolveVideo(info,q);
+ }).catch(function(err){
+  /* Never interrupt Download with a third-party consent bar when our own
+     hard-coded extractor URL is configured; only ask consent if NO own
+     extractor URL is configured and free Piped/Invidious fallback applies. */
+  if(!hasOwnExt&&err&&err.code==="noserver"&&info&&info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&!cmFreeRoutesOn()){
    return cmAskFreeRoutes().then(function(ok){
     if(!ok)throw err;
     return cmResolveVideo(info,q);
@@ -14419,7 +14529,8 @@ SM.forEach(function(p){
   if(window.__cmArmSaveLocation)window.__cmArmSaveLocation("clipsme-"+p.id+"-"+q+"p.mp4");
   window.__cmResolveWithConsent(info,q).then(function(remote){
    lStatus.innerHTML="<b>Video file found.</b> Downloading it to this device…";
-   return window.__cmFetchBlob(remote.url).then(function(blob){return{remote:remote,blob:blob}}).catch(function(){return{remote:remote,blob:null}});
+   var pBlob=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
+   return pBlob.then(function(blob){return{remote:remote,blob:blob}}).catch(function(){return{remote:remote,blob:null}});
   }).then(function(res){
    if(!res.blob){
     var a=document.createElement("a");a.href=res.remote.url;a.target="_blank";a.rel="noopener";a.setAttribute("download","clipsme-"+p.id+"-"+q+"p.mp4");document.body.appendChild(a);a.click();a.remove();
