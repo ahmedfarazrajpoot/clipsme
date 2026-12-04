@@ -7032,8 +7032,8 @@ function playClip(c){
 /* ---------- export: uploaded file clips (real re-encode in browser) ---------- */
 function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[720,720];return[960,540]}
 function pickMime(hasAudio){
-  var av=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-  var vo=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  var av=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  var vo=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   var opts=(hasAudio===false)?vo:av;
   for(var i=0;i<opts.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(opts[i]))return opts[i]}
   return""
@@ -7066,7 +7066,7 @@ function exportFileClip(c,btn){
   document.body.appendChild(v);
   var stream=null;
   try{stream=canvas.captureStream(30)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;toast("The export could not start in this browser ("+(e&&e.name?e.name:"capture blocked")+"). Open ClipsMe in Chrome or Edge and press Download again.");return}
-  var ac=null,mix=null,hasAudio=false,ownAc=false;
+  var ac=null,mix=null,hasAudio=false,ownAc=false,decodedAudio=null,audioSrcNode=null;
   var mime="",rec=null;
   var chunks=[],pumpTimer=null,hardTimer=null,stopWatch=null;
   var started=false,failed=false,finished=false;
@@ -7074,6 +7074,7 @@ function exportFileClip(c,btn){
     if(pumpTimer){clearInterval(pumpTimer);pumpTimer=null}
     if(hardTimer){clearTimeout(hardTimer);hardTimer=null}
     if(stopWatch){clearTimeout(stopWatch);stopWatch=null}
+    try{if(audioSrcNode)audioSrcNode.stop()}catch(e){}
     try{v.pause()}catch(e){}
     try{v.removeAttribute("src");v.load()}catch(e){}
     try{v.remove()}catch(e){}
@@ -7109,16 +7110,16 @@ function exportFileClip(c,btn){
   v.addEventListener("error",function(){failExport("That video file could not be read for export.")});
   function initRecorderAndPlay(){
     if(finished||failed)return;
+    v.muted=true;
     try{
-      if(ac&&ac.state==="running"){
-        var src=ac.createMediaElementSource(v);mix=ac.createMediaStreamDestination();src.connect(mix.destination);src.connect(ac.destination);
+      if(ac&&ac.state==="running"&&decodedAudio){
+        mix=ac.createMediaStreamDestination();
         mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
       }else{
-        v.muted=true;
         if(ownAc&&ac){try{ac.close()}catch(e){}}
         ac=null;
       }
-    }catch(e){v.muted=true;hasAudio=false}
+    }catch(e){hasAudio=false}
     mime=pickMime(hasAudio);
     if(mime.indexOf("mp4")===-1&&c.__rawMp4Blob){
       finished=true;cleanupEl();btn.disabled=false;btn.textContent=old;
@@ -7153,19 +7154,20 @@ function exportFileClip(c,btn){
     if(v.readyState>=1)setTimeout(startClipSeek,10);
   }
   (function prepareAudio(){
+    var doneAc=false;
+    function finishAc(){if(doneAc)return;doneAc=true;initRecorderAndPlay()}
+    setTimeout(finishAc,4500);
     try{
       var warmed=window.__cmWarmAc;
-      if(warmed&&warmed.createMediaElementSource){ac=warmed}
+      if(warmed&&warmed.decodeAudioData){ac=warmed}
       else if(window.AudioContext||window.webkitAudioContext){ac=new (window.AudioContext||window.webkitAudioContext)();ownAc=true}
-      if(ac&&ac.state==="suspended"&&ac.resume){
-        var doneAc=false;
-        var finishAc=function(){if(doneAc)return;doneAc=true;initRecorderAndPlay()};
-        ac.resume().then(finishAc).catch(finishAc);
-        setTimeout(finishAc,250);
-        return;
-      }
-    }catch(e){}
-    initRecorderAndPlay();
+      var resP=(ac&&ac.state==="suspended"&&ac.resume)?ac.resume().catch(function(){}):Promise.resolve();
+      resP.then(function(){
+        if(!ac||ac.state!=="running"||!ac.decodeAudioData){finishAc();return}
+        var abP=c.__rawMp4Blob?c.__rawMp4Blob.arrayBuffer():fetch(srcUrl).then(function(r){return r.arrayBuffer()});
+        abP.then(function(ab){return ac.decodeAudioData(ab)}).then(function(buf){decodedAudio=buf;finishAc()}).catch(finishAc);
+      }).catch(finishAc);
+    }catch(e){finishAc()}
   })();
   v.onseeked=function(){
       v.onseeked=null;
@@ -7277,6 +7279,16 @@ function exportFileClip(c,btn){
       }
       function beginExport(){
         if(hasPlayed||failed||finished)return;hasPlayed=true;started=true;
+        try{
+          if(hasAudio&&ac&&mix&&decodedAudio){
+            audioSrcNode=ac.createBufferSource();
+            audioSrcNode.buffer=decodedAudio;
+            audioSrcNode.connect(mix);
+            var stOff=Math.max(0,v.currentTime||c.start);
+            var playDur=Math.max(0.5,(c.end-stOff)+0.4);
+            audioSrcNode.start(0,stOff,playDur);
+          }
+        }catch(e){}
         try{rec.start(200)}catch(e){failExport("Recorder start failed.");return}
         draw();
         pumpTimer=setInterval(drawFrame,40);
