@@ -215,6 +215,10 @@ button.badge:hover::after{transform:translate(2px,-2px)}
 .hero-detect .hd-main{min-width:0;flex:1}
 .hero-detect .hd-chip{display:inline-flex;align-items:center;gap:6px;color:var(--green);font-weight:800;font-size:.78rem;letter-spacing:.09em;text-transform:uppercase}
 .hero-detect .hd-chip::before{content:"✓";width:19px;height:19px;border-radius:50%;background:rgba(127,201,127,.16);border:1px solid rgba(127,201,127,.55);display:inline-flex;align-items:center;justify-content:center;font-size:.72rem}
+.hero-detect.bad,.yt-detect.bad{border-color:rgba(224,138,138,.65)!important}
+.hero-detect .hd-chip.bad,.yt-detect .hd-chip.bad{color:#e08a8a}
+.hero-detect .hd-chip.bad::before{content:"✕";background:rgba(224,138,138,.16);border-color:rgba(224,138,138,.55)}
+html[data-theme="light"] .hero-detect .hd-chip.bad,html[data-theme="light"] .yt-detect .hd-chip.bad{color:#b91c1c}
 .hero-detect .hd-title{color:var(--ink);font-weight:800;font-size:1rem;line-height:1.4;margin-top:3px;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hero-detect .hd-meta{color:var(--muted);font-size:.9rem;margin-top:2px;line-height:1.55}
 .hero-detect .hd-meta b{color:var(--gold2)}
@@ -1778,8 +1782,9 @@ html[data-theme="light"] .pill.off{color:#9e1c1c;border-color:rgba(158,28,28,.45
     <span class="lib-count" id="libCount">0 clips</span>
     <input type="text" id="libSearch" placeholder="Search clips — e.g. money, goal, funny…" aria-label="Search clips by keyword">
     <button class="btn ghost small" id="libSearchClear" type="button">Show All</button>
+    <button class="btn ghost small" id="libClearBtn" type="button" title="Delete all saved clips from your Library">🗑 Clear Library</button>
     <button class="btn ghost small" id="extToggleBtn" type="button" aria-expanded="false">⚙ Download Server</button>
-    <button class="btn" id="downloadAllClips" type="button">⬇ Download All Clips</button>
+    <button class="btn" id="downloadAllClips" type="button">⬇ Download All</button>
   </div>
   <div class="panel" id="extServerPanel" hidden style="padding:16px 18px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -5325,6 +5330,32 @@ function jsonDurFromText(t){
   }
   return 0;
 }
+var ytMetaCache={};
+function parseYtExtras(text){
+  var out={author:"",views:0,title:""};
+  if(!text)return out;
+  try{
+    if(text.charAt(0)==="{"){
+      var j=JSON.parse(text);
+      if(j){
+        if(j.uploader)out.author=String(j.uploader);
+        if(!out.author&&j.author)out.author=String(j.author);
+        if(j.title)out.title=String(j.title);
+        if(j.view_count||j.viewCount)out.views=parseInt(j.view_count||j.viewCount,10)||0;
+        if(j.contents)text=j.contents;
+      }
+    }
+  }catch(e){}
+  if(!out.views){
+    var vm=/"viewCount"\s*:\s*"(\d+)"/.exec(text)||/"view_count"\s*:\s*(\d+)/.exec(text);
+    if(vm)out.views=parseInt(vm[1],10)||0;
+  }
+  if(!out.author){
+    var am=/"ownerChannelName"\s*:\s*"([^"]+)"/.exec(text)||/"author"\s*:\s*"([^"]+)"/.exec(text);
+    if(am)out.author=am[1].replace(/\\u0026/g,"&");
+  }
+  return out;
+}
 function relayLength(id,cb){
   if(ytDurCache[id]){cb(ytDurCache[id]);return}
   if(typeof detectInfo!=="undefined"&&detectInfo&&detectInfo.id===id&&detectInfo.dur>0){ytDurCache[id]=detectInfo.dur;cb(detectInfo.dur);return}
@@ -5352,6 +5383,20 @@ function relayLength(id,cb){
     var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},6000):null;
     fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){return r.text()}).then(function(t){
       if(to)clearTimeout(to);
+      var ex=parseYtExtras(t||"");
+      if(ex.author||ex.views||ex.title){
+        var curM=ytMetaCache[id]||{title:"",author:"",views:0};
+        if(ex.title&&!curM.title)curM.title=ex.title;
+        if(ex.author&&!curM.author)curM.author=ex.author;
+        if(ex.views&&!curM.views)curM.views=ex.views;
+        ytMetaCache[id]=curM;
+        if(typeof detectInfo!=="undefined"&&detectInfo&&detectInfo.id===id){
+          if(curM.title&&!detectInfo.title)detectInfo.title=curM.title;
+          if(curM.author&&!detectInfo.author)detectInfo.author=curM.author;
+          if(curM.views&&!detectInfo.views)detectInfo.views=curM.views;
+          if(typeof renderDetect==="function")renderDetect(id);
+        }
+      }
       if(answered)return;
       var d=jsonDurFromText(t||"")||parseDurFromHtml(t||"");
       if(!d&&t&&t.charAt(0)==="{"){try{var j=JSON.parse(t);d=parseDurFromHtml(j.contents||"")}catch(e){}}
@@ -5363,15 +5408,20 @@ function relayLength(id,cb){
   setTimeout(function(){if(!answered&&ytRelayInflight[id])done(0)},9000);
 }
 /* Instant link probe — proves a pasted link is a real YouTube video and
-   reads its real title, WITHOUT the player: YouTube's own oEmbed record
-   first, the noembed mirror as fallback. Used by the live detection
-   cards in the hero bar and the Studio the moment a link is pasted. */
-var ytMetaCache={};
+   reads its real title + channel, WITHOUT the player: YouTube's own oEmbed
+   record first, noembed mirror as fallback. Used by the live detection cards
+   in the hero bar and the Studio the moment a link is pasted. */
 function probeYtMeta(id,cb){
-  if(ytMetaCache[id]){cb(ytMetaCache[id]);return}
+  if(ytMetaCache[id]&&ytMetaCache[id].title&&ytMetaCache[id].author){cb(ytMetaCache[id]);return}
   var watch="https://www.youtube.com/watch?v="+id;
   var done=false;
-  function hit(title,author){if(done)return;done=true;var m={title:title||"",author:author||""};if(m.title)ytMetaCache[id]=m;cb(m)}
+  function hit(title,author){
+    if(done)return;done=true;
+    var prev=ytMetaCache[id]||{title:"",author:"",views:0};
+    var m={title:title||prev.title||"",author:author||prev.author||"",views:prev.views||0};
+    if(m.title||m.author||m.views)ytMetaCache[id]=m;
+    cb(m);
+  }
   fetch("https://www.youtube.com/oembed?url="+encodeURIComponent(watch)+"&format=json").then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.title)hit(j.title,j.author_name)}).catch(function(){});
   fetch("https://noembed.com/embed?url="+encodeURIComponent(watch)).then(function(r){return r.ok?r.json():null}).then(function(j){if(j&&j.title)hit(j.title,j.author_name)}).catch(function(){});
   setTimeout(function(){hit("","")},3500);
@@ -5528,47 +5578,69 @@ $("loadYt").addEventListener("click",function(){
    pressed and without pressing Play. Pasting into the Studio loads the
    video by itself; the hero's gold ClipsMe button loads it and scrolls
    to the Studio, where Auto Mode takes over. */
-var detectInfo={id:null,title:"",dur:0,probing:false};
+var detectInfo={id:null,title:"",author:"",views:0,dur:0,probing:false};
 function renderDetect(id){
-  var title=detectInfo.id===id&&detectInfo.title?detectInfo.title:(state.ytId===id?state.ytTitle:"");
+  var cachedM=ytMetaCache[id]||{};
+  var title=(detectInfo.id===id&&detectInfo.title)?detectInfo.title:(cachedM.title||(state.ytId===id?state.ytTitle:""));
+  var author=(detectInfo.id===id&&detectInfo.author)?detectInfo.author:(cachedM.author||"");
+  var views=(detectInfo.id===id&&detectInfo.views)?detectInfo.views:(cachedM.views||0);
   var dur=detectInfo.id===id&&detectInfo.dur?detectInfo.dur:(state.ytId===id?state.duration:0);
   var thumb="https://i.ytimg.com/vi/"+id+"/maxresdefault.jpg";
-  var metaHtml=dur>0?("Full length: <b>"+fmt(dur)+"</b> — detected automatically · ready to clip"):("Full length: <b>detecting automatically…</b>");
-  /* A detected length also lands IN the length box, so the user can SEE
-     auto-detect worked — an empty box read as "not detected" even when
-     the length was known. A length the user typed themselves (anything
-     that is not our own last auto-fill) is never overwritten. */
+  var parts=[];
+  if(author)parts.push("Channel: <b>"+escapeHtml(author)+"</b>");
+  parts.push(dur>0?("Length: <b>"+fmt(dur)+"</b>"):("Length: <b>detecting…</b>"));
+  if(views>0)parts.push("Views: <b>"+Number(views).toLocaleString()+"</b>");
+  var metaHtml=parts.join(" · ")+(dur>0?" · ready to clip":"");
   if(dur>0){
     var mi2=$("manualDur");
     if(mi2&&(!mi2.value||parseManualDur(mi2.value)===manualAutoSecs)){mi2.value=fmt(dur);manualAutoSecs=dur}
   }
+  function paintBox(box,thumbEl,titleEl,metaEl){
+    if(!box)return;
+    box.hidden=false;box.classList.remove("bad");
+    var chip=box.querySelector(".hd-chip");
+    if(chip){chip.classList.remove("bad");chip.textContent="YouTube link detected"}
+    if(thumbEl){thumbEl.style.display="block";thumbEl.src=thumb}
+    if(titleEl)titleEl.textContent=title||"Reading the video…";
+    if(metaEl)metaEl.innerHTML=metaHtml;
+  }
   var hd=$("heroDetect");
   if(hd&&$("heroYtUrl")&&ytIdFrom($("heroYtUrl").value)===id){
-    hd.hidden=false;$("heroThumb").src=thumb;
-    $("heroDetectTitle").textContent=title||"Reading the video…";
-    $("heroDetectMeta").innerHTML=metaHtml;
+    paintBox(hd,$("heroThumb"),$("heroDetectTitle"),$("heroDetectMeta"));
     $("heroClipBtn").classList.add("ready");
   }
   var yd=$("ytDetect");
   if(yd&&$("ytUrl")&&ytIdFrom($("ytUrl").value)===id){
-    yd.hidden=false;$("ytThumb").src=thumb;
-    $("ytDetectTitle").textContent=title||"Reading the video…";
-    $("ytDetectMeta").innerHTML=metaHtml;
+    paintBox(yd,$("ytThumb"),$("ytDetectTitle"),$("ytDetectMeta"));
   }
 }
+function renderInvalidDetect(rawVal){
+  var hasTxt=!!String(rawVal||"").trim();
+  function setBad(box,thumbEl,titleEl,metaEl){
+    if(!box)return;
+    if(!hasTxt){box.hidden=true;box.classList.remove("bad");return}
+    box.hidden=false;box.classList.add("bad");
+    var chip=box.querySelector(".hd-chip");
+    if(chip){chip.classList.add("bad");chip.textContent="Invalid YouTube link"}
+    if(thumbEl){thumbEl.style.display="none";thumbEl.removeAttribute("src")}
+    if(titleEl)titleEl.textContent="Invalid YouTube link";
+    if(metaEl)metaEl.innerHTML="Paste a valid YouTube link (<code>youtube.com/watch?v=…</code>, <code>youtu.be/…</code>, Shorts, or Live).";
+  }
+  setBad($("heroDetect"),$("heroThumb"),$("heroDetectTitle"),$("heroDetectMeta"));
+  setBad($("ytDetect"),$("ytThumb"),$("ytDetectTitle"),$("ytDetectMeta"));
+  var hb=$("heroClipBtn");if(hb)hb.classList.remove("ready");
+}
 function probeLink(id){
-  if(detectInfo.id===id&&detectInfo.dur>0){renderDetect(id);return}
+  var prevM=ytMetaCache[id]||{};
+  if(detectInfo.id===id&&detectInfo.dur>0&&detectInfo.author){renderDetect(id);return}
   if(detectInfo.probing&&detectInfo.id===id)return;
-  /* probing is RESET when the race settles and a failed race is retried
-     once automatically — before this fix, probing stayed true forever
-     and a title arriving first (oEmbed is fast) blocked every later
-     length probe, so one blocked relay race meant the length was never
-     detected for that link, however long the user waited. */
-  detectInfo={id:id,title:detectInfo.id===id?detectInfo.title:"",dur:0,probing:true};
+  detectInfo={id:id,title:(detectInfo.id===id&&detectInfo.title)?detectInfo.title:(prevM.title||""),author:(detectInfo.id===id&&detectInfo.author)?detectInfo.author:(prevM.author||""),views:(detectInfo.id===id&&detectInfo.views)?detectInfo.views:(prevM.views||0),dur:ytDurCache[id]||0,probing:true};
   renderDetect(id);
   probeYtMeta(id,function(meta){
     if(detectInfo.id!==id)return;
     if(meta.title)detectInfo.title=meta.title;
+    if(meta.author)detectInfo.author=meta.author;
+    if(meta.views&&!detectInfo.views)detectInfo.views=meta.views;
     renderDetect(id);
   });
   relayLength(id,function(d){
@@ -5589,6 +5661,8 @@ function probeLink(id){
     window.__cmFetchVideoFromGoogle(id).then(function(v){
       if(detectInfo.id!==id)return;
       if(v.snippet&&v.snippet.title)detectInfo.title=v.snippet.title;
+      if(v.snippet&&v.snippet.channelTitle)detectInfo.author=v.snippet.channelTitle;
+      if(v.statistics&&v.statistics.viewCount)detectInfo.views=parseInt(v.statistics.viewCount,10)||0;
       var iso=(v.contentDetails||{}).duration||"";var m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);var secs=m?((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)):0;
       if(secs>0)detectInfo.dur=secs;
       renderDetect(id);
@@ -5599,21 +5673,15 @@ function wireLiveDetect(input,isHero){
   if(!input)return;
   var deb=null;
   function check(fromPaste){
-    /* Hero and Studio are ONE link field shown in two places: whatever
-       is typed or pasted into one is mirrored into the other at once,
-       so pressing Get Clips in the Studio never reads an empty box
-       after a paste into the hero (or the other way round). */
     var other=isHero?$("ytUrl"):$("heroYtUrl");
     if(other&&other.value!==input.value)other.value=input.value;
     var id=ytIdFrom(input.value);
     if(!id){
-      if(isHero){var hd=$("heroDetect");if(hd)hd.hidden=true;$("heroClipBtn").classList.remove("ready")}
-      else{var yd=$("ytDetect");if(yd)yd.hidden=true}
+      renderInvalidDetect(input.value);
       return;
     }
     probeLink(id);
     if(fromPaste&&!isHero){
-      /* Pasting a link into the Studio loads it by itself — no extra tap. */
       setTimeout(function(){
         if(ytIdFrom(input.value)!==id)return;
         if(state.ytId===id&&state.ytReady)return;
@@ -7169,17 +7237,11 @@ function pickMime(hasAudio){
   for(var i=0;i<opts.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(opts[i]))return opts[i]}
   return""
 }
-function exportFileClip(c,btn){
+function exportFileClip(c,btn,onDone){
+  var notified=false;
+  function notify(ok,msg){if(notified)return;notified=true;if(typeof onDone==="function")try{onDone(ok,msg||"")}catch(e){}}
   var srcUrl=c.fileUrl||state.fileUrl;
-  if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");return}
-  /* Capability check BEFORE touching the button. Some browsers and
-     in-app webviews have MediaRecorder but no canvas capture (or the
-     reverse): the old code found out halfway, threw, and left the
-     button stuck on “Exporting…” with no message and no download —
-     the “Download does nothing” failure. Now: if this browser cannot
-     record at all, the button still delivers a real download — the
-     user's own full original video file, clearly labelled, with this
-     clip's exact time range in the message — instead of dying. */
+  if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");notify(false,"source video missing");return}
   var probeCanvas=document.createElement("canvas");
   var canRecord=!!(window.MediaRecorder&&probeCanvas.captureStream&&pickMime());
   if(!canRecord){
@@ -7187,6 +7249,7 @@ function exportFileClip(c,btn){
     if(!/\.(mp4|webm|mov|m4v)$/i.test(nm))nm+=".mp4";
     var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-full-video-"+nm;document.body.appendChild(a);a.click();a.remove();
     toast("This browser cannot trim clips in-page, so your FULL original video was downloaded instead — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it. For one-click trimmed downloads, open ClipsMe in Chrome or Edge.");
+    notify(true);
     return;
   }
   var old=btn.textContent;btn.disabled=true;btn.textContent="Exporting…";
@@ -7196,7 +7259,7 @@ function exportFileClip(c,btn){
   v.style.cssText="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.001;pointer-events:none";
   document.body.appendChild(v);
   var stream=null;
-  try{stream=canvas.captureStream(30)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;toast("The export could not start in this browser ("+(e&&e.name?e.name:"capture blocked")+"). Open ClipsMe in Chrome or Edge and press Download again.");return}
+  try{stream=canvas.captureStream(30)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
   var ac=null,mix=null,hasAudio=false,ownAc=false,decodedAudio=null,audioSrcNode=null;
   var mime="",rec=null;
   var chunks=[],pumpTimer=null,hardTimer=null,stopWatch=null;
@@ -7217,6 +7280,7 @@ function exportFileClip(c,btn){
       var expDirect="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
       downloadBlob(new Blob([c.__rawMp4Blob],{type:"video/mp4"}),expDirect);
       toast("Clip "+c.n+" saved as MP4 ("+reason+") — check your Downloads folder.");
+      notify(true);
       return true;
     }
     return false;
@@ -7229,9 +7293,11 @@ function exportFileClip(c,btn){
     if(c.convertedFromLink){
       var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-clip-"+(c.n<10?"0":"")+c.n+".mp4";document.body.appendChild(a);a.click();a.remove();
       toast("MP4 saved ("+reason+") — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
+      notify(true);
       return;
     }
     toast(reason);
+    notify(false,reason);
   }
   function failExport(msg){
     if(failed||finished)return;failed=true;
@@ -7257,7 +7323,7 @@ function exportFileClip(c,btn){
       saveMp4Direct("H.264 + AAC");
       return;
     }
-    try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;try{stream.getTracks().forEach(function(t){t.stop()})}catch(e2){}toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");return}
+    try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;try{stream.getTracks().forEach(function(t){t.stop()})}catch(e2){}toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");notify(false,"recorder start failed");return}
     rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
     rec.onstop=function(){
       if(finished)return;
@@ -7268,13 +7334,13 @@ function exportFileClip(c,btn){
       var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
       var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
       if(blob.size<2048){
-        if(!saveMp4Direct("direct MP4"))toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");
+        if(!saveMp4Direct("direct MP4")){toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");notify(false,"empty export")}
         return;
       }
       if(ext!=="mp4"&&saveMp4Direct("H.264 + AAC"))return;
-      var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+"."+ext;
-      if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,expName);toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.")})}
-      else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.")}
+      var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
+      if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".webm");toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.");notify(true)})}
+      else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.");notify(true)}
     };
     setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
     function startClipSeek(){
@@ -7515,12 +7581,25 @@ var dlAllBusy=false;
   btn.addEventListener("click",function(){
     if(dlAllBusy)return;
     if(!state.clips.length){toast("No clips yet — create clips in the Studio first, then Download All.");return}
-    /* Per-clip results, shown in the Library — Download All never
-       fails silently or with one blanket line any more: every clip is
-       listed as downloaded, or plainly named with why it was not. */
-    var dlReport=[];
-    function dlNote(c,ok,msg){dlReport.push({n:c.n,ok:ok,msg:msg});dlRenderReport()}
-    function dlRenderReport(){var box=$("dlAllStatus");if(!box)return;if(!dlReport.length){box.hidden=true;box.innerHTML="";return}box.hidden=false;box.innerHTML="<b>Download All — per-clip results:</b>\n"+dlReport.map(function(r){return (r.ok?"✓":"✗")+" Clip "+r.n+" — "+r.msg}).join("\n")}
+    try{var wac=window.__cmWarmAc||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);if(wac){if(wac.state==="suspended"&&wac.resume)wac.resume();window.__cmWarmAc=wac}}catch(e){}
+    var statuses={};
+    state.clips.forEach(function(c){statuses[c.n]={n:c.n,st:"pending",msg:"waiting…"}});
+    function renderProgress(summary){
+      var box=$("dlAllStatus");if(!box)return;
+      box.hidden=false;
+      var pills=state.clips.map(function(c){
+        var r=statuses[c.n]||{n:c.n,st:"pending",msg:""};
+        if(r.st==="ok")return "<span style='color:var(--green);font-weight:800'>Clip "+c.n+" ✓</span>";
+        if(r.st==="bad")return "<span style='color:var(--red);font-weight:800'>Clip "+c.n+" ✗</span>";
+        if(r.st==="run")return "<b style='color:var(--gold2)'>Clip "+c.n+" ⏳</b>";
+        return "<span style='opacity:.7'>Clip "+c.n+"</span>";
+      });
+      var fails=state.clips.map(function(c){return statuses[c.n]}).filter(function(r){return r&&r.st==="bad"});
+      var html="<b>Download All progress:</b> "+pills.join(", ");
+      if(summary)html+="<div style='margin-top:6px'>"+summary+"</div>";
+      if(fails.length)html+="<div style='margin-top:6px;color:var(--red)'>"+fails.map(function(f){return "Clip "+f.n+" failed: "+escapeHtml(f.msg)}).join("<br>")+"</div>";
+      box.innerHTML=html;
+    }
     var ready=[],need={},needKeys=[];
     state.clips.forEach(function(c){
       if(c.source==="file"&&(c.fileUrl||state.fileUrl)){ready.push(c);return}
@@ -7530,34 +7609,72 @@ var dlAllBusy=false;
       if(!need[key]){need[key]=[];needKeys.push(key)}
       need[key].push(c);
     });
+    var oldTxt=btn.textContent;
+    dlAllBusy=true;btn.disabled=true;
+    renderProgress("Preparing all "+state.clips.length+" MP4 clips…");
+    function exportOne(c){
+      return new Promise(function(resolve){
+        statuses[c.n]={n:c.n,st:"run",msg:"exporting MP4…"};
+        renderProgress("Exporting Clip "+c.n+" of "+state.clips.length+" as MP4…");
+        btn.textContent="Downloading "+c.n+" / "+state.clips.length+"…";
+        var dummy=document.createElement("button");
+        exportFileClip(c,dummy,function(ok,errMsg){
+          statuses[c.n]=ok?{n:c.n,st:"ok",msg:"saved .mp4"}:{n:c.n,st:"bad",msg:errMsg||"export failed"};
+          renderProgress();
+          resolve(ok);
+        });
+      });
+    }
     function runReady(){
-      if(!ready.length){dlAllBusy=false;btn.disabled=false;dlRenderReport();toast("Download All finished — no clip could be fetched this time. Each clip's result is listed in the Library above.");return}
-      dlAllBusy=true;var old=btn.textContent;btn.disabled=true;
-      toast("Downloading all "+ready.length+" clips one by one — each video file lands in your Downloads folder. If the browser asks, allow multiple downloads.");
-      var i=0;
-      function next(){
-        if(i>=ready.length){dlAllBusy=false;btn.disabled=false;btn.textContent=old;dlRenderReport();toast(dlReport.some(function(r){return !r.ok})?("Download All finished — "+ready.length+" clip"+(ready.length===1?"":"s")+" downloaded; the rest are listed per clip in the Library."):("All "+ready.length+" clips downloaded — check your Downloads folder."));renderClips();return}
-        var c=ready[i++];btn.textContent="Downloading "+i+" / "+ready.length+"…";dlNote(c,true,"downloaded — the real trimmed video file is in your Downloads folder.");
-        var dummy=document.createElement("button");exportFileClip(c,dummy);
-        setTimeout(next,(c.end-c.start)*1000+1500);
+      if(!ready.length){
+        dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
+        renderProgress("<b>No clips could be fetched right now.</b>");
+        toast("Download All finished — could not fetch source video.");
+        return;
       }
-      next();
+      var idx=0,okCount=0;
+      function step(){
+        if(idx>=ready.length){
+          dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
+          var failCount=state.clips.length-okCount;
+          var summaryMsg=failCount?("<b>Finished: "+okCount+" / "+state.clips.length+" MP4 clips saved ✓</b> ("+failCount+" failed — listed below)."):"<b>All "+okCount+" MP4 clips downloaded ✓</b> — check your Downloads folder.";
+          renderProgress(summaryMsg);
+          toast(failCount?("Downloaded "+okCount+"/"+state.clips.length+" MP4 clips ("+failCount+" failed)."):("All "+okCount+" real MP4 clips saved ✓"));
+          renderClips();
+          return;
+        }
+        var c=ready[idx++];
+        exportOne(c).then(function(ok){
+          if(ok)okCount++;
+          setTimeout(step,400);
+        });
+      }
+      step();
     }
     if(!needKeys.length){runReady();return}
-    toast("Fetching each link video once — then all of its clips download in this same run. No file picker, ever.");
-    dlAllBusy=true;btn.disabled=true;var oldTxt=btn.textContent;
+    toast("Fetching video for all "+state.clips.length+" clips — each clip will download as a real .mp4 file.");
     var gi=0;
     function resolveNext(){
-      if(gi>=needKeys.length){btn.textContent=oldTxt;runReady();return}
+      if(gi>=needKeys.length){runReady();return}
       var key=needKeys[gi++],group=need[key];
-      if(key==="__single"||!/^[A-Za-z0-9_-]{11}$/.test(key)||!window.__cmResolveVideo||!window.__cmFetchBlob){group.forEach(function(c){dlNote(c,false,"no source link was found for this clip, so it could not be downloaded.")});resolveNext();return}
-      btn.textContent="Fetching video "+gi+" / "+needKeys.length+"…";
-      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key},720).then(function(remote){return window.__cmFetchBlob(remote.url)}).then(function(blob){
-        var url=URL.createObjectURL(blob);cmLinkFiles[key]=url;
-        group.forEach(function(c){c.fileUrl=url;c.source="file";c.convertedFromLink=true;ready.push(c)});
+      if(key==="__single"||!/^[A-Za-z0-9_-]{11}$/.test(key)||!window.__cmResolveVideo||!window.__cmFetchBlob){
+        group.forEach(function(c){statuses[c.n]={n:c.n,st:"bad",msg:"missing source YouTube link"}});
+        renderProgress();
         resolveNext();
-      }).catch(function(){
-        group.forEach(function(c){dlNote(c,false,"the video file could not be reached, so this clip was not downloaded.")});
+        return;
+      }
+      btn.textContent="Fetching video "+gi+" / "+needKeys.length+"…";
+      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key},720).then(function(remote){
+        return (remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
+      }).then(function(blob){
+        var mp4Blob=new Blob([blob],{type:"video/mp4"});
+        var url=URL.createObjectURL(mp4Blob);cmLinkFiles[key]=url;
+        group.forEach(function(c){c.fileUrl=url;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;ready.push(c)});
+        resolveNext();
+      }).catch(function(err){
+        var reason=(window.__cmLastResolveError||(err&&err.message)||"extractor could not reach this video");
+        group.forEach(function(c){statuses[c.n]={n:c.n,st:"bad",msg:reason}});
+        renderProgress();
         resolveNext();
       });
     }
@@ -8863,12 +8980,23 @@ async function pfRunSet(modes){
 var pfAllBtn=$("pfRunAll");if(pfAllBtn)pfAllBtn.addEventListener("click",function(){pfRunSet(["talk","game","sport"])});
 document.querySelectorAll(".pf-run-one").forEach(function(b){b.addEventListener("click",function(){pfRunSet([b.getAttribute("data-pf-mode")])})});
 
-/* persist & restore clip library across tab reloads */
+/* persist & restore clip library across tab reloads & browser restarts */
 function saveClipsSession(){
   try{
     if(!state.clips||!state.clips.length){localStorage.removeItem("clipsmeSavedSessionV1");return}
     var safeClips=state.clips.map(function(c){
-      var copy={};for(var k in c){if(Object.prototype.hasOwnProperty.call(c,k)&&k!=="fileUrl")copy[k]=c[k]}
+      var copy={};
+      for(var k in c){
+        if(Object.prototype.hasOwnProperty.call(c,k)&&k!=="fileUrl"&&k!=="__rawMp4Blob"){copy[k]=c[k]}
+      }
+      var yid=c.ytId||state.ytId||"";
+      if(yid){
+        copy.ytId=yid;
+        copy.source="yt";
+        delete copy.convertedFromLink;
+        copy.thumb=c.thumb||("https://i.ytimg.com/vi/"+yid+"/maxresdefault.jpg");
+        copy.sourceUrl=c.sourceUrl||("https://www.youtube.com/watch?v="+yid);
+      }
       return copy;
     });
     localStorage.setItem("clipsmeSavedSessionV1",JSON.stringify({
@@ -8886,7 +9014,10 @@ function restoreClipsSession(){
     state.source=d.source||(d.ytId?"yt":"file");
     state.ytId=d.ytId||"";state.ytTitle=d.ytTitle||"";state.duration=d.duration||0;
     state.fileName=d.fileName||"";state.transcript=Array.isArray(d.transcript)?d.transcript:[];
-    state.clips=d.clips;
+    state.clips=d.clips.map(function(c){
+      if(c&&c.ytId){c.source="yt";delete c.fileUrl;delete c.__rawMp4Blob;delete c.convertedFromLink}
+      return c;
+    });
     if(d.mode&&typeof setMode==="function")setMode(d.mode);
     renderClips();if(typeof genPrompts==="function")genPrompts(true);
     var msg="<b>Restored "+state.clips.length+" clip"+(state.clips.length===1?"":"s")+" from your last session ✓</b>";
@@ -8894,6 +9025,18 @@ function restoreClipsSession(){
     setStatus(msg);
   }catch(e){}
 }
+var clearLibBtn=$("libClearBtn");
+if(clearLibBtn)clearLibBtn.addEventListener("click",function(){
+  if(!state.clips.length){toast("Clip Library is already empty.");return}
+  state.clips=[];
+  try{localStorage.removeItem("clipsmeSavedSessionV1")}catch(e){}
+  var ls=$("libSearch");if(ls)ls.value="";
+  var lu=$("libUndo");if(lu)lu.hidden=true;
+  var ds=$("dlAllStatus");if(ds){ds.hidden=true;ds.innerHTML=""}
+  renderClips();if(typeof genPrompts==="function")genPrompts(true);
+  setStatus("Clip Library cleared.");
+  toast("Clip Library cleared.");
+});
 
 /* init */
 applyPreset();showCaptionPreview();updateFreeUI();restoreClipsSession();

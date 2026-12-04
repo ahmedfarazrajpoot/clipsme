@@ -213,7 +213,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "duration": dur,
                 "lengthSeconds": dur,
                 "thumbnail": info.get("thumbnail", ""),
-                "uploader": info.get("uploader", ""),
+                "uploader": info.get("uploader", "") or info.get("channel", ""),
+                "view_count": int(info.get("view_count") or 0),
             })
         except subprocess.TimeoutExpired:
             self._json(504, {"error": "yt-dlp info timed out"})
