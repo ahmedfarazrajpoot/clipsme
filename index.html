@@ -6158,11 +6158,16 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       return;
     }
     var stBox=$("dlAllStatus");
+    var srvErr=String(window.__cmLastResolveError||"").trim();
     if(stBox){
       stBox.hidden=false;
-      stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — YouTube blocks browser downloads without an Extractor Server. <br><b>Fix in 1 step:</b> click <b>⚙ Download Server</b> above and connect <code>extractor-server/server.py</code> (<code>http://127.0.0.1:8787</code> or free VPS), OR download the <b>Clip Sheet + yt-dlp/FFmpeg Commands (.txt)</b>, OR upload the video file in Studio.";
+      if(srvErr){
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — server replied: <code>"+srvErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})+"</code>.<br><b>Fix:</b> Make sure <code>extractor-server/server.py</code> (<code>http://127.0.0.1:8787</code>) is running locally, or add <code>YTDLP_COOKIES_FILE</code> / <code>YTDLP_PROXY</code> on Render for bot-checked YouTube videos.";
+      }else{
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — YouTube blocks browser downloads without an Extractor Server. <br><b>Fix in 1 step:</b> click <b>⚙ Download Server</b> above and connect <code>extractor-server/server.py</code> (<code>http://127.0.0.1:8787</code> or free VPS), OR download the <b>Clip Sheet + yt-dlp/FFmpeg Commands (.txt)</b>, OR upload the video file in Studio.";
+      }
     }
-    toast("No Extractor Server connected — see Download Server options in My Clips.");
+    toast(srvErr?("Extractor replied: "+srvErr.slice(0,95)):"No Extractor Server connected — see Download Server options in My Clips.");
   });
 }
 window.__cmDownloadLinkClip=cmDownloadLinkClip;
@@ -13850,7 +13855,13 @@ function cmTryExtractor(base,info,q){
   if(!hr.ok)throw new Error("extractor health http "+hr.status);
   var dlUrl=cmBuildExtUrl(cleanBase,info,q);
   return cmFetchTO(dlUrl,{},180000).then(function(r){
-   if(!r.ok)throw new Error("extractor download http "+r.status);
+   if(!r.ok){
+    return r.text().then(function(txt){
+     var msg="";try{var j=JSON.parse(txt);if(j&&j.error)msg=String(j.error)}catch(e){}
+     if(msg)window.__cmLastResolveError=cleanBase+" -> "+msg;
+     throw new Error(msg||("extractor download http "+r.status));
+    });
+   }
    var cd="";try{cd=(r.headers&&r.headers.get)?(r.headers.get("content-disposition")||""):""}catch(e){}
    var finalUrl=r.url||dlUrl;
    return r.blob().then(function(b){
@@ -13870,6 +13881,7 @@ function cmTryExtractor(base,info,q){
 }
 function cmResolveVideo(info,q){
  q=parseInt(q,10)||720;
+ window.__cmLastResolveError="";
  var tasks=[];
  var seenExt={};
  function addExt(u){
@@ -13883,7 +13895,12 @@ function cmResolveVideo(info,q){
  if(window.CM_EXTRACTOR_URL&&window.CM_EXTRACTOR_URL.indexOf("127.0.0.1")===-1)addExt(window.CM_EXTRACTOR_URL);
  /* 2. Cloudflare Worker SECOND */
  cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
- /* 3. Free public routes THIRD (Piped -> Invidious -> CORS Relay) */
+ /* 3. Local dev extractor safety net on localhost/127.0.0.1 BEFORE slow public relays */
+ var locH=(typeof location!=="undefined"&&location.hostname)||"";
+ if(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:")){
+  addExt("http://127.0.0.1:8787");
+ }
+ /* 4. Free public routes FOURTH (Piped -> Invidious -> CORS Relay) */
  if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
   tasks.push(function(){return cmResolvePiped(info.id,q)});
   tasks.push(function(){return cmResolveInvidious(info.id,q)});
@@ -13892,14 +13909,9 @@ function cmResolveVideo(info,q){
  if(info.plat==="Vimeo"&&/^\d+$/.test(info.id||"")){
   tasks.push(function(){return cmResolveVimeo(info.id,q)});
  }
- /* 4. Local dev extractor safety net on localhost/127.0.0.1 if cloud routes fail */
- var locH=(typeof location!=="undefined"&&location.hostname)||"";
- if(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:")){
-  addExt("http://127.0.0.1:8787");
- }
  if(!tasks.length)return Promise.reject(cmNoServerError());
  var chain=cmTrySequence(tasks).catch(function(){throw cmNoServerError()});
- var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},130000)});
+ var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},360000)});
  return Promise.race([chain,deadline]);
 }
 /* One-tap consent, asked AT the download. The free public routes

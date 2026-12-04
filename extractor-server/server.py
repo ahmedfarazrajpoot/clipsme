@@ -124,12 +124,15 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(size))
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
         self.end_headers()
-        with open(path, "rb") as f:
-            while True:
-                chunk = f.read(65536)
-                if not chunk:
-                    break
-                self.wfile.write(chunk)
+        try:
+            with open(path, "rb") as f:
+                while True:
+                    chunk = f.read(65536)
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+        except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+            pass
 
     def _check_auth_and_rate(self) -> bool:
         if API_KEY:
@@ -255,11 +258,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 raw_out = os.path.join(tmpdir, "source.mp4")
                 final_out = os.path.join(tmpdir, "clip.mp4")
                 fmt = f"bestvideo[ext=mp4][height<={quality}]+bestaudio[ext=m4a]/best[ext=mp4][height<={quality}]/best"
-                cmd = _base_cmd() + ["-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
+                cmd = _base_cmd() + ["--concurrent-fragments", "4", "-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
                 if start is not None and end is not None and end > start:
                     cmd.extend(["--download-sections", f"*{start:.2f}-{end:.2f}"])
-                    if ffmpeg:
-                        cmd.append("--force-keyframes-at-cuts")
                 cmd.append(target)
                 try:
                     res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
@@ -280,12 +281,14 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                         ff_cmd = [ffmpeg, "-y", "-i", src_file]
                         if vf:
                             ff_cmd.extend(["-vf", ",".join(vf)])
-                        ff_cmd.extend(["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart", final_out])
+                        ff_cmd.extend(["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart", final_out])
                         ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
                         if ff_res.returncode == 0 and os.path.isfile(final_out):
                             self._send_mp4_file(final_out, "clipsme-clip.mp4")
                             return
                     self._send_mp4_file(src_file, "clipsme-clip.mp4")
+                    return
+                except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
                     return
                 except subprocess.TimeoutExpired:
                     self._json(504, {"error": "download timed out"})
