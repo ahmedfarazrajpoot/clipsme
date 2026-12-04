@@ -46,26 +46,25 @@ window.addEventListener("appinstalled",function(){window.__cmInstalled=true;wind
 <link rel="dns-prefetch" href="https://player.twitch.tv">
 <link rel="dns-prefetch" href="https://player.kick.com">
 <style>:root{
---bg:#070604;--bg2:#0c0a06;--panel:#16130c;--panel2:#1d1910;
---gold:#d4af37;--gold2:#f0d47a;--gold-hi:#fcf6ba;--gold-deep:#aa771c;--gold-dim:#9a7f2e;
---ink:#f7f1de;--muted:#c3b995;--faint:#948a6d;
---line:rgba(212,175,55,.16);--line2:rgba(212,175,55,.34);
+--bg:#050403;--bg2:#090705;--panel:#151109;--panel2:#1c160c;
+--gold:#D4AF37;--gold-bright:#FFD700;--gold2:#F5DE93;--gold-hi:#FCF6BA;--gold-deep:#9A6B16;--gold-dim:#9A7F2E;
+--ink:#FBF6E8;--muted:#CEC29E;--faint:#9D9171;
+--line:rgba(212,175,55,.20);--line2:rgba(212,175,55,.38);
 --green:#7fc97f;--red:#e08a8a;--radius:18px;
---gold-grad:linear-gradient(120deg,#bf953f 0%,#fcf6ba 28%,#d4af37 52%,#aa771c 78%,#fbf5b7 100%);
---gold-btn:linear-gradient(135deg,#f2d67c 0%,#d4af37 38%,#a87f24 74%,#e9cd6f 100%);
---panel-grad:linear-gradient(180deg,#1b1710 0%,#12100a 100%);
---shadow-card:0 24px 48px rgba(0,0,0,.48),0 4px 14px rgba(0,0,0,.35),inset 0 1px 0 rgba(252,246,186,.07);
---shadow-btn:0 12px 28px rgba(212,175,55,.20),0 3px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(90,64,8,.45);
---cap-track:linear-gradient(180deg,rgba(38,30,12,.92),rgba(10,8,4,.94) 55%,rgba(18,14,6,.96));
---cap-border:rgba(212,175,55,.42);
---cap-shadow:0 18px 38px rgba(0,0,0,.52),0 6px 18px rgba(212,175,55,.10),0 0 0 1px rgba(0,0,0,.35),inset 0 1px 0 rgba(252,246,186,.16),inset 0 -1px 0 rgba(0,0,0,.65),inset 0 0 0 1px rgba(212,175,55,.05);
---cap-shadow-hover:0 20px 44px rgba(0,0,0,.55),0 10px 28px rgba(212,175,55,.20),inset 0 1px 0 rgba(252,246,186,.22),inset 0 -1px 0 rgba(0,0,0,.6);
+--gold-grad:linear-gradient(120deg,#B88928 0%,#FCF6BA 24%,#FFD700 50%,#D4AF37 74%,#FBF1CE 100%);
+--gold-btn:linear-gradient(180deg,#FCF6BA 0%,#FFD700 32%,#D4AF37 74%,#AA771C 100%);
+--panel-grad:linear-gradient(165deg,rgba(252,246,186,.08) 0%,rgba(252,246,186,0) 34%),radial-gradient(480px 180px at 90% -40px,rgba(255,215,0,.14),transparent 65%),linear-gradient(180deg,#1A140B 0%,#0E0B06 100%);
+--shadow-card:0 34px 70px rgba(0,0,0,.70),0 16px 34px rgba(0,0,0,.52),0 6px 18px rgba(212,175,55,.10),0 2px 0 rgba(0,0,0,.85),inset 0 1px 0 rgba(252,246,186,.22),inset 0 -14px 28px rgba(0,0,0,.32);
+--shadow-btn:0 18px 36px rgba(212,175,55,.32),0 8px 18px rgba(0,0,0,.55),0 3px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(106,75,8,.42);
+--cap-track:linear-gradient(180deg,#221B0C 0%,#0C0905 58%,#140F07 100%);
+--cap-border:rgba(212,175,55,.46);
+--cap-shadow:0 24px 48px rgba(0,0,0,.62),0 10px 28px rgba(212,175,55,.16),0 4px 12px rgba(0,0,0,.5),0 2px 0 rgba(0,0,0,.85),inset 0 1px 0 rgba(252,246,186,.24),inset 0 -2px 6px rgba(0,0,0,.68);
+--cap-shadow-hover:0 28px 54px rgba(0,0,0,.68),0 12px 32px rgba(255,215,0,.22),inset 0 1px 0 rgba(252,246,186,.30),inset 0 -1px 0 rgba(0,0,0,.6);
 --cap-ease:cubic-bezier(.22,1,.36,1)
 }
-@keyframes capSheen{0%{background-position:0% 50%,0 0,0 0}55%,100%{background-position:220% 50%,0 0,0 0}}
 @keyframes capDot{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(212,175,55,.45),0 0 10px rgba(240,212,122,.9)}50%{opacity:.72;box-shadow:0 0 0 5px rgba(212,175,55,0),0 0 6px rgba(240,212,122,.6)}}
-@keyframes dropLux{from{opacity:0;transform:translateY(10px) scale(.97);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@keyframes dropLuxC{from{opacity:0;transform:translateX(-50%) translateY(10px) scale(.97);filter:blur(3px)}to{opacity:1;transform:translateX(-50%) translateY(0) scale(1);filter:blur(0)}}
+@keyframes dropLux{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dropLuxC{from{opacity:0;transform:translateX(-50%) translateY(8px)}to{opacity:1;transform:translateX(-50%) translateY(0)}}
 @keyframes capIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -82,7 +81,7 @@ button{font-family:inherit;cursor:pointer}
 .header-actions{display:flex;gap:10px;align-items:center;margin-left:auto;flex-wrap:wrap}
 /* ---------- account (Sign Up / Log In) — header only, capsule bar untouched ---------- */
 .auth-area{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.user-chip{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,rgba(252,246,186,.13),rgba(212,175,55,.06) 48%,rgba(0,0,0,.28));border:1px solid var(--cap-border);border-radius:999px;padding:5px 6px 5px 5px;min-height:48px;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(252,246,186,.20)}
+.user-chip{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,#211B0F 0%,#120E07 55%,#090704 100%);border:1px solid var(--cap-border);border-radius:999px;padding:5px 6px 5px 5px;min-height:48px;box-shadow:0 12px 26px rgba(0,0,0,.5),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.22)}
 .user-chip[hidden]{display:none}
 .user-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--gold-btn);border:1px solid #f6e08a;color:#1a1405;font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .user-name{color:var(--gold-hi);font-weight:800;font-size:.95rem;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -103,8 +102,9 @@ input[type=email]:focus,input[type=password]:focus{border-color:var(--gold);box-
 .playerbox .plyr video{aspect-ratio:auto}
 .modal .plyr{width:100%;border-radius:10px;overflow:hidden}
 .modal .plyr video{aspect-ratio:auto}
-.open-browser-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,rgba(252,246,186,.13),rgba(212,175,55,.06) 48%,rgba(0,0,0,.28));color:var(--gold2);font-weight:800;letter-spacing:.045em;border-radius:999px;padding:11px 21px;font-size:.92rem;min-height:48px;border:1px solid var(--cap-border);white-space:nowrap;cursor:pointer;font-family:inherit;backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);box-shadow:0 10px 24px rgba(0,0,0,.38),inset 0 1px 0 rgba(252,246,186,.20),inset 0 -1px 0 rgba(0,0,0,.55);transition:all .38s var(--cap-ease)}
-.open-browser-btn:hover{border-color:var(--gold);color:var(--gold-hi);transform:translateY(-1px);box-shadow:0 16px 32px rgba(0,0,0,.42),0 8px 22px rgba(212,175,55,.20),inset 0 1px 0 rgba(252,246,186,.28)}
+.open-browser-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(180deg,#211B0F 0%,#120E07 58%,#090704 100%);color:var(--gold2);font-weight:800;letter-spacing:.045em;border-radius:999px;padding:11px 21px;font-size:.92rem;min-height:48px;border:1px solid var(--cap-border);white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 14px 28px rgba(0,0,0,.52),0 4px 12px rgba(212,175,55,.12),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.24),inset 0 -1px 0 rgba(0,0,0,.6);transition:transform .24s var(--cap-ease),box-shadow .24s var(--cap-ease),border-color .24s,color .24s}
+.open-browser-btn:hover{border-color:var(--gold-bright);color:var(--gold-hi);transform:translateY(-2px);box-shadow:0 18px 34px rgba(0,0,0,.58),0 8px 22px rgba(255,215,0,.20),0 4px 0 #040302,inset 0 1px 0 rgba(252,246,186,.32)}
+.open-browser-btn:active{transform:translateY(1px);box-shadow:0 6px 14px rgba(0,0,0,.5),0 1px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18)}
 /* ---------- big Open in Chrome / Open in Safari — restored ---------- */
 .open-big-wrap{margin:26px 0 10px;background:linear-gradient(150deg,#2a2108 0%,#171307 58%,#100d07 100%);border:1px solid rgba(212,175,55,.5);border-radius:20px;padding:24px;box-shadow:0 28px 56px rgba(0,0,0,.5),0 12px 32px rgba(212,175,55,.10),inset 0 1px 0 rgba(252,246,186,.13)}
 .open-big-title{margin:0 0 4px;font-family:"Cinzel",serif;font-size:1.02rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold2)}
@@ -126,16 +126,15 @@ input[type=email]:focus,input[type=password]:focus{border-color:var(--gold);box-
 .open-big-copy{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
 .open-big-copy .live-link{color:var(--faint);font-size:.82rem;word-break:break-all;flex:1;min-width:220px}
 @media(max-width:640px){.open-big-grid,.open-big-steps{grid-template-columns:1fr}.open-big-wrap{padding:20px 16px}.open-big-btn .big-label{font-size:1.18rem}}
-.download-top-btn{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold-btn);background-size:180% 180%;color:#1a1405;font-weight:800;letter-spacing:.045em;border-radius:999px;padding:11px 23px;font-size:.95rem;min-height:48px;border:1px solid #f6e08a;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 14px 32px rgba(212,175,55,.30),0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(90,64,8,.38);transition:all .38s var(--cap-ease)}
-.download-top-btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
-.download-top-btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 20px 42px rgba(212,175,55,.38),0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7)}
-.download-top-btn:hover::after{transform:translateX(120%);transition:transform .7s var(--cap-ease)}
-.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(16,13,6,.92),rgba(7,6,4,.88));backdrop-filter:blur(20px) saturate(1.55);-webkit-backdrop-filter:blur(20px) saturate(1.55);border-bottom:1px solid rgba(212,175,55,.22);box-shadow:0 18px 40px rgba(0,0,0,.48),inset 0 -1px 0 rgba(252,246,186,.05)}
+.download-top-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--gold-btn);color:#1a1405;font-weight:800;letter-spacing:.045em;border-radius:999px;padding:11px 23px;font-size:.95rem;min-height:48px;border:1px solid #FCF6BA;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:var(--shadow-btn);transition:transform .24s var(--cap-ease),box-shadow .24s var(--cap-ease),filter .24s}
+.download-top-btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 22px 44px rgba(255,215,0,.38),0 10px 20px rgba(0,0,0,.55),0 4px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.78)}
+.download-top-btn:active{transform:translateY(1px);box-shadow:0 8px 16px rgba(212,175,55,.26),0 3px 8px rgba(0,0,0,.5),0 1px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.55)}
+.topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#141008 0%,#080604 100%);border-bottom:1px solid rgba(212,175,55,.28);box-shadow:0 22px 44px rgba(0,0,0,.62),0 6px 18px rgba(212,175,55,.08),inset 0 -1px 0 rgba(252,246,186,.08)}
 .topbar-in{display:flex;align-items:center;gap:14px 16px;padding:13px 0;flex-wrap:wrap}
-.brand{font-family:"Cinzel",serif;font-weight:700;font-size:1.42rem;text-decoration:none;letter-spacing:.22em;background:var(--gold-grad);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand{font-family:"Cinzel",serif;font-weight:700;font-size:1.42rem;text-decoration:none;letter-spacing:.22em;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink)}
-/* ---------- LUXURY CAPSULE BAR — glass-gold, digital sheen, premium finish ---------- */
-.menubar{position:relative;display:flex;gap:3px;flex-wrap:wrap;align-items:center;justify-content:center;background-image:linear-gradient(105deg,transparent 25%,rgba(252,246,186,.09) 48%,transparent 72%),radial-gradient(420px 90px at 18% -30px,rgba(212,175,55,.20),transparent 65%),linear-gradient(180deg,rgba(42,33,13,.96),rgba(9,7,3,.97) 58%,rgba(20,16,7,.97));background-size:220% 100%,100% 100%,100% 100%;background-color:#0b0904;border:1px solid var(--cap-border);border-radius:999px;padding:6px;margin-left:auto;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);box-shadow:var(--cap-shadow);animation:capSheen 8s ease-in-out infinite,capIn .55s var(--cap-ease) both}
+/* ---------- LUXURY CAPSULE BAR — solid layered 3D gold-on-black, zero blur ---------- */
+.menubar{position:relative;display:flex;gap:3px;flex-wrap:wrap;align-items:center;justify-content:center;background-image:radial-gradient(420px 90px at 18% -30px,rgba(255,215,0,.20),transparent 65%),linear-gradient(180deg,#221B0C 0%,#0A0804 60%,#130F07 100%);background-color:#0b0904;border:1px solid var(--cap-border);border-radius:999px;padding:6px;margin-left:auto;box-shadow:var(--cap-shadow)}
 .menubar::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(120deg,rgba(252,246,186,.55),rgba(212,175,55,.06) 32%,rgba(212,175,55,.03) 62%,rgba(240,212,122,.42));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .menubar::after{content:"";position:absolute;top:-3px;right:26px;width:7px;height:7px;border-radius:50%;background:var(--gold-hi);border:1px solid rgba(170,119,28,.8);animation:capDot 2.6s ease-in-out infinite;pointer-events:none}
 .menu-cat{position:relative}
@@ -147,7 +146,7 @@ input[type=email]:focus,input[type=password]:focus{border-color:var(--gold);box-
 .menu-cat.open .menu-btn,.menu-link:active{color:#1a1405;background:var(--gold-btn);border-color:#f6e08a;box-shadow:0 10px 22px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,64,8,.35)}
 .menu-cat.open .menu-btn::before{background:#1a1405;opacity:.75;box-shadow:none}
 .menu-cat.open .menu-btn .car{transform:rotate(180deg);color:#1a1405}
-.dropdown{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:264px;background:linear-gradient(180deg,rgba(38,30,13,.97),rgba(13,10,4,.98));backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(212,175,55,.48);border-radius:20px;padding:9px;box-shadow:0 34px 70px rgba(0,0,0,.72),0 12px 30px rgba(212,175,55,.12),inset 0 1px 0 rgba(252,246,186,.16);display:none;z-index:70}
+.dropdown{position:absolute;top:calc(100% + 12px);left:50%;transform:translateX(-50%);min-width:264px;background:linear-gradient(180deg,#231B0B 0%,#0E0B05 100%);border:1px solid rgba(212,175,55,.52);border-radius:20px;padding:9px;box-shadow:0 36px 72px rgba(0,0,0,.78),0 14px 32px rgba(212,175,55,.14),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.20);display:none;z-index:70}
 .dropdown::before{content:"";position:absolute;top:-6px;left:50%;width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:#261e0c;border-top:1px solid rgba(212,175,55,.48);border-left:1px solid rgba(212,175,55,.48)}
 .menu-cat:first-child .dropdown{left:0;transform:none}.menu-cat:first-child .dropdown::before{left:34px;transform:rotate(45deg)}
 .menu-cat:last-child .dropdown{left:auto;right:0;transform:none}.menu-cat:last-child .dropdown::before{left:auto;right:34px;transform:rotate(45deg)}
@@ -230,14 +229,16 @@ button.badge:hover::after{transform:translate(2px,-2px)}
 .hero-detect[hidden],.yt-detect[hidden]{display:none!important}
 @media(max-width:640px){.hero-clip-bar{flex-wrap:wrap;border-radius:22px;padding:10px}.hero-clip-ic{display:none}.hero-clip-bar input{flex:1 1 100%;padding:10px 8px}.hero-clip-btn{flex:1 1 100%}.hero-detect img{width:104px}}
 .badges{display:flex;gap:9px;flex-wrap:wrap;margin:22px 0 26px}
-.badge{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--cap-border);color:var(--gold2);border-radius:999px;padding:10px 17px;font-size:.73rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;background:linear-gradient(180deg,rgba(252,246,186,.11),rgba(212,175,55,.05) 50%,rgba(0,0,0,.24));backdrop-filter:blur(12px) saturate(1.45);-webkit-backdrop-filter:blur(12px) saturate(1.45);box-shadow:0 10px 22px rgba(0,0,0,.32),inset 0 1px 0 rgba(252,246,186,.18),inset 0 -1px 0 rgba(0,0,0,.5);transition:all .38s var(--cap-ease)}
-.badge::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--gold2);box-shadow:0 0 8px rgba(240,212,122,.85);animation:capDot 2.8s ease-in-out infinite}
-.badge:hover{border-color:var(--gold);color:var(--gold-hi);transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.38),0 8px 20px rgba(212,175,55,.20),inset 0 1px 0 rgba(252,246,186,.26)}
+.badge{position:relative;display:inline-flex;align-items:center;gap:8px;border:1px solid var(--cap-border);color:var(--gold2);border-radius:999px;padding:10px 17px;font-size:.73rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase;background:linear-gradient(180deg,#201A0D 0%,#100D06 58%,#090704 100%);box-shadow:0 10px 22px rgba(0,0,0,.44),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.22),inset 0 -1px 0 rgba(0,0,0,.55);transition:transform .24s var(--cap-ease),box-shadow .24s var(--cap-ease),border-color .24s,color .24s}
+.badge::before{content:"";width:6px;height:6px;flex:none;border-radius:50%;background:var(--gold-bright);box-shadow:0 0 8px rgba(255,215,0,.85)}
+.badge:hover{border-color:var(--gold-bright);color:var(--gold-hi);transform:translateY(-2px);box-shadow:0 16px 30px rgba(0,0,0,.48),0 8px 20px rgba(212,175,55,.20),0 4px 0 #040302,inset 0 1px 0 rgba(252,246,186,.28)}
 /* ---------- buttons ---------- */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid #e9cd6f;background:var(--gold-btn);color:#1a1405;font-weight:800;letter-spacing:.03em;padding:13px 28px;font-size:.98rem;text-decoration:none;min-height:52px;box-shadow:var(--shadow-btn);transition:transform .25s,box-shadow .25s,filter .25s}
-.btn:hover{filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 16px 34px rgba(212,175,55,.28),0 4px 12px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.55)}
-.btn.ghost{background:linear-gradient(180deg,rgba(252,246,186,.11),rgba(212,175,55,.05) 55%,rgba(0,0,0,.22));color:var(--gold2);border-color:var(--cap-border);backdrop-filter:blur(12px) saturate(1.45);-webkit-backdrop-filter:blur(12px) saturate(1.45);box-shadow:0 10px 22px rgba(0,0,0,.36),inset 0 1px 0 rgba(252,246,186,.18),inset 0 -1px 0 rgba(0,0,0,.5)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold-hi);box-shadow:0 16px 30px rgba(0,0,0,.4),0 8px 22px rgba(212,175,55,.20),inset 0 1px 0 rgba(252,246,186,.26)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;border:1px solid #FCF6BA;background:var(--gold-btn);color:#1a1405;font-weight:800;letter-spacing:.03em;padding:13px 28px;font-size:.98rem;text-decoration:none;min-height:52px;box-shadow:var(--shadow-btn);transition:transform .22s var(--cap-ease),box-shadow .22s var(--cap-ease),filter .22s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 22px 44px rgba(255,215,0,.38),0 10px 20px rgba(0,0,0,.55),0 4px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.78),inset 0 -2px 0 rgba(106,75,8,.42)}
+.btn:active{transform:translateY(1px);box-shadow:0 8px 18px rgba(212,175,55,.25),0 3px 8px rgba(0,0,0,.52),0 1px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.ghost{background:linear-gradient(180deg,#211B0F 0%,#120E07 60%,#090704 100%);color:var(--gold2);border-color:rgba(212,175,55,.52);box-shadow:0 14px 30px rgba(0,0,0,.52),0 5px 14px rgba(212,175,55,.12),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.24),inset 0 -2px 0 rgba(0,0,0,.55)}
+.btn.ghost:hover{border-color:var(--gold-bright);color:var(--gold-hi);transform:translateY(-2px);box-shadow:0 18px 36px rgba(0,0,0,.58),0 8px 22px rgba(255,215,0,.20),0 4px 0 #040302,inset 0 1px 0 rgba(252,246,186,.32)}
+.btn.ghost:active{transform:translateY(1px);box-shadow:0 6px 14px rgba(0,0,0,.5),0 1px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18)}
 .btn.small{min-height:42px;padding:8px 18px;font-size:.88rem}
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
 /* ---------- cards & panels ---------- */
@@ -258,7 +259,7 @@ main [id]{scroll-margin-top:118px}
 .panel{background:var(--panel-grad);border:1px solid var(--line);border-radius:var(--radius);padding:30px;box-shadow:var(--shadow-card)}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
 /* ---------- tabs & segmented capsules — same luxury system as the capsule bar ---------- */
-.tabs,.seg{position:relative;background-image:linear-gradient(105deg,transparent 25%,rgba(252,246,186,.07) 48%,transparent 72%),linear-gradient(180deg,rgba(38,30,12,.94),rgba(9,7,3,.96));background-size:220% 100%,100% 100%;border:1px solid rgba(212,175,55,.34);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 14px 30px rgba(0,0,0,.42),0 4px 14px rgba(212,175,55,.07),inset 0 1px 0 rgba(252,246,186,.14),inset 0 -1px 0 rgba(0,0,0,.6);animation:capSheen 9s ease-in-out infinite}
+.tabs,.seg{position:relative;background-image:linear-gradient(180deg,#241D0D 0%,#0B0904 100%);border:1px solid rgba(212,175,55,.38);box-shadow:0 16px 34px rgba(0,0,0,.5),0 4px 14px rgba(212,175,55,.08),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18),inset 0 -1px 0 rgba(0,0,0,.65)}
 .tabs{display:inline-flex;gap:4px;flex-wrap:wrap;margin-bottom:20px;border-radius:999px;padding:6px;max-width:100%}
 .tab{position:relative;border:1px solid transparent;background:transparent;color:#d8cba0;border-radius:999px;padding:11px 23px;font-weight:800;letter-spacing:.02em;font-size:.94rem;transition:all .38s var(--cap-ease)}
 .tab:hover{color:var(--gold-hi);background:linear-gradient(180deg,rgba(252,246,186,.13),rgba(212,175,55,.06));border-color:rgba(212,175,55,.24)}
@@ -281,7 +282,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .playerbox video,.playerbox iframe{width:100%;aspect-ratio:16/9;display:block;border:0;background:#000}
 .caption-overlay{position:absolute;left:0;right:0;bottom:9%;text-align:center;pointer-events:none;padding:0 12px}
 .caption-overlay span{background:rgba(0,0,0,.78);color:#fff;font-weight:800;font-size:clamp(.95rem,2.6vw,1.3rem);padding:5px 12px;border-radius:6px;line-height:1.5}
-.char-chip{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:8px;background:linear-gradient(180deg,rgba(38,30,12,.92),rgba(10,8,4,.94));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--cap-border);border-radius:999px;padding:5px 13px 5px 6px;font-size:.82rem;font-weight:800;color:var(--gold2);box-shadow:0 12px 26px rgba(0,0,0,.45),inset 0 1px 0 rgba(252,246,186,.18)}
+.char-chip{position:absolute;top:10px;right:10px;display:none;align-items:center;gap:8px;background:linear-gradient(180deg,#241C0C,#0C0905);border:1px solid var(--cap-border);border-radius:999px;padding:5px 13px 5px 6px;font-size:.82rem;font-weight:800;color:var(--gold2);box-shadow:0 12px 26px rgba(0,0,0,.5),inset 0 1px 0 rgba(252,246,186,.20)}
 .char-chip .face{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:"Cinzel",serif;font-weight:700;color:#171204}
 .status{border:1px solid var(--line);background:rgba(0,0,0,.32);border-radius:12px;padding:15px 17px;color:var(--muted);font-size:.93rem;margin-top:16px;white-space:pre-line;line-height:1.6}
 .status b{color:var(--gold2)}
@@ -334,7 +335,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .clip .thumb.portrait{display:flex;justify-content:center}
 .clip .thumb.portrait img,.clip .thumb.portrait video{width:auto;height:280px;aspect-ratio:9/16;object-fit:cover}
 .clip .thumb.square img,.clip .thumb.square video{aspect-ratio:1/1}
-.clip .score{position:absolute;top:10px;left:10px;background:linear-gradient(180deg,rgba(38,30,12,.92),rgba(10,8,4,.94));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--cap-border);color:var(--gold-hi);font-weight:800;font-size:.8rem;border-radius:999px;padding:5px 12px;box-shadow:0 10px 20px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.18)}
+.clip .score{position:absolute;top:10px;left:10px;background:linear-gradient(180deg,#251D0C,#0C0905);border:1px solid var(--cap-border);color:var(--gold-hi);font-weight:800;font-size:.8rem;border-radius:999px;padding:5px 12px;box-shadow:0 10px 20px rgba(0,0,0,.48),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.20)}
 .clip .dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.78rem;font-weight:700;border-radius:6px;padding:3px 8px}
 .clip .body{padding:18px;display:flex;flex-direction:column;gap:9px;flex:1}
 .clip h3{margin:0;font-size:1rem;font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:0}
@@ -728,7 +729,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 52px;color:var(--faint);f
 .ext-file .fname{font-weight:800;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.95rem}
 .ext-file .fdesc{color:var(--faint);font-size:.85rem;font-weight:600;flex:1;min-width:180px}
 .ext-file .fsize{color:var(--gold2);font-size:.83rem;font-weight:800;font-family:ui-monospace,Menlo,Consolas,monospace}
-.mini-btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(252,246,186,.11),rgba(212,175,55,.05));color:var(--gold2);border:1px solid var(--cap-border);border-radius:999px;padding:8px 17px;font-weight:800;font-size:.83rem;min-height:40px;cursor:pointer;font-family:inherit;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(252,246,186,.16),0 6px 14px rgba(0,0,0,.28);transition:all .35s var(--cap-ease)}
+.mini-btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#211B0F,#0F0C06);color:var(--gold2);border:1px solid var(--cap-border);border-radius:999px;padding:8px 17px;font-weight:800;font-size:.83rem;min-height:40px;cursor:pointer;font-family:inherit;box-shadow:inset 0 1px 0 rgba(252,246,186,.20),0 6px 14px rgba(0,0,0,.35),0 2px 0 #040302;transition:transform .24s var(--cap-ease),box-shadow .24s var(--cap-ease),border-color .24s}
 .mini-btn:hover{border-color:var(--gold);color:var(--gold-hi);transform:translateY(-1px);box-shadow:0 10px 20px rgba(212,175,55,.16),inset 0 1px 0 rgba(252,246,186,.22)}
 .mini-btn.sel{border-color:#f6e08a;background:var(--gold-btn);color:#1a1405;box-shadow:0 8px 18px rgba(212,175,55,.28),inset 0 1px 0 rgba(255,255,255,.55)}
 .codeview{background:#0a0805;border:1px solid var(--line2);border-radius:14px;padding:18px;overflow:auto;max-height:430px;margin-top:14px}
@@ -744,7 +745,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 52px;color:var(--faint);f
 .api-card p b{color:var(--gold2)}
 .api-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:6px}
 .api-head h3{flex:1;min-width:200px}
-.pill{flex:none;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 15px;font-size:.77rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border:1px solid;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 6px 14px rgba(0,0,0,.28)}
+.pill{flex:none;display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:7px 15px;font-size:.77rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;border:1px solid;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 14px rgba(0,0,0,.35)}
 .pill::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor;animation:capDot 2.6s ease-in-out infinite}
 .pill.ok{color:var(--green);border-color:rgba(127,201,127,.65);background:linear-gradient(180deg,rgba(127,201,127,.16),rgba(127,201,127,.06))}
 .pill.warn{color:var(--gold2);border-color:var(--gold-dim);background:linear-gradient(180deg,rgba(212,175,55,.16),rgba(212,175,55,.05))}
@@ -827,7 +828,7 @@ footer{border-top:1px solid var(--line);padding:40px 0 52px;color:var(--faint);f
 .co-price{font-family:"Playfair Display",serif;font-size:2rem;color:var(--gold2);line-height:1.15}
 .cap-log{background:#0a0805;border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:.88rem;color:var(--muted);white-space:pre-wrap;max-height:240px;overflow:auto;line-height:1.6;margin-top:12px}
 .cap-log b{color:var(--gold2)}
-.size-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--cap-border);background:linear-gradient(180deg,rgba(252,246,186,.15),rgba(212,175,55,.06) 55%,rgba(0,0,0,.22));backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--gold-hi);border-radius:999px;padding:9px 18px;font-weight:800;font-size:.9rem;letter-spacing:.035em;margin:10px 0 4px;box-shadow:0 12px 24px rgba(0,0,0,.34),0 4px 12px rgba(212,175,55,.12),inset 0 1px 0 rgba(252,246,186,.22)}
+.size-badge{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--cap-border);background:linear-gradient(180deg,#241D0D,#0F0B05);color:var(--gold-hi);border-radius:999px;padding:9px 18px;font-weight:800;font-size:.9rem;letter-spacing:.035em;margin:10px 0 4px;box-shadow:0 12px 24px rgba(0,0,0,.44),0 4px 12px rgba(212,175,55,.14),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.24)}
 .cmd{display:flex;gap:8px;align-items:flex-start;background:#0a0805;border:1px solid var(--line);border-radius:10px;padding:11px 13px;margin-top:8px}
 .cmd code{flex:1;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.83rem;color:#e8dfc2;word-break:break-all;line-height:1.55}
 /* Welcome intro removed — the page now opens instantly, straight to the content. */
@@ -1139,52 +1140,74 @@ body:not(.cm-onpage) main#top>section:not(#studio):not(#library){display:none}
 </style>
 <style>
 /* ===== LUXURY PREMIUM DIGITAL 3D THEME =====
-   Gold-on-black stays. Depth comes from LAYERED static shadows, translucent
-   glass-style gradients, gold rim light and a subtle 3D lift/tilt on hover —
-   deliberately WITHOUT backdrop-filter blur or animated sheen: those were
-   the effects making the page look pixel-broken on laptops (see the
-   sharpness fix above), and this theme must not bring them back. */
-/* --- Glass panels with real depth: top light, corner glow, stacked shadows --- */
-.panel,.save-card,.hero-side,.cm-hub-card,.grow-card,.auto-panel,.open-big-wrap{
-background-image:linear-gradient(165deg,rgba(252,246,186,.08),rgba(252,246,186,0) 34%),radial-gradient(520px 200px at 85% -60px,rgba(212,175,55,.13),transparent 65%),linear-gradient(180deg,#1d1910 0%,#12100a 100%);
-border-color:rgba(212,175,55,.30);
-box-shadow:0 30px 60px rgba(0,0,0,.55),0 12px 26px rgba(0,0,0,.42),0 4px 12px rgba(212,175,55,.07),inset 0 1px 0 rgba(252,246,186,.16),inset 0 -14px 28px rgba(0,0,0,.28),inset 0 0 0 1px rgba(252,246,186,.03)}
-html[data-theme="light"] .panel,html[data-theme="light"] .save-card,html[data-theme="light"] .hero-side,html[data-theme="light"] .cm-hub-card,html[data-theme="light"] .grow-card{
-background-image:linear-gradient(165deg,rgba(255,255,255,.65),rgba(255,255,255,0) 34%),radial-gradient(520px 200px at 85% -60px,rgba(212,175,55,.16),transparent 65%),linear-gradient(180deg,#fffef9 0%,#faf4e0 100%);
-box-shadow:0 26px 50px rgba(122,96,22,.18),0 10px 22px rgba(122,96,22,.12),inset 0 1px 0 #ffffff,inset 0 -12px 24px rgba(146,114,24,.06)}
-/* --- Sticky header & capsule pill: deep glass slab, gold rim, long shadow --- */
-.topbar{box-shadow:0 22px 44px rgba(0,0,0,.55),0 6px 18px rgba(212,175,55,.08),inset 0 -1px 0 rgba(252,246,186,.08)}
-.menubar{box-shadow:0 24px 48px rgba(0,0,0,.60),0 10px 30px rgba(212,175,55,.22),0 0 38px rgba(212,175,55,.10),inset 0 1px 0 rgba(252,246,186,.30),inset 0 -2px 6px rgba(0,0,0,.65),inset 0 0 0 1px rgba(212,175,55,.12)}
-.dropdown{box-shadow:0 38px 76px rgba(0,0,0,.75),0 14px 34px rgba(212,175,55,.14),inset 0 1px 0 rgba(252,246,186,.20),inset 0 -10px 22px rgba(0,0,0,.35)}
-/* --- Headings: carved depth + a soft gold halo on the hero line --- */
-.hero h1{text-shadow:0 3px 0 rgba(0,0,0,.35),0 14px 34px rgba(0,0,0,.55),0 0 44px rgba(212,175,55,.14)}
-.sec-head h2{text-shadow:0 2px 0 rgba(0,0,0,.3),0 10px 26px rgba(0,0,0,.45)}
-.sec-head h2::after{box-shadow:0 0 14px rgba(212,175,55,.55),0 2px 6px rgba(0,0,0,.4)}
-.brand{text-shadow:none;filter:drop-shadow(0 3px 10px rgba(212,175,55,.30))}
-/* --- Buttons: true 3D — lit top face, gold body, dark bottom edge, floor shadow --- */
-.btn{box-shadow:0 16px 34px rgba(212,175,55,.30),0 6px 14px rgba(0,0,0,.50),0 3px 0 #7a5c10,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(90,64,8,.40)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 22px 44px rgba(212,175,55,.38),0 9px 18px rgba(0,0,0,.50),0 4px 0 #7a5c10,inset 0 1px 0 rgba(255,255,255,.70),inset 0 -2px 0 rgba(90,64,8,.40)}
-.btn:active{transform:translateY(1px);box-shadow:0 8px 18px rgba(212,175,55,.25),0 3px 8px rgba(0,0,0,.5),0 1px 0 #7a5c10,inset 0 1px 0 rgba(255,255,255,.55)}
-.btn.ghost,.open-browser-btn,.download-top-btn{box-shadow:0 14px 30px rgba(0,0,0,.45),0 5px 12px rgba(212,175,55,.12),0 2px 0 rgba(90,64,8,.55),inset 0 1px 0 rgba(252,246,186,.24),inset 0 -2px 0 rgba(0,0,0,.5)}
-.download-top-btn{box-shadow:0 16px 34px rgba(212,175,55,.32),0 6px 14px rgba(0,0,0,.5),0 3px 0 #7a5c10,inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 0 rgba(90,64,8,.4)}
-.badge,.cm-step,.auto-tog,.tab,.seg button{box-shadow:0 8px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(252,246,186,.16),inset 0 -1px 0 rgba(0,0,0,.5)}
-/* --- Cards: subtle 3D tilt + lift on hover, deep stacked shadow, gold aura --- */
+   Deep black + #D4AF37 / #FFD700 + champagne gradients.
+   5-layer static shadow stacks, top light edge, corner gold glow,
+   3px dark bottom edge on buttons, and perspective card hover.
+   ZERO backdrop-filter blur and ZERO animated sheen. */
+.panel,.save-card,.hero-side,.hero-slab,.cm-hub-card,.grow-card,.auto-panel,.open-big-wrap{
+background-image:linear-gradient(165deg,rgba(252,246,186,.09),rgba(252,246,186,0) 34%),radial-gradient(500px 200px at 90% -50px,rgba(255,215,0,.15),transparent 65%),linear-gradient(180deg,#1B150B 0%,#0E0B06 100%);
+border:1px solid rgba(212,175,55,.34);
+box-shadow:0 36px 72px rgba(0,0,0,.72),0 18px 36px rgba(0,0,0,.55),0 8px 20px rgba(212,175,55,.12),0 3px 0 rgba(0,0,0,.85),inset 0 1px 0 rgba(252,246,186,.22),inset 0 -14px 28px rgba(0,0,0,.32)}
+html[data-theme="light"] .panel,html[data-theme="light"] .save-card,html[data-theme="light"] .hero-side,html[data-theme="light"] .hero-slab,html[data-theme="light"] .cm-hub-card,html[data-theme="light"] .grow-card{
+background-image:linear-gradient(165deg,rgba(255,255,255,.72),rgba(255,255,255,0) 34%),radial-gradient(500px 200px at 90% -50px,rgba(212,175,55,.18),transparent 65%),linear-gradient(180deg,#fffef9 0%,#faf4e0 100%);
+box-shadow:0 28px 56px rgba(122,96,22,.18),0 12px 24px rgba(122,96,22,.12),0 4px 12px rgba(212,175,55,.10),0 2px 0 rgba(146,114,24,.22),inset 0 1px 0 #ffffff,inset 0 -12px 24px rgba(146,114,24,.06)}
+/* --- Floating 3D Hero Slab + Glowing Badge + Gold Pedestal + Social Proof & Social Bar --- */
+.hero-slab{position:relative;border-radius:24px;padding:30px 30px 26px;overflow:hidden;border-color:rgba(212,175,55,.45)}
+.hero-glow-badge{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;margin-bottom:16px;border-radius:999px;font-family:"Cinzel",serif;font-size:.73rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#FCF6BA;background:linear-gradient(180deg,#2A200C 0%,#120D05 100%);border:1px solid rgba(255,215,0,.55);box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 22px rgba(255,215,0,.22),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.35)}
+.hero-pedestal{height:4px;width:min(540px,84%);margin:14px auto 0;border-radius:999px;background:linear-gradient(90deg,transparent 0%,rgba(212,175,55,.55) 18%,#FFD700 42%,#FCF6BA 50%,#FFD700 58%,rgba(212,175,55,.55) 82%,transparent 100%);box-shadow:0 0 18px rgba(255,215,0,.45),0 6px 14px rgba(212,175,55,.22)}
+.hero-proof{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:20px}
+.proof-item{display:flex;align-items:center;gap:11px;padding:12px 14px;border-radius:16px;background:linear-gradient(165deg,rgba(252,246,186,.07),transparent 42%),linear-gradient(180deg,#18130A 0%,#0D0A05 100%);border:1px solid rgba(212,175,55,.32);box-shadow:0 18px 34px rgba(0,0,0,.58),0 8px 18px rgba(0,0,0,.44),0 3px 10px rgba(212,175,55,.08),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18);min-width:0}
+.proof-ic{width:36px;height:36px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#FCF6BA 0%,#FFD700 35%,#D4AF37 100%);color:#1a1405;border:1px solid #FCF6BA;box-shadow:0 6px 14px rgba(212,175,55,.28),0 2px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.7)}
+.proof-txt{min-width:0}
+.proof-txt b{display:block;color:var(--gold-hi);font-size:.9rem;line-height:1.25}
+.proof-txt span{display:block;color:var(--muted);font-size:.78rem;line-height:1.35}
+.hero-social-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:16px;background:linear-gradient(180deg,#151109 0%,#0B0904 100%);border:1px solid rgba(212,175,55,.28);box-shadow:0 16px 32px rgba(0,0,0,.52),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.14)}
+.social-platforms{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.soc-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:linear-gradient(180deg,#20190C 0%,#100D06 100%);border:1px solid rgba(212,175,55,.32);color:var(--ink);font-size:.79rem;font-weight:700;box-shadow:0 6px 14px rgba(0,0,0,.42),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18)}
+.soc-pill svg{width:15px;height:15px;flex:none;color:#FFD700}
+.creators-strip{display:inline-flex;align-items:center;gap:7px;color:var(--gold2);font-family:"Cinzel",serif;font-size:.74rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;padding:6px 13px;border-radius:999px;border:1px solid rgba(255,215,0,.38);background:linear-gradient(180deg,#241B0A,#110D05);box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.2)}
+html[data-theme="light"] .proof-item,html[data-theme="light"] .hero-social-bar{background:#fffef8;border-color:rgba(146,114,24,.35);box-shadow:0 14px 28px rgba(122,96,22,.14),inset 0 1px 0 #ffffff}
+html[data-theme="light"] .proof-txt b{color:#5A4107}
+html[data-theme="light"] .soc-pill,html[data-theme="light"] .creators-strip,html[data-theme="light"] .hero-glow-badge{background:#fffdf4;color:#2b220d;border-color:rgba(146,114,24,.45)}
+@media(max-width:760px){.hero-slab{padding:20px 16px 18px;border-radius:18px}.hero-proof{grid-template-columns:1fr}.hero-social-bar{padding:12px}}
+/* --- Sticky header & capsule pill: deep glass slab, gold rim, 5-layer shadow --- */
+.topbar{box-shadow:0 24px 48px rgba(0,0,0,.64),0 8px 20px rgba(212,175,55,.08),inset 0 -1px 0 rgba(252,246,186,.08)}
+.menubar{box-shadow:0 26px 52px rgba(0,0,0,.68),0 12px 32px rgba(212,175,55,.20),0 4px 12px rgba(0,0,0,.55),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.28),inset 0 -2px 6px rgba(0,0,0,.68)}
+.dropdown{box-shadow:0 38px 76px rgba(0,0,0,.78),0 16px 36px rgba(212,175,55,.16),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.22),inset 0 -10px 22px rgba(0,0,0,.35)}
+/* --- Headings: carved depth + crisp Playfair / Cinzel gold gradient --- */
+.hero h1{font-family:"Playfair Display","Cinzel",serif;text-shadow:0 3px 0 rgba(0,0,0,.45),0 16px 36px rgba(0,0,0,.62),0 0 42px rgba(212,175,55,.16)}
+.sec-head h2{text-shadow:0 2px 0 rgba(0,0,0,.35),0 10px 26px rgba(0,0,0,.48)}
+.sec-head h2::after{box-shadow:0 0 14px rgba(255,215,0,.55),0 2px 6px rgba(0,0,0,.4)}
+.brand{text-shadow:none}
+/* --- Buttons: true 3D — lit top face, gold body, 3px dark bottom edge, gold floor shadow --- */
+.btn{box-shadow:0 18px 36px rgba(212,175,55,.32),0 8px 18px rgba(0,0,0,.55),0 3px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(106,75,8,.42)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 24px 46px rgba(255,215,0,.40),0 10px 22px rgba(0,0,0,.56),0 4px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.78),inset 0 -2px 0 rgba(106,75,8,.42)}
+.btn:active{transform:translateY(1px);box-shadow:0 8px 18px rgba(212,175,55,.26),0 3px 8px rgba(0,0,0,.52),0 1px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.55)}
+.btn.ghost,.open-browser-btn{background:linear-gradient(180deg,#211B0F 0%,#120E07 60%,#090704 100%);border-color:rgba(212,175,55,.52);box-shadow:0 14px 30px rgba(0,0,0,.54),0 5px 14px rgba(212,175,55,.12),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.24),inset 0 -2px 0 rgba(0,0,0,.55)}
+.btn.ghost:hover,.open-browser-btn:hover{transform:translateY(-2px);border-color:#FFD700;color:var(--gold-hi);box-shadow:0 18px 36px rgba(0,0,0,.58),0 8px 22px rgba(255,215,0,.20),0 4px 0 #040302,inset 0 1px 0 rgba(252,246,186,.32)}
+.btn.ghost:active,.open-browser-btn:active{transform:translateY(1px);box-shadow:0 6px 14px rgba(0,0,0,.5),0 1px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18)}
+.download-top-btn{box-shadow:0 18px 36px rgba(212,175,55,.32),0 8px 18px rgba(0,0,0,.55),0 3px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.72),inset 0 -2px 0 rgba(106,75,8,.42)}
+.download-top-btn:hover{transform:translateY(-2px)}
+.download-top-btn:active{transform:translateY(1px)}
+.badge,.cm-step,.auto-tog,.tab,.seg button{box-shadow:0 8px 18px rgba(0,0,0,.40),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.18),inset 0 -1px 0 rgba(0,0,0,.55)}
+/* --- Cards: subtle 3D perspective tilt + lift on hover, 5-layer shadow stack, gold aura --- */
 .clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s cubic-bezier(.22,1,.36,1),border-color .3s}
+.clip{background:var(--panel-grad);border:1px solid rgba(212,175,55,.28);box-shadow:0 32px 64px rgba(0,0,0,.68),0 14px 30px rgba(0,0,0,.50),0 6px 16px rgba(212,175,55,.08),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.20)}
 .clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover{
 transform:perspective(950px) rotateX(1.4deg) translateY(-5px);
-border-color:rgba(240,212,122,.55);
-box-shadow:0 38px 70px rgba(0,0,0,.62),0 16px 36px rgba(212,175,55,.16),0 0 30px rgba(212,175,55,.10),inset 0 1px 0 rgba(252,246,186,.20),inset 0 -12px 24px rgba(0,0,0,.25)}
+border-color:rgba(255,215,0,.62);
+box-shadow:0 38px 72px rgba(0,0,0,.70),0 18px 38px rgba(255,215,0,.18),0 0 34px rgba(212,175,55,.14),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.24),inset 0 -12px 24px rgba(0,0,0,.28)}
 /* --- Player & clip thumbnails sit IN the page: recessed frame, gold rim light --- */
-.playerbox{box-shadow:0 34px 68px rgba(0,0,0,.62),0 12px 30px rgba(212,175,55,.10),inset 0 1px 0 rgba(252,246,186,.12),inset 0 0 0 1px rgba(212,175,55,.10)}
+.playerbox{box-shadow:0 34px 68px rgba(0,0,0,.68),0 12px 30px rgba(212,175,55,.12),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.14),inset 0 0 0 1px rgba(212,175,55,.12)}
 .clip .thumb,.trend-card,.mw-frame{box-shadow:inset 0 1px 0 rgba(252,246,186,.10),inset 0 -18px 30px rgba(0,0,0,.35)}
 /* --- Inputs feel machined: inner depth at rest, gold halo on focus --- */
 input[type=text],input[type=url],input[type=number],input[type=email],input[type=password],select,textarea{box-shadow:inset 0 3px 8px rgba(0,0,0,.55),inset 0 -1px 0 rgba(252,246,186,.05),0 1px 0 rgba(252,246,186,.04)}
-.hero-clip-bar{box-shadow:0 28px 56px rgba(0,0,0,.58),0 12px 32px rgba(212,175,55,.16),0 3px 0 rgba(90,64,8,.5),inset 0 1px 0 rgba(252,246,186,.20),inset 0 -2px 0 rgba(0,0,0,.55)}
-.modal .box,.auth-box{box-shadow:0 48px 100px rgba(0,0,0,.75),0 18px 44px rgba(212,175,55,.14),inset 0 1px 0 rgba(252,246,186,.18)}
-.toast{box-shadow:0 26px 54px rgba(0,0,0,.65),0 10px 26px rgba(212,175,55,.18),inset 0 1px 0 rgba(252,246,186,.20)}
+.hero-clip-bar{box-shadow:0 28px 56px rgba(0,0,0,.62),0 12px 32px rgba(212,175,55,.18),0 3px 0 #6A4B08,inset 0 1px 0 rgba(252,246,186,.22),inset 0 -2px 0 rgba(0,0,0,.55)}
+.modal .box,.auth-box{box-shadow:0 48px 100px rgba(0,0,0,.78),0 18px 44px rgba(212,175,55,.16),inset 0 1px 0 rgba(252,246,186,.20)}
+.toast{box-shadow:0 26px 54px rgba(0,0,0,.68),0 10px 26px rgba(212,175,55,.20),inset 0 1px 0 rgba(252,246,186,.22)}
 /* Touch devices: no sticky tilt/lift (a hover state must never trap a card) */
 @media(hover:none){.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover{transform:none}}
-@media(prefers-reduced-motion:reduce){.clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side{transition:none}.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,.btn:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){.clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side{transition:none}.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,.btn:hover,.btn:active,.btn.ghost:hover,.btn.ghost:active{transform:none}}
 </style>
 </head>
 <body>
@@ -1224,28 +1247,55 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
 <main id="top">
 <div id="cmPageBar" hidden><div class="wrap cm-pagebar-in"><a class="cm-back" href="#top">← Back to Home</a><span class="cm-pagetitle" id="cmPageTitle"></span><a class="cm-back" href="#library">▶ My Clips</a></div></div>
 <div class="wrap hero">
-  <h1>One video in. <em>10 clips out.</em><br>Ready for every feed.</h1>
-  <p class="lead">Paste a YouTube link or upload a video file — get 10 ready-to-post viral clips with captions. One click, no searching, no setup.</p>
-  <div class="hero-clip">
-    <div class="hero-clip-bar">
-      <span class="hero-clip-ic" aria-hidden="true">▶</span>
-      <input type="url" id="heroYtUrl" placeholder="Paste YouTube link here…" aria-label="Paste a YouTube link to make clips" autocomplete="off" spellcheck="false">
-      <button class="btn hero-clip-btn" id="heroClipBtn" type="button">✂ ClipsMe — Get Clips Now</button>
-    </div>
-    <div class="hero-detect" id="heroDetect" hidden>
-      <img id="heroThumb" alt="Thumbnail of the detected YouTube video" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')" onload="if(this.naturalWidth&&this.naturalWidth<=120&&this.src.indexOf('maxresdefault')>-1)this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')">
-      <div class="hd-main">
-        <span class="hd-chip">YouTube link detected</span>
-        <div class="hd-title" id="heroDetectTitle">Reading the video…</div>
-        <div class="hd-meta" id="heroDetectMeta">Full length: <b>detecting automatically…</b></div>
+  <div class="hero-slab">
+    <span class="hero-glow-badge">✦ Luxury AI Social Clipping Studio</span>
+    <h1>One video in. <em>10 clips out.</em><br>Ready for every feed.</h1>
+    <p class="lead">Paste a YouTube link or upload a video file — get 10 ready-to-post viral clips with captions. One click, no searching, no setup.</p>
+    <div class="hero-clip">
+      <div class="hero-clip-bar">
+        <span class="hero-clip-ic" aria-hidden="true">▶</span>
+        <input type="url" id="heroYtUrl" placeholder="Paste YouTube link here…" aria-label="Paste a YouTube link to make clips" autocomplete="off" spellcheck="false">
+        <button class="btn hero-clip-btn" id="heroClipBtn" type="button">✂ ClipsMe — Get Clips Now</button>
       </div>
+      <div class="hero-detect" id="heroDetect" hidden>
+        <img id="heroThumb" alt="Thumbnail of the detected YouTube video" onerror="this.onerror=null;this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')" onload="if(this.naturalWidth&&this.naturalWidth<=120&&this.src.indexOf('maxresdefault')>-1)this.src=this.src.replace('maxresdefault.jpg','hqdefault.jpg')">
+        <div class="hd-main">
+          <span class="hd-chip">YouTube link detected</span>
+          <div class="hd-title" id="heroDetectTitle">Reading the video…</div>
+          <div class="hd-meta" id="heroDetectMeta">Full length: <b>detecting automatically…</b></div>
+        </div>
+      </div>
+      <p class="hero-clip-note">Paste a link above, press the gold button — your clips appear in the Library below, ready to download.</p>
     </div>
-    <p class="hero-clip-note">Paste a link above, press the gold button — your clips appear in the Library below, ready to download.</p>
+    <div class="cm-steps" aria-label="How it works — three steps">
+      <span class="cm-step"><b>1</b> Paste a link</span><span class="cm-step-arrow" aria-hidden="true">→</span>
+      <span class="cm-step"><b>2</b> Press Get Clips</span><span class="cm-step-arrow" aria-hidden="true">→</span>
+      <span class="cm-step"><b>3</b> Download from your Library</span>
+    </div>
+    <div class="hero-pedestal" aria-hidden="true"></div>
   </div>
-  <div class="cm-steps" aria-label="How it works — three steps">
-    <span class="cm-step"><b>1</b> Paste a link</span><span class="cm-step-arrow" aria-hidden="true">→</span>
-    <span class="cm-step"><b>2</b> Press Get Clips</span><span class="cm-step-arrow" aria-hidden="true">→</span>
-    <span class="cm-step"><b>3</b> Download from your Library</span>
+  <div class="hero-proof" aria-label="ClipsMe highlights">
+    <div class="proof-item">
+      <span class="proof-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg></span>
+      <div class="proof-txt"><b>Unlimited Free Videos</b><span>No limits or paywalls</span></div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+      <div class="proof-txt"><b>10 Viral Clips / Video</b><span>Auto face-track &amp; hooks</span></div>
+    </div>
+    <div class="proof-item">
+      <span class="proof-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
+      <div class="proof-txt"><b>9:16 Portrait HD</b><span>Ready for Shorts &amp; Reels</span></div>
+    </div>
+  </div>
+  <div class="hero-social-bar" aria-label="Supported social platforms">
+    <div class="social-platforms">
+      <span class="soc-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 0 0-.79-.05A6.34 6.34 0 0 0 3.15 15a6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.87a8.16 8.16 0 0 0 4.76 1.52V6.94a4.85 4.85 0 0 1-1-.25z"/></svg>TikTok</span>
+      <span class="soc-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.77 10.32l-1.2-.5L18 9.06a3.74 3.74 0 0 0-3.5-6.62L6 6.94a3.74 3.74 0 0 0 .23 6.74l1.2.49L6 14.93a3.75 3.75 0 0 0 3.5 6.63l8.5-4.5a3.74 3.74 0 0 0-.23-6.74zM10 14.65v-5.3L15 12z"/></svg>YouTube Shorts</span>
+      <span class="soc-pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>Instagram Reels</span>
+      <span class="soc-pill"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook Reels</span>
+    </div>
+    <span class="creators-strip">✦ Made for creators</span>
   </div>
   <aside class="hero-side" aria-label="What you get from every video">
     <h2 class="hero-side-title">What lands in your Library</h2>
