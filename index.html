@@ -38,7 +38,7 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();win
 window.addEventListener("appinstalled",function(){window.__cmInstalled=true;window.__cmBIP=null;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClipsMe","applicationCategory":"MultimediaApplication","operatingSystem":"Any — Chrome, Safari, Microsoft Edge, Firefox on iOS, Android, Windows and macOS","browserRequirements":"Requires a modern web browser with JavaScript enabled","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"AI video clipping in any browser. Upload a video or paste a YouTube link and get 10 clips with captions, transcript, AI prompts and a custom character."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — free enough to judge it properly. The Free plan lets you clip 10 videos in total, one time only, and each of those videos still makes 10 clips with captions. There is no monthly reset: after the 10 videos, a paid plan is needed to keep clipping."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"No. When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. Closing the tab clears your session, so export the clips you want to keep."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Exactly 10 clips from every video — only the 10 most viral moments, each a viral scene trimmed short. Streamer clips are 10 per VOD or session."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the paid plans add, and can I pay today?","acceptedAnswer":{"@type":"Answer","text":"Paid plans remove the 10-video free limit and add priority scoring, Export All, no watermark, Gaming mode extras, and — in AI Creator Pro — the custom AI Character designer and AI Video Prompts. Paying needs a payment-provider account (Stripe, Lemon Squeezy or Paddle) in the site owner's name — no web page can take money without one. The Pricing section's Checkout panel is ready for it: pick a plan to see your exact order, and once the owner pastes a plan's real checkout link there, that plan's Pay button opens the provider's secure checkout. Until a link is added for a plan, no payment is taken and the panel says so plainly."}},{"@type":"Question","name":"My clips disappeared when I closed the tab. Can you recover them?","acceptedAnswer":{"@type":"Answer","text":"We cannot — this web version keeps clips, characters and transcripts only in the open tab's memory, so nothing about your videos exists anywhere else to recover. Before closing the tab, use Export or Export All on the clips you want to keep."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}},{"@type":"Question","name":"What is the difference between Monthly and Yearly billing?","acceptedAnswer":{"@type":"Answer","text":"The features are identical — only the price and payment schedule change. Monthly is paid every month (Pro is $19/mo, $228 over 12 months). Yearly is one payment a year at a 60% lower per-month rate (Pro becomes $7.60/mo, $91.20 for the year), saving $136.80 a year on Pro. The same 60% saving applies to every paid plan."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"No. When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. Closing the tab clears your session, so export the clips you want to keep."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Exactly 10 clips from every video — only the 10 most viral moments, each a viral scene trimmed short. Streamer clips are 10 per VOD or session."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <title>ClipsMe — AI Video Clipping for Every Browser</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -1216,7 +1216,6 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
       <a class="menu-link" href="#sm-downloader">⬇ Downloader</a>
       <a class="menu-link" href="#agent" aria-label="Open Agent Mode">🤖 Agent Mode</a>
       <a class="menu-link" href="#tools">🛠 Free Tools</a>
-      <a class="menu-link" href="#pricing">💲 Pricing</a>
       <a class="menu-link" href="#help-blogs">❓ Help and Blogs</a>
     </nav>
   </div>
@@ -1493,11 +1492,9 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
       </div>
     </div>
 
-    <div class="status" id="freeUsage" style="margin-top:16px"><b>Free plan:</b> 10 videos, one time only — <span id="freeUsageText">0 of 10 free videos used · 10 left</span>. Each video makes exactly 10 viral clips. After your 10 free videos, an upgrade prompt with plan prices appears — pick a plan in Pricing to keep clipping.</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <button class="btn" id="makeClips" type="button" style="display:none" aria-hidden="true" tabindex="-1">Auto-Create 10 Clips</button>
       <button class="btn ghost" id="exportAll" type="button" disabled style="display:none" aria-hidden="true" tabindex="-1">Export All Clips to Device</button>
-      <a class="btn ghost" id="upgradeFromStudio" href="#pricing" hidden>Upgrade to Keep Clipping</a>
     </div>
     <div class="progress" id="prog"><i id="progBar"></i></div>
     <div class="status" id="status">Paste a link or add a video file above, press <b>Get Clips</b> — done. Every video makes at least 10 clips, ready in your Library below.</div>
@@ -1507,7 +1504,7 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
       <p style="color:var(--muted);font-size:.9rem;margin:2px 0 14px">Everything in here is optional and already set up for you. Open it only if you want to change the mode, clip length, captions, hook style, face tracking or Auto Mode.</p>
     <div id="freshGuide" style="border:1px solid var(--line2);border-radius:14px;padding:16px 18px;background:rgba(0,0,0,.28);margin-bottom:18px">
       <h3 style="margin:0 0 4px;color:var(--gold2)">🔁 Every New Video Starts Fresh — It Never Stops at One</h3>
-      <p style="color:var(--muted);margin:0;font-size:.92rem;line-height:1.65">ClipsMe does <b style="color:var(--ink)">not</b> finish after a single URL or a single file. The loop is the same every time: <b style="color:var(--ink)">1.</b> Paste a <b style="color:var(--ink)">new</b> YouTube link below — or choose a <b style="color:var(--ink)">new</b> video file — and that video is <b style="color:var(--ink)">detected from zero</b>: its own thumbnail, title and full length. <b style="color:var(--ink)">2.</b> Press <b style="color:var(--ink)">Get Clips / Auto-Create</b> and a <b style="color:var(--ink)">fresh set of exactly 10 viral clips</b> is made from that video alone. <b style="color:var(--ink)">3.</b> The previous video's clips are <b style="color:var(--ink)">replaced, never mixed in</b> — and clipping the <b style="color:var(--ink)">same</b> video again also works: every press makes a fresh run with new hook titles and captions. On the Free plan each new video counts once (10 videos in total); Owner Mode and the paid plans clip unlimited videos, one fresh set after another.</p>
+      <p style="color:var(--muted);margin:0;font-size:.92rem;line-height:1.65">ClipsMe does <b style="color:var(--ink)">not</b> finish after a single URL or a single file. The loop is the same every time: <b style="color:var(--ink)">1.</b> Paste a <b style="color:var(--ink)">new</b> YouTube link below — or choose a <b style="color:var(--ink)">new</b> video file — and that video is <b style="color:var(--ink)">detected from zero</b>: its own thumbnail, title and full length. <b style="color:var(--ink)">2.</b> Press <b style="color:var(--ink)">Get Clips / Auto-Create</b> and a <b style="color:var(--ink)">fresh set of exactly 10 viral clips</b> is made from that video alone. <b style="color:var(--ink)">3.</b> The previous video's clips are <b style="color:var(--ink)">replaced, never mixed in</b> — and clipping the <b style="color:var(--ink)">same</b> video again also works: every press makes a fresh run with new hook titles and captions. ClipsMe is completely free and unlimited — clip as many videos as you like, one fresh set after another.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
         <button class="btn small" id="freshYtBtn" type="button">＋ Clip a New YouTube Link</button>
         <button class="btn small ghost" id="freshFileBtn" type="button">＋ Clip a New Video File</button>
@@ -1713,7 +1710,7 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
 <section id="home-faq"><div class="wrap">
   <div class="sec-head"><h2>Frequently Asked Questions</h2><p>Quick answers, right here on the front page. The full FAQ page and the complete Help Center are in <b style="color:var(--gold2)">Help and Blogs</b> in the menu above.</p></div>
   <div class="faq-list">
-    <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes. The Free plan lets you clip <b>10 videos in total</b>, and each one still makes <b>10 clips</b> with captions. After the 10 videos, a paid plan removes the limit — see <a href="#pricing">Pricing</a>.</p></div></details>
+    <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes — <b>100% free and unlimited</b>. Clip as many videos as you like with captions and exports included, with no video limit and no paid plans.</p></div></details>
     <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Exactly <b>10 clips from every video</b> — only the 10 most viral moments.</p></div></details>
     <details class="faq-item"><summary>Are my videos uploaded to a server?</summary><div class="faq-a"><p><b>No.</b> A file you upload is processed inside your own browser, on your own device — it never leaves your phone or computer. That is also why closing the tab clears your session: export the clips you want to keep before you close it.</p></div></details>
     <details class="faq-item"><summary>How do I download a video from YouTube, TikTok or Instagram?</summary><div class="faq-a"><p>Open the <a href="#sm-downloader">Downloader</a>, paste the link on that platform's card — the video's <b>thumbnail</b> appears on the card — pick the <b>quality</b> (1080p · 720p · 480p · 360p) and the frame, then press <b>⬇ Download</b>. The video saves at the quality you picked; if the file cannot be reached, the card says so plainly — and it never asks you for the video file.</p></div></details>
@@ -1779,7 +1776,6 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
     <a class="cm-hub-card" href="#agent"><b>🤖 Agent Mode</b><span>Drafts posts for you — nothing posts without your approval</span></a>
     <a class="cm-hub-card" href="#post"><b>📅 Post Planner</b><span>One click — a posting plan for every clip in your Library</span></a>
     <a class="cm-hub-card" href="#watch"><b>👀 Channel Watch</b><span>Never miss a new upload from your channel</span></a>
-    <a class="cm-hub-card" href="#pricing"><b>💲 Pricing</b><span>Plans, yearly savings and checkout</span></a>
     <a class="cm-hub-card" href="#help-blogs"><b>📚 Help &amp; Blogs</b><span>The Help Center — guides for every job — plus the blog's articles</span></a>
     <a class="cm-hub-card" href="#faq"><b>❓ FAQs</b><span>Quick answers</span></a>
     <a class="cm-hub-card" href="#all-features"><b>🗂 Everything in ClipsMe</b><span>The complete list — every section and every tool</span></a>
@@ -1877,7 +1873,6 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
       <a href="#team">Team Workspace<small>Clip together, you approve</small></a>
       <a href="#review">Share-a-Link Review<small>Approve a clip without an account</small></a>
       <a href="#byok" class="owner-only">Bring Your Own Key<small>No watermark, no monthly minute cap</small></a>
-      <a href="#pricing">Pricing<small>Free · Starter · Pro · Gaming Pro · AI Creator Pro</small></a>
     </div>
     <div class="fm-card"><h3>🛠 Free Tools — All 16</h3>
       <a href="#tool-comparison">1 · Channel Comparison</a>
@@ -3282,109 +3277,6 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
   </div>
 </div></section>
 
-<!-- PRICING -->
-<section id="pricing"><div class="wrap">
-  <div class="sec-head"><h2>Pricing</h2><p>Simple plans, shown the clear way: pick <b style="color:var(--gold2)">Monthly</b> or <b style="color:var(--gold2)">Yearly</b> with the toggle — <b style="color:var(--green)">Yearly saves 60%</b> on every paid plan. Each card shows its price <b style="color:var(--gold2)">per month</b> and its <b style="color:var(--gold2)">total per year</b> for both options, plus exactly how much Yearly saves you. Free is one-time only: clip just 10 videos total, no more.</p></div>
-  <div class="billing-bar ss-billing">
-    <div class="seg" role="group" aria-label="Billing period — Monthly or Yearly">
-      <button id="billM" aria-pressed="true" type="button">Monthly</button>
-      <button id="billY" aria-pressed="false" type="button">Yearly</button>
-    </div>
-    <span class="save60-badge">Save 60% on Yearly</span>
-    <p class="billing-status" id="billingStatus" aria-live="polite"><b>Showing Monthly prices.</b> Pay month to month — or switch to Yearly and save 60% on every paid plan.</p>
-  </div>
-  <div class="price-grid">
-    <div class="price"><h3>Free</h3><div class="amt">$0<small> one-time</small></div>
-      <div class="billed-note">No monthly or yearly bill — ever</div>
-      <ul><li><b style="color:var(--gold2)">Only 10 videos total — one time only</b></li><li>10 clips per video (for those 10 videos)</li><li>Upload file or YouTube link</li><li>Captions included</li><li>Exports download to your device</li><li>After 10 videos, upgrade to keep clipping</li></ul>
-      <div class="price-compare" aria-label="Monthly versus yearly cost for Free">
-        <div class="pc-row pc-monthly active"><span>Monthly</span><strong>$0</strong><small>$0 / 12 months</small></div>
-        <div class="pc-row pc-yearly"><span>Yearly</span><strong>$0</strong><small>$0 / year</small></div>
-        <p class="pc-save">No difference — Free is <b>$0</b> on both. The limit is the 10 videos, not the billing period.</p>
-      </div>
-      <a class="btn ghost" href="#studio" id="freePlanBtn" style="margin-top:16px">Start Free — 10 Videos Free</a></div>
-    <div class="price"><h3>Starter</h3><div class="was">$9/mo on Monthly</div><div class="amt" data-m="$9" data-y="$3.60">$9<small>/mo</small></div>
-      <div class="billed-note" data-m-note="Billed monthly — $108 over 12 months" data-y-note="Billed yearly — one payment of $43.20 / year">Billed monthly — $108 over 12 months</div>
-      <ul><li>Unlimited videos</li><li>Talk / Podcast mode, 1–180s clips</li><li>All three frames: 9:16, 1:1, 16:9</li><li>Full transcript tools</li></ul>
-      <div class="price-compare" aria-label="Monthly versus yearly cost for Starter">
-        <div class="pc-row pc-monthly active"><span>Monthly</span><strong>$9/mo</strong><small>$108 / 12 months</small></div>
-        <div class="pc-row pc-yearly"><span>Yearly</span><strong>$3.60/mo</strong><small>$43.20 / year</small></div>
-        <p class="pc-save">Yearly saves you <b>$64.80 a year — 60% less</b> than paying monthly ($108 → $43.20).</p>
-      </div>
-      <button class="btn ghost planBtn" type="button" style="margin-top:16px">Choose Starter</button></div>
-    <div class="price hot"><span class="tag">Most Popular</span><h3>Pro</h3><div class="was">$19/mo on Monthly</div><div class="amt" data-m="$19" data-y="$7.60">$19<small>/mo</small></div>
-      <div class="billed-note" data-m-note="Billed monthly — $228 over 12 months" data-y-note="Billed yearly — one payment of $91.20 / year">Billed monthly — $228 over 12 months</div>
-      <ul><li>Everything in Starter</li><li>Priority clip scoring</li><li>Export All in one tap</li><li>No watermark</li></ul>
-      <div class="price-compare" aria-label="Monthly versus yearly cost for Pro">
-        <div class="pc-row pc-monthly active"><span>Monthly</span><strong>$19/mo</strong><small>$228 / 12 months</small></div>
-        <div class="pc-row pc-yearly"><span>Yearly</span><strong>$7.60/mo</strong><small>$91.20 / year</small></div>
-        <p class="pc-save">Yearly saves you <b>$136.80 a year — 60% less</b> than paying monthly ($228 → $91.20).</p>
-      </div>
-      <button class="btn planBtn" type="button" style="margin-top:16px">Choose Pro</button></div>
-    <div class="price"><h3>Gaming Pro</h3><div class="was">$14.99/mo on Monthly</div><div class="amt" data-m="$14.99" data-y="$6.00">$14.99<small>/mo</small></div>
-      <div class="billed-note" data-m-note="Billed monthly — $179.88 over 12 months" data-y-note="Billed yearly — one payment of $72.00 / year">Billed monthly — $179.88 over 12 months</div>
-      <ul><li>Gaming mode, 12–28s clips</li><li>Action-first hooks</li><li>Facecam &amp; blurred-fill layouts</li><li>All frames included</li></ul>
-      <div class="price-compare" aria-label="Monthly versus yearly cost for Gaming Pro">
-        <div class="pc-row pc-monthly active"><span>Monthly</span><strong>$14.99/mo</strong><small>$179.88 / 12 months</small></div>
-        <div class="pc-row pc-yearly"><span>Yearly</span><strong>$6.00/mo</strong><small>$72.00 / year</small></div>
-        <p class="pc-save">Yearly saves you <b>$107.88 a year — 60% less</b> than paying monthly ($179.88 → $72.00).</p>
-      </div>
-      <button class="btn ghost planBtn" type="button" style="margin-top:16px">Choose Gaming Pro</button></div>
-    <div class="price"><span class="tag">Premium AI</span><h3>AI Creator Pro</h3><div class="was">$49/mo on Monthly</div><div class="amt" data-m="$49" data-y="$19.60">$49<small>/mo</small></div>
-      <div class="billed-note" data-m-note="Billed monthly — $588 over 12 months" data-y-note="Billed yearly — one payment of $235.20 / year">Billed monthly — $588 over 12 months</div>
-      <ul><li>Everything in Pro + Gaming Pro</li><li><b style="color:var(--gold2)">Custom AI Character designer</b></li><li><b style="color:var(--gold2)">AI Video Prompts from your video</b></li><li>ClipsMe AI Video generation credits</li><li><b style="color:var(--gold2)">AI Voiceover &amp; Dubbing — Urdu, Hindi, English &amp; Roman Urdu</b></li></ul>
-      <div class="price-compare" aria-label="Monthly versus yearly cost for AI Creator Pro">
-        <div class="pc-row pc-monthly active"><span>Monthly</span><strong>$49/mo</strong><small>$588 / 12 months</small></div>
-        <div class="pc-row pc-yearly"><span>Yearly</span><strong>$19.60/mo</strong><small>$235.20 / year</small></div>
-        <p class="pc-save">Yearly saves you <b>$352.80 a year — 60% less</b> than paying monthly ($588 → $235.20).</p>
-      </div>
-      <button class="btn planBtn" type="button" style="margin-top:16px">Choose AI Creator Pro</button></div>
-  </div>
-
-  <p style="text-align:center;color:var(--muted);margin:20px auto 0;max-width:760px;line-height:1.65">Same features on both — only the billing changes. <b style="color:var(--gold2)">Monthly</b> = 12 payments a year at the per-month price on each card. <b style="color:var(--gold2)">Yearly</b> = one payment a year at the lower per-month price — <b style="color:var(--green)">60% less, and the saving is printed on every card above</b>.</p>
-  <div class="diff-panel" id="checkoutPanel" aria-label="Checkout — connect your payment provider to go live">
-    <h3>Checkout — connect your payment provider and payments go live</h3>
-    <p>Here is the honest position, in plain words: <b style="color:var(--gold2)">this page cannot take a real payment by itself</b> — no web page can. Real money needs a payment provider account (Stripe, Lemon Squeezy or Paddle) in the site owner's name, with that owner's bank and tax details. What this page <b>can</b> do — and now does — is everything else: pick a plan above and the order summary below updates with the exact price; the moment the owner pastes a real checkout link for a plan, that plan's button becomes a live <b>Pay</b> button that opens the provider's secure checkout. Until a link is pasted, no button pretends to charge you.</p>
-    <div class="co-grid">
-      <div class="co-box">
-        <h4>Your order</h4>
-        <div class="co-sum" id="coSummary">No paid plan picked yet — tap <b>Choose</b> on any plan above and your order appears here with its exact price.</div>
-        <div id="coPayWrap" style="margin-top:14px"></div>
-        <p class="api-status-line" id="coStatus">Checkout status: <b>not live yet</b> — waiting for the owner's payment link (setup on the right).</p>
-      </div>
-      <div class="co-box">
-        <h4>Owner setup — go live in about 15 minutes</h4>
-        <ol style="margin:0 0 6px;padding-left:19px;color:var(--muted);font-size:.92rem;line-height:1.65">
-          <li><b style="color:var(--ink)">Create the provider account</b> — <a href="https://dashboard.stripe.com/register" target="_blank" rel="noopener">Stripe</a>, <a href="https://app.lemonsqueezy.com/register" target="_blank" rel="noopener">Lemon Squeezy</a> or <a href="https://www.paddle.com/get-started" target="_blank" rel="noopener">Paddle</a> — in the owner's name, and finish its identity / bank verification. <b>Only the owner can do this step</b> — it needs their legal and bank details.</li>
-          <li><b style="color:var(--ink)">Create one product per plan</b> at the exact prices on the cards above (Monthly and Yearly as separate prices).</li>
-          <li><b style="color:var(--ink)">Create a payment / checkout link</b> for each plan in the provider dashboard and copy its https:// address.</li>
-          <li><b style="color:var(--ink)">Paste each link below</b>, pick its plan and period, and press Save — the Pay button for that plan goes live on this page immediately.</li>
-          <li><b style="color:var(--ink)">Test with the provider's test card</b> (Stripe test card 4242 4242 4242 4242), then switch the provider to live mode.</li>
-          <li><b style="color:var(--ink)">Make it permanent:</b> links saved below live in this tab only. Press “Copy production config”, paste the result into this page's code where marked, and every visitor gets the live checkout.</li>
-        </ol>
-        <label class="flabel" for="coProvider">Payment provider</label>
-        <select id="coProvider"><option value="Stripe">Stripe — Payment Link</option><option value="Lemon Squeezy">Lemon Squeezy — Checkout</option><option value="Paddle">Paddle — Checkout</option><option value="Other">Other provider</option></select>
-        <div class="grid2" style="gap:10px">
-          <div><label class="flabel" for="coPlanSel">Plan</label>
-          <select id="coPlanSel"><option>Starter</option><option>Pro</option><option>Gaming Pro</option><option>AI Creator Pro</option></select></div>
-          <div><label class="flabel" for="coPeriodSel">Billing period</label>
-          <select id="coPeriodSel"><option value="monthly">Monthly</option><option value="yearly">Yearly</option></select></div>
-        </div>
-        <label class="flabel" for="coUrl">Checkout link for that plan (https://…)</label>
-        <input type="url" id="coUrl" placeholder="https://buy.stripe.com/… or https://….lemonsqueezy.com/checkout/buy/…">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-          <button class="btn small" id="coSave" type="button">Save Link — Go Live</button>
-          <button class="btn ghost small" id="coTest" type="button">Open / Test Link</button>
-          <button class="btn ghost small" id="coRemove" type="button">Remove</button>
-          <button class="btn ghost small" id="coCopyConfig" type="button">Copy Production Config</button>
-        </div>
-        <p class="api-status-line" id="coCfgStatus">No checkout links saved in this tab yet.</p>
-      </div>
-    </div>
-  </div>
-  <p style="color:var(--faint);font-size:.9rem;margin-top:14px" id="planNote">Pick a plan and your order appears in the Checkout panel above. Payment is taken only on the provider's own secure checkout page, and only for plans whose owner checkout link has been added there.</p>
-</div></section>
-
 <!-- FREE TOOLS -->
 <section id="tools"><div class="wrap">
   <div class="sec-head"><h2>Free Tools — No Sign-Up, Everything Runs Here</h2><p>Sixteen free tools — <b style="color:var(--gold2)">tap any card below and the tool opens on its own page</b>, ready to use. Most run right here on this page, from the words you type. The five live-data tools — Channel Comparison, Channel Stats, Channel Audit, Video Analyzer and Search Explorer — read real channel and video data.</p></div>
@@ -3937,10 +3829,9 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
     <a class="cm-hub-card" href="#agent"><b>Agent Mode — your manager</b><span>Drafts captions and packs for you; nothing posts without your approval.</span></a>
   </div>
 
-  <h3 style="font-family:'Playfair Display',serif;color:var(--gold2);font-size:1.3rem;margin:30px 0 4px">Plans, app &amp; trouble</h3>
-  <p style="color:var(--muted);margin:0 0 14px;font-size:.93rem">Limits, the app, and fixes.</p>
+  <h3 style="font-family:'Playfair Display',serif;color:var(--gold2);font-size:1.3rem;margin:30px 0 4px">App &amp; trouble</h3>
+  <p style="color:var(--muted);margin:0 0 14px;font-size:.93rem">The app and fixes.</p>
   <div class="cm-hub-grid">
-    <a class="cm-hub-card" href="#pricing"><b>Plans and pricing</b><span>What each plan includes, and the 60% yearly saving.</span></a>
     <a class="cm-hub-card" href="#faq"><b>Is ClipsMe an app? Where to get it</b><span>Install it from your browser — the FAQ answers this and every common question.</span></a>
     <a class="cm-hub-card" href="#faq"><b>Player shows black / not supported</b><span>Open ClipsMe in Chrome or Edge — in-app browsers block the player. Full answer in the FAQ.</span></a>
     <a class="cm-hub-card" href="#faq"><b>Unsupported or invalid link</b><span>Paste the full link exactly as the app gives it under Share → Copy link. More fixes in the FAQ.</span></a>
@@ -3972,7 +3863,7 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
 <section id="faq"><div class="wrap">
   <div class="sec-head"><h2>Frequently Asked Questions</h2><p>The questions people actually ask us — answered straight, including the limits. If your question is not here, the <a href="#contact">Contact page</a> is one tap away.</p></div>
   <div class="faq-list">
-    <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes — free enough to judge it properly. The Free plan lets you clip <b>10 videos in total, one time only</b>, and each of those videos still makes 10 clips with captions. There is no monthly reset: after the 10 videos, a paid plan is needed to keep clipping. We would rather state that clearly here than surprise you inside the app.</p></div></details>
+    <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes — <b>100% free and unlimited</b>. Clip as many videos as you like with captions and exports included, with no video cap, no paid plans, and no checkout required.</p></div></details>
     <details class="faq-item"><summary>Are my videos uploaded to your server?</summary><div class="faq-a"><p><b>No.</b> When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. This is also why closing the tab clears your session: there is no account copy of your work sitting on a server. Export the clips you want to keep. Our <a href="#privacy">Privacy Policy</a> explains this in full.</p></div></details>
     <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Exactly <b>10 clips from every video</b> — only the 10 most viral moments, each a viral scene trimmed to your chosen length (15–20s, 30–40s, 50–60s, or up to 3 minutes). Streamer clips are 10 per VOD or session.</p></div></details>
     <details class="faq-item"><summary>Can ClipsMe fetch YouTube captions automatically?</summary><div class="faq-a"><p>It genuinely tries — the <a href="#transcript">Transcript section</a> has an <b>Auto-Fetch Captions</b> button that asks YouTube's caption track directly and then through two public relay services, one route after another, and writes the real result of every attempt into an on-screen log (HTTP status, blocked, empty, or success with the line count). On a connection where YouTube allows it, the captions load straight into the transcript. On most connections YouTube refuses every route — that is YouTube's bot-check on caption files for third-party pages, and no setting on this page (and no connection key: caption downloads are owner-only via OAuth) can switch it off. The fallback takes under a minute and always works: open the video on YouTube, open the description, tap <b>“Open transcript”</b>, copy it, and paste it into the Transcript section. Timestamps are kept, lines are clickable, and you can build clips from the strongest lines.</p></div></details>
@@ -3983,8 +3874,6 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
     <details class="faq-item"><summary>Which size should I choose — 9:16, 1:1 or 16:9?</summary><div class="faq-a"><p>For TikTok, Shorts and Reels, choose <b>9:16</b> — it fills the phone screen. <b>1:1</b> suits feed posts where vertical gets cropped by the app layout. <b>16:9</b> is for YouTube videos and desktop viewing. Our guide <a href="#article-frames">“Choosing the Right Frame”</a> explains the trade-offs with examples.</p></div></details>
     <details class="faq-item"><summary>Can I post the clips commercially? Who owns them?</summary><div class="faq-a"><p>Your clips are yours. But the rights to the <i>source</i> video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules. Clipping someone else's video or stream without permission can get the clip — or your channel — removed, and no tool can protect you from that. See our <a href="#terms">Terms of Use</a>.</p></div></details>
     <details class="faq-item"><summary>Is there an APK I can download?</summary><div class="faq-a"><p>There is no signed .apk file yet, and we will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, with the owner's own Google Play account and signing key. Everything that can be prepared without those is ready on the Download page in the <b>Play Store Pack</b>: a live check of this page's real manifest and icons, a working assetlinks.json generator, the exact Bubblewrap commands that produce the .aab, and the Play Console steps with costs. What you can download right now is the complete ClipsMe app as one real file (<b>clipsme-app.html</b>), and the <b>Download App</b> button installs the app straight from your browser (home-screen icon) wherever your browser allows it — on iPhone that is Safari's Share → “Add to Home Screen”, because Apple gives web pages no install prompt.</p></div></details>
-    <details class="faq-item"><summary>What do the paid plans add, and can I pay today?</summary><div class="faq-a"><p>Paid plans remove the 10-video free limit and add priority scoring, Export All, no watermark, the Gaming mode extras, and — in AI Creator Pro — the custom AI Character designer and AI Video Prompts. Honest status: paying needs a payment-provider account (Stripe, Lemon Squeezy or Paddle) <b>in the site owner's name</b> — no web page can take money without one, so that account is the one step only the owner can do. The <a href="#pricing">Pricing section's</a> Checkout panel is built and ready: pick a plan and your exact order appears; the moment the owner pastes that plan's real checkout link into the panel, its <b>Pay</b> button goes live and opens the provider's secure checkout. Until then, no payment is taken on this page and the panel says so next to every plan.</p></div></details>
-    <details class="faq-item"><summary>What is the difference between Monthly and Yearly billing?</summary><div class="faq-a"><p>The features are identical — only the price and payment schedule change. <b>Monthly</b> is paid every month (for example Pro is $19/mo, which is $228 over 12 months). <b>Yearly</b> is one payment a year at a 60% lower per-month rate (Pro becomes $7.60/mo, $91.20 for the year), so you <b>save $136.80 a year on Pro</b>. The same 60% saving applies to every paid plan: Starter saves $64.80/year ($108 → $43.20), Gaming Pro saves $107.88/year ($179.88 → $72.00), and AI Creator Pro saves $352.80/year ($588 → $235.20). Use the Monthly / Yearly toggle in <a href="#pricing">Pricing</a> to see each plan switch instantly.</p></div></details>
     <details class="faq-item"><summary>My clips disappeared when I closed the tab. Can you recover them?</summary><div class="faq-a"><p>We cannot — and that is the flip side of the privacy design above. This web version keeps clips, characters and transcripts only in the open tab's memory, so nothing about your videos exists anywhere else to recover. Before closing the tab, use <b>Export</b> or <b>Export All</b> on the clips you want to keep; the files land in your Gallery or Downloads folder and are yours permanently.</p></div></details>
   </div>
 </div></section>
@@ -4388,8 +4277,8 @@ Data collection: The extension does not collect, store, sell or transmit any use
     </ul>
     <h2>3. Acceptable use</h2>
     <p>Do not use ClipsMe to infringe copyright, to impersonate another creator, to produce deceptive content presented as a real person, or to break the terms of the platforms involved. Virality scores and clip suggestions are guidance from the tool — they are not a guarantee of views, followers or income.</p>
-    <h2>4. Plans and pricing</h2>
-    <p>The Free plan allows clipping of 10 videos in total, one time only, as described on the Pricing section. Paid plans and prices shown on this site are the launch prices. Payments are processed by the payment provider named in the Pricing section's Checkout panel, on that provider's own secure checkout page; a plan can only be paid for once the site owner has connected that plan's checkout link there, and until then selecting a plan takes no payment. The payment terms shown at the provider's checkout apply in addition to these terms.</p>
+    <h2>4. Free &amp; unlimited access</h2>
+    <p>ClipsMe is 100% free and unlimited — there are no paid plans, subscriptions, or checkout links on this site.</p>
     <h2>5. Availability and changes</h2>
     <p>We may improve, change or retire features as the product develops. Because this web version stores nothing on a server, we cannot restore clips, transcripts or characters from a closed session — export what you want to keep.</p>
     <h2>6. Liability</h2>
@@ -4792,7 +4681,6 @@ Data collection: The extension does not collect, store, sell or transmit any use
     <a href="#blog">Blog &amp; Help Center</a>
     <a href="#tools">Free Tools</a>
     <a href="#extension">Chrome Extension</a>
-    <a href="#pricing">Pricing</a>
     <a href="#audit" class="owner-only">Audit Report — 50 Points</a>
   </nav>
   ClipsMe — AI video clipping for every browser. Clips are made on your device; exports download as video files to your gallery or Downloads folder. YouTube™ videos play through ClipsMe's shielded in-page player; clips from uploaded files export directly as your own video files.
@@ -4964,14 +4852,14 @@ window.whenYTReady=function(fn){
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
-var FREE_LIMIT=10;
+var FREE_LIMIT=Infinity;
 var state={
   source:null, // 'file' | 'yt'
   fileUrl:null, fileName:"", duration:0,
   ytId:null, ytTitle:"YouTube video", ytPlayer:null, ytReady:false,
   mode:"talk", lenMin:15, lenMax:20, ratio:"9:16",
   clips:[], transcript:[], character:null, characters:[], prompts:[],
-  plan:"free", freeVideosUsed:(function(){try{return Math.min(10,Math.max(0,parseInt(localStorage.getItem("clipsmeFreeUsedV1")||"0",10)||0))}catch(e){return 0}})(), owner:false,
+  plan:"free", freeVideosUsed:0, owner:false,
   sourceKey:null, clipRunNo:0
 };
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
@@ -5018,50 +4906,15 @@ window.__cmSaveBlob=function(blob,name){
   });
   return true;
 };
-function isFreePlan(){return state.plan==="free"&&!state.owner}
-function freeLeft(){return Math.max(0,FREE_LIMIT-state.freeVideosUsed)}
+function isFreePlan(){return true}
+function freeLeft(){return Infinity}
 function updateFreeUI(){
-  var txt=$("freeUsageText"),box=$("freeUsage"),btn=$("makeClips"),up=$("upgradeFromStudio"),ct=$("clipsFromTranscript");
-  if(state.owner){
-    if(txt)txt.textContent="Owner mode — unlimited videos, no limit.";
-    if(box)box.innerHTML="<b>Owner mode:</b> Unlimited videos — the free limit does not apply to you. Clip as many videos as you like.";
-    if(btn)btn.disabled=false;
-    if(ct)ct.disabled=false;
-    if(up)up.hidden=true;
-    return;
-  }
-  if(!isFreePlan()){
-    if(txt)txt.textContent="Paid plan active ("+state.plan+") — no free limit.";
-    if(box)box.innerHTML="<b>"+escapeHtml(state.plan)+":</b> Active in this session — unlimited videos. Free limit no longer applies.";
-    if(btn)btn.disabled=false;
-    if(ct)ct.disabled=false;
-    if(up)up.hidden=true;
-    return;
-  }
-  var left=freeLeft();
-  if(txt)txt.textContent=state.freeVideosUsed+" of "+FREE_LIMIT+" free videos used · "+left+" left";
-  if(box){
-    if(left>0)box.innerHTML="<b>Free plan:</b> 10 videos, one time only — <span class='free-usage-text'>"+state.freeVideosUsed+" of "+FREE_LIMIT+" free videos used · "+left+" left</span>. Each video makes exactly 10 viral clips. After your 10 free videos, an upgrade prompt with plan prices appears below — pick a plan in <a href='#pricing' style='color:var(--gold2);font-weight:700'>Pricing</a> to keep clipping.";
-    else box.innerHTML="<b>Your 10 free videos are finished — upgrade to keep clipping.</b> You have used all <b>10 free videos (one time only, no monthly reset)</b> — each made exactly 10 viral clips. <b>Choose a plan to continue:</b> Starter <b>$9/mo</b> (Yearly $3.60/mo) · Pro <b>$19/mo</b> (Yearly $7.60/mo) · Gaming Pro <b>$14.99/mo</b> (Yearly $6.00/mo) · AI Creator Pro <b>$49/mo</b> (Yearly $19.60/mo) — Yearly saves 60%. <a href='#pricing' style='color:var(--gold2);font-weight:700'>See Pricing &amp; Upgrade →</a>";
-  }
-  if(btn)btn.disabled=left<=0;
-  if(ct)ct.disabled=left<=0;
-  if(up)up.hidden=left>0;
+  var btn=$("makeClips"),ct=$("clipsFromTranscript");
+  if(btn)btn.disabled=false;
+  if(ct)ct.disabled=false;
 }
-function checkFreeLimit(){
-  if(!isFreePlan())return true;
-  if(freeLeft()>0)return true;
-  setStatus("<b>Your 10 free videos are used — upgrade to keep clipping.</b> Free is <b>10 videos, one time only</b> (no monthly reset) and you have clipped "+state.freeVideosUsed+" videos, each with exactly 10 viral clips. <b>Pick a plan:</b> Starter <b>$9/mo</b> · Pro <b>$19/mo</b> · Gaming Pro <b>$14.99/mo</b> · AI Creator Pro <b>$49/mo</b> — Yearly saves 60% on every plan. Taking you to Pricing now.");
-  toast("Your 10 free videos are finished — see Pricing to upgrade and keep clipping.");
-  var p=document.getElementById("pricing");if(p)p.scrollIntoView({behavior:"smooth"});
-  return false;
-}
-function consumeFreeVideo(){
-  if(!isFreePlan())return;
-  state.freeVideosUsed=Math.min(FREE_LIMIT,state.freeVideosUsed+1);
-  try{localStorage.setItem("clipsmeFreeUsedV1",String(state.freeVideosUsed))}catch(e){}
-  updateFreeUI();
-}
+function checkFreeLimit(){return true}
+function consumeFreeVideo(){try{localStorage.removeItem("clipsmeFreeUsedV1")}catch(e){}}
 
 /* ---------- FRESH SOURCE — every new URL / file starts over ----------
    ClipsMe must never stop after one video, and a new video must never
@@ -6091,10 +5944,9 @@ function buildClips(dur){
     }
     count=bulkNow?(state.clips.length-baseN):state.clips.length;
     bar.style.width="0%";prog.style.display="none";
-    consumeFreeVideo();
     renderClips();genPrompts(true);
     $("exportAll").disabled=state.source!=="file";
-    var freeNote=isFreePlan()?(" Free: "+state.freeVideosUsed+" of "+FREE_LIMIT+" videos used"+(freeLeft()>0?" — "+freeLeft()+" free video"+(freeLeft()===1?"":"s")+" left.":" — free finished, upgrade to keep clipping.")):"";
+    var freeNote="";
     var frameNote=" Frame <b>auto-set to portrait 9:16</b> — every clip is cropped from landscape on the free 9:16 crop formula with <b>"+(cmCropMode==="face"?"face-tracking ON — the crop window follows the face / main subject":cmCropMode==="left"?"a fixed left window":"a fixed centre window")+"</b> (e.g. <b>"+cmCropLine({crop:cmCrop916(cmSrcW,cmSrcH,0.5,cmCropMode)})+"</b>), no black bars, ready to post as a <b>YouTube Short</b>, and its <b>frame size ("+frameLabel("9:16")+")</b> and its own crop X are written on its card in the library list right below.";
     var analysisNote="";
     if(state.source==="file"){
@@ -7675,14 +7527,6 @@ async function bulkRunAll(){
     var item=bulkQueue[i];
     if(item.status!=="queued")continue;
     if(bulkStopFlag)break;
-    if(isFreePlan()&&freeLeft()<=0){
-      for(var j=i;j<bulkQueue.length;j++){
-        if(bulkQueue[j].status==="queued"){bulkQueue[j].status="skipped";bulkQueue[j].note="Free plan limit reached — Free covers 10 videos in total. Pick a paid plan in Pricing, then press Process Whole Queue again."}
-      }
-      bulkSetStatus("<b>Queue paused — your 10 free videos are used.</b> Free covers <b>10 videos in total</b> and all 10 are used — the rest of the queue stays here, marked and waiting. <b>Upgrade to continue:</b> Starter $9/mo · Pro $19/mo · Gaming Pro $14.99/mo · AI Creator Pro $49/mo (Yearly saves 60%). Pick a plan in Pricing and press <b>Process Whole Queue</b> again to finish the batch.");
-      bulkRender();
-      break;
-    }
     bulkSetStatus("<b>Processing video "+(doneCount+1)+" of "+total+":</b> "+escapeHtml(item.name)+" — loading, analysing and clipping it with your Studio settings. Auto Mode is paused while the batch runs.");
     var r=await bulkProcessItem(item);
     doneCount++;
@@ -7817,9 +7661,8 @@ $("clipsFromTranscript").addEventListener("click",function(){
   if(ranked.length<10){var relaxed=pickLines(2);if(relaxed.length>ranked.length)ranked=relaxed}
   ranked.sort(function(a,b){return a.t-b.t});
   state.clips=ranked.map(function(l,i){var fx=(typeof focusAt==="function")?focusAt(l.st):0.5;return{n:i+1,start:l.st,end:Math.min(state.duration,l.st+len),title:"Clip "+(i+1)+" — From Transcript",score:Math.min(99,Math.round(l.s)),caption:l.text,source:state.source,ratio:state.ratio,mode:state.mode,cropMode:cmCropMode,crop:cmCrop916(1920,1080,cmCropMode==="face"?fx:cmCropMode==="left"?0:0.5,cmCropMode)}});
-  consumeFreeVideo();
   renderClips();genPrompts(true);$("exportAll").disabled=state.source!=="file";
-  setStatus("<b>"+ranked.length+" clips created from your strongest transcript lines</b> — each one a different moment, no repeats. They are in Your Clip Library — press Play to watch, Export to save."+(isFreePlan()?" Free: "+state.freeVideosUsed+" of "+FREE_LIMIT+" videos used.":""));
+  setStatus("<b>"+ranked.length+" clips created from your strongest transcript lines</b> — each one a different moment, no repeats. They are in Your Clip Library — press Play to watch, Download to save.");
   toast(ranked.length+" clips made from transcript");document.getElementById("library").scrollIntoView({behavior:"smooth"});
 });
 
@@ -7983,93 +7826,14 @@ function renderCharList(){
   });
 }
 
-/* ---------- pricing ---------- */
-function setBilling(yearly){$("billM").setAttribute("aria-pressed",yearly?"false":"true");$("billY").setAttribute("aria-pressed",yearly?"true":"false");
-  var pg=document.querySelector(".price-grid");if(pg)pg.classList.toggle("show-yearly",yearly);
-  document.querySelectorAll(".price .amt").forEach(function(a){var m=a.getAttribute("data-m"),y=a.getAttribute("data-y");if(!m)return;a.innerHTML=(yearly?y:m)+"<small>/mo"+(yearly?", billed yearly":"")+"</small>"});
-  document.querySelectorAll(".billed-note").forEach(function(n){var t=yearly?n.getAttribute("data-y-note"):n.getAttribute("data-m-note");if(t)n.textContent=t});
-  document.querySelectorAll(".price-compare").forEach(function(pc){var mo=pc.querySelector(".pc-monthly"),yr=pc.querySelector(".pc-yearly");if(mo)mo.classList.toggle("active",!yearly);if(yr)yr.classList.toggle("active",yearly)});
-  var st=$("billingStatus");if(st)st.innerHTML=yearly?"<b>Showing Yearly prices.</b> One payment a year at the lower rate — <b>60% less</b> than paying monthly on every paid plan (see the totals on each card).":"<b>Showing Monthly prices.</b> Pay month to month — or switch to Yearly and save 60% on every paid plan."}
-var billingYearly=false;
-function setBillingTracked(y){billingYearly=y;setBilling(y);if(typeof coRender==="function")coRender()}
-$("billM").addEventListener("click",function(){setBillingTracked(false)});
-$("billY").addEventListener("click",function(){setBillingTracked(true)});
-var CO_PRICES={"Starter":{m:9,y:43.20,ym:3.60},"Pro":{m:19,y:91.20,ym:7.60},"Gaming Pro":{m:14.99,y:72.00,ym:6.00},"AI Creator Pro":{m:49,y:235.20,ym:19.60}};
-var CO_LINKS={}; /* PRODUCTION CONFIG: to make checkout permanently live for every visitor, paste saved links here, e.g. CO_LINKS["Pro|monthly"]={provider:"Stripe",url:"https://buy.stripe.com/..."} */
-var coPlan=null;
-function coKey(plan,period){return plan+"|"+period}
-function coPeriod(){return billingYearly?"yearly":"monthly"}
-function coMoney(n){return "$"+(Math.round(n*100)/100).toFixed(2)}
-function coRender(){
-  var sum=$("coSummary"),wrap=$("coPayWrap"),st=$("coStatus");if(!sum)return;
-  if(!coPlan||!CO_PRICES[coPlan]){sum.innerHTML="No paid plan picked yet — tap <b>Choose</b> on any plan above and your order appears here with its exact price.";wrap.innerHTML="";st.innerHTML="Checkout status: <b>not live yet</b> — waiting for the owner's payment link (setup on the right).";return}
-  var pr=CO_PRICES[coPlan],per=coPeriod();
-  var priceTxt=per==="yearly"?coMoney(pr.ym)+"/mo — one payment of "+coMoney(pr.y)+" for the year":coMoney(pr.m)+" / month";
-  sum.innerHTML="<b>"+escapeHtml(coPlan)+"</b> — "+(per==="yearly"?"Yearly":"Monthly")+" billing<br><span class='co-price'>"+priceTxt+"</span><br>Same features on both periods — Yearly is 60% less. Payment, tax and receipts are handled by the payment provider on its own secure page; ClipsMe never sees your card.";
-  var link=CO_LINKS[coKey(coPlan,per)];
-  if(link&&link.url){
-    wrap.innerHTML="<a class='btn' href='"+escapeHtml(link.url)+"' target='_blank' rel='noopener'>Pay Securely with "+escapeHtml(link.provider)+" →</a>";
-    st.innerHTML="Checkout status: <b style='color:var(--green)'>LIVE for "+escapeHtml(coPlan)+" ("+per+")</b> — the Pay button opens the provider's real checkout in a new tab.";
-  }else{
-    wrap.innerHTML="<button class='btn ghost' type='button' disabled>Pay — not live for this plan yet</button>";
-    st.innerHTML="Checkout status: <b>not live for "+escapeHtml(coPlan)+" ("+per+") yet</b> — no checkout link has been added for this plan and period. The owner adds it in the setup panel on the right (about 15 minutes, steps included). No payment is taken on this page.";
-  }
-  var sel=$("coPlanSel");if(sel)sel.value=coPlan;
-  var ps=$("coPeriodSel");if(ps)ps.value=per;
-}
-function coCfgRender(){
-  var el=$("coCfgStatus");if(!el)return;
-  var keys=Object.keys(CO_LINKS);
-  if(!keys.length){el.textContent="No checkout links saved in this tab yet.";return}
-  el.innerHTML="<b>"+keys.length+" live link"+(keys.length>1?"s":"")+" in this tab:</b> "+keys.map(function(k){return escapeHtml(k.replace("|"," · "))}).join(", ")+".";
-}
-document.querySelectorAll(".planBtn").forEach(function(b){b.addEventListener("click",function(){var card=b.closest(".price");var planName=card.querySelector("h3").textContent;state.plan=planName;coPlan=planName;updateFreeUI();coRender();$("planNote").textContent="You picked "+planName+" — "+(billingYearly?"Yearly":"Monthly")+" billing. Your order is in the Checkout panel below — pay there if this plan's checkout link is live, or see exactly what the owner still needs to connect. In this session the free 10-video limit is lifted.";toast(planName+" selected — see the Checkout panel for your order.");var cp=$("checkoutPanel");if(cp)cp.scrollIntoView({behavior:"smooth",block:"nearest"})})});
-(function(){
-  var save=$("coSave");if(!save)return;
-  $("coPlanSel").addEventListener("change",function(){var u=CO_LINKS[coKey(this.value,$("coPeriodSel").value)];$("coUrl").value=u?u.url:"";if(u)$("coProvider").value=u.provider});
-  $("coPeriodSel").addEventListener("change",function(){var u=CO_LINKS[coKey($("coPlanSel").value,this.value)];$("coUrl").value=u?u.url:"";if(u)$("coProvider").value=u.provider});
-  save.addEventListener("click",function(){
-    var plan=$("coPlanSel").value,per=$("coPeriodSel").value,url=$("coUrl").value.trim(),prov=$("coProvider").value;
-    if(!/^https:\/\/[^\s]+\.[^\s]+$/.test(url)){$("coCfgStatus").innerHTML="<b>That does not look like a checkout link.</b> Paste the full https:// payment link from your provider dashboard.";$("coUrl").focus();return}
-    CO_LINKS[coKey(plan,per)]={provider:prov,url:url};
-    coPlan=plan;coCfgRender();coRender();
-    $("coCfgStatus").innerHTML="<b>Saved — "+escapeHtml(plan)+" ("+per+") checkout is now LIVE on this page</b> (this tab). Use Open / Test to try it, and Copy Production Config to make it permanent for every visitor.";
-    toast(plan+" checkout is live in this tab.");
-  });
-  $("coTest").addEventListener("click",function(){
-    var u=CO_LINKS[coKey($("coPlanSel").value,$("coPeriodSel").value)];
-    var url=u?u.url:$("coUrl").value.trim();
-    if(!url){$("coCfgStatus").textContent="Nothing to test yet — paste a checkout link first.";return}
-    window.open(url,"_blank","noopener");
-    $("coCfgStatus").textContent="Opened the checkout link in a new tab — complete a test payment there with your provider's test card to confirm it works end to end.";
-  });
-  $("coRemove").addEventListener("click",function(){
-    var k=coKey($("coPlanSel").value,$("coPeriodSel").value);
-    if(CO_LINKS[k]){delete CO_LINKS[k];$("coUrl").value="";coCfgRender();coRender();$("coCfgStatus").textContent="Link removed for "+k.replace("|"," · ")+"."}
-    else $("coCfgStatus").textContent="No saved link for that plan and period.";
-  });
-  $("coCopyConfig").addEventListener("click",function(){
-    var keys=Object.keys(CO_LINKS);
-    if(!keys.length){$("coCfgStatus").textContent="Save at least one checkout link first — then this button copies the code that makes it permanent.";return}
-    var lines=keys.map(function(k){var v=CO_LINKS[k];return 'CO_LINKS['+JSON.stringify(k)+']={provider:'+JSON.stringify(v.provider)+',url:'+JSON.stringify(v.url)+'};'});
-    var txt="/* Paste these lines into index.html right after the line: var CO_LINKS={}; */\n"+lines.join("\n");
-    copyText(txt);
-    $("coCfgStatus").innerHTML="<b>Production config copied.</b> Paste those lines into this page's code where marked (right after <span style='font-family:ui-monospace,Menlo,Consolas,monospace'>var CO_LINKS={};</span>) and republish — checkout then opens live for every visitor, no tab-only links.";
-  });
-  coRender();coCfgRender();
-})();
-var freeBtn=$("freePlanBtn");if(freeBtn)freeBtn.addEventListener("click",function(){state.plan="free";updateFreeUI()});
-/* Owner mode: the site owner clips without any limit on this device.
-   It is a plain session toggle — this public page carries no unlock code
-   or secret of any kind, and nothing is stored; owner-only accounts with
-   real sign-in live in the main ClipsMe app. */
+/* ---------- unlimited mode / owner toggle ---------- */
 function syncOwnerRow(){var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");if(lb)lb.hidden=!state.owner;if(ub)ub.hidden=!!state.owner;document.body.classList.toggle("cm-owner",!!state.owner)}
 var ownerBtn=$("ownerUnlockBtn");if(ownerBtn)ownerBtn.addEventListener("click",function(){
   state.owner=true;updateFreeUI();syncOwnerRow();
-  var msg=$("ownerMsg");if(msg)msg.innerHTML="<b style='color:var(--green)'>Owner mode ON</b> — unlimited clipping, no limit. Clip as many videos as you like.";
-  toast("Owner mode ON — unlimited videos, no free limit.");
+  var msg=$("ownerMsg");if(msg)msg.innerHTML="<b style='color:var(--green)'>Owner mode ON</b> — extra owner tools unlocked on this device.";
+  toast("Owner mode ON.");
 });
-var ownerLock=$("ownerLockBtn");if(ownerLock)ownerLock.addEventListener("click",function(){state.owner=false;updateFreeUI();syncOwnerRow();var m=$("ownerMsg");if(m)m.textContent="Owner mode off — the normal free / plan limits apply again.";toast("Owner mode off.")});
+var ownerLock=$("ownerLockBtn");if(ownerLock)ownerLock.addEventListener("click",function(){state.owner=false;updateFreeUI();syncOwnerRow();var m=$("ownerMsg");if(m)m.textContent="Owner mode off.";toast("Owner mode off.")});
 syncOwnerRow();
 
 /* ================= SMART CLIP TOOLS (plain-language search · text editing ·
@@ -8313,9 +8077,9 @@ function kySyncUI(){
   var wm=$("kyWmMark"),cap=$("kyCapMark"),cost=$("kyCostMark");
   function setMark(el,on){if(el){el.className="mark "+(on?"ok":"todo");el.textContent=on?"✓":"!"}}
   setMark(wm,kyActive);setMark(cap,kyActive);setMark(cost,kyActive);
-  if($("kyWmTxt"))$("kyWmTxt").innerHTML=kyActive?"<b>Watermark: OFF</b> — own-key exports carry no ClipsMe watermark.":"<b>Watermark:</b> follows your plan (paid plans already export without it).";
-  if($("kyCapTxt"))$("kyCapTxt").innerHTML=kyActive?"<b>Monthly minutes: NO CAP</b> in own-key mode — usage is billed to your key.":"<b>Monthly minutes:</b> plan cap applies.";
-  if($("kyCostTxt"))$("kyCostTxt").innerHTML=kyActive?"<b>AI cost:</b> billed to your own key, not to a plan.":"<b>AI cost:</b> covered by your plan while own-key mode is off.";
+  if($("kyWmTxt"))$("kyWmTxt").innerHTML="<b>Watermark: OFF</b> — all exports are watermark-free.";
+  if($("kyCapTxt"))$("kyCapTxt").innerHTML="<b>Monthly minutes: NO CAP</b> — unlimited free clipping.";
+  if($("kyCostTxt"))$("kyCostTxt").innerHTML=kyActive?"<b>AI cost:</b> billed to your own key.":"<b>Free &amp; Unlimited:</b> zero plan charges.";
   if(st)st.innerHTML=kyActive?("<b style='color:var(--green)'>Own-key mode is ON</b> — key ••••"+escapeHtml(kyMem.slice(-4))+" held in this tab's memory only. Exports from Multi-Format Export run with <b>no watermark</b> and <b>no minute cap</b>. Remove the key any time; closing the tab deletes it."):"<b>Own-key mode is OFF.</b> Plan rules apply: watermark and minute caps follow your plan below.";
   window.__cmByok={active:kyActive};
 }
@@ -8410,7 +8174,7 @@ function mfExportOne(c,ratio,q,done){
   var ac=null;
   try{ac=new (window.AudioContext||window.webkitAudioContext)();var srcNode=ac.createMediaElementSource(v);var mix=ac.createMediaStreamDestination();srcNode.connect(mix.destination);srcNode.connect(ac.destination);mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)})}catch(e){}
   var mime=(typeof pickMime==="function")?pickMime():"";var rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);var chunks=[],started=false,failed=false;
-  var wm=!(kyIsActive()||state.owner||state.plan!=="free");
+  var wm=false;
   function fail(msg){if(failed)return;failed=true;try{if(rec.state!=="inactive")rec.stop()}catch(e){}try{v.pause();if(ac)ac.close()}catch(e){}done(false,msg)}
   rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
   rec.onstop=function(){try{v.pause();if(ac)ac.close()}catch(e){}if(failed)return;var blob=new Blob(chunks,{type:mime||"video/webm"});if(blob.size<2048){done(false,"the "+ratio+" render came back empty — keep the tab visible and try again");return}downloadBlob(blob,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+ratio.replace(":","x")+"-"+W+"x"+H+"."+(mime.indexOf("mp4")>-1?"mp4":"webm"));done(true)};
@@ -12636,7 +12400,6 @@ body.cap-nav-hidden .cap-open{display:inline-flex}
   <a href="#rewards"><span class="mn-ic" aria-hidden="true">★</span>Rewards</a>
   <a href="#referral"><span class="mn-ic" aria-hidden="true">➚</span>Refer</a>
   <a href="#team"><span class="mn-ic" aria-hidden="true">◈</span>Team</a>
-  <a href="#pricing"><span class="mn-ic" aria-hidden="true">$</span>Pricing</a>
   <button type="button" class="mn-close" id="mnClose" aria-label="Hide this menu bar" title="Hide menu bar">✕</button>
 </nav>
 <button type="button" class="mn-open" id="mnOpen" aria-label="Show the menu bar">☰ Menu</button>
@@ -12857,7 +12620,6 @@ var acts={
   schedule:function(){goTo("library","schedBuild")},
   channel:function(){goTo("autoPanel","autoRun");togOn("channel")},
   rewards:function(){goTo("rewards","rwAdd")},
-  pricing:function(){goTo("pricing","billingStatus")},
   extra:function(){goTo("voiceover","voPlay")}
 };
 document.querySelectorAll("[data-ss-act]").forEach(function(b){
@@ -12886,7 +12648,6 @@ function refresh(){
   setSS("channel",wm?("Auto Mode checks every "+(wm.value==="0"?"— off":wm.value+" min")+" while this tab is open"):"Ready");
   var pv=document.querySelector(".pts-val");
   setSS("rewards","Balance: <b>"+(pv?pv.textContent.trim():"0")+" pts</b> — log views to earn more");
-  setSS("pricing",pressed("billY")?"Showing <b>Yearly</b> — 60% saved":"Showing <b>Monthly</b> — Yearly saves 60%");
   setSS("extra","Ready — 4 dub languages, in sync");
   try{
     var st=window.state,ft=$("ftText"),dot=$("ftDot"),fr=$("ftFrame"),pl=$("player");
