@@ -26,11 +26,14 @@ HOST = os.environ.get("HOST", "0.0.0.0")
 PORT = int(os.environ.get("PORT", "8787"))
 API_KEY = os.environ.get("EXTRACTOR_API_KEY", "").strip()
 COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
+RUNTIME_COOKIES_FILE = os.path.join(tempfile.gettempdir(), "clipsme_yt_cookies.txt")
 PROXY_URL = os.environ.get("YTDLP_PROXY", "").strip()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "120"))
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
+BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
+LAST_DOWNLOAD_STATUS = "—"
 ALLOWED_YT_ENDPOINTS = {"videos", "channels", "playlistItems", "search"}
 
 _rate_buckets = defaultdict(list)
@@ -53,10 +56,25 @@ def _ffmpeg_bin():
     return shutil.which("ffmpeg")
 
 
+def _active_cookies_file():
+    if COOKIES_FILE and os.path.isfile(COOKIES_FILE) and os.path.getsize(COOKIES_FILE) > 10:
+        return COOKIES_FILE
+    if os.path.isfile(RUNTIME_COOKIES_FILE) and os.path.getsize(RUNTIME_COOKIES_FILE) > 10:
+        return RUNTIME_COOKIES_FILE
+    return ""
+
+
 def _base_cmd():
-    cmd = _ytdlp_cmd_prefix() + ["--no-playlist", "--no-warnings"]
-    if COOKIES_FILE and os.path.isfile(COOKIES_FILE):
-        cmd.extend(["--cookies", COOKIES_FILE])
+    cmd = _ytdlp_cmd_prefix() + [
+        "--no-playlist", "--no-warnings",
+        "--user-agent", BROWSER_UA,
+        "--sleep-requests", "1",
+        "--retries", "3",
+        "--no-check-certificates",
+    ]
+    ck = _active_cookies_file()
+    if ck:
+        cmd.extend(["--cookies", ck])
     if PROXY_URL:
         cmd.extend(["--proxy", PROXY_URL])
     return cmd
@@ -108,7 +126,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def _cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
-        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length")
@@ -165,6 +183,37 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self._cors_headers()
         self.end_headers()
 
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if parsed.path != "/cookies":
+            self._json(404, {"error": "not found"})
+            return
+        length = int(self.headers.get("Content-Length") or "0")
+        if length <= 0 or length > 524288:
+            self._json(400, {"error": "invalid payload size"})
+            return
+        try:
+            body = self.rfile.read(length).decode("utf-8", "ignore")
+            data = json.loads(body) if body.strip().startswith("{") else {"cookies": body}
+        except Exception:
+            self._json(400, {"error": "invalid JSON body"})
+            return
+        if data.get("clear"):
+            try:
+                if os.path.exists(RUNTIME_COOKIES_FILE):
+                    os.remove(RUNTIME_COOKIES_FILE)
+            except OSError:
+                pass
+            self._json(200, {"ok": True, "cookiesSaved": bool(_active_cookies_file())})
+            return
+        txt = str(data.get("cookies") or "").strip()
+        if len(txt) < 16:
+            self._json(400, {"error": "paste valid Netscape youtube.com cookies text"})
+            return
+        with open(RUNTIME_COOKIES_FILE, "w", encoding="utf-8") as cf:
+            cf.write(txt + "\n")
+        self._json(200, {"ok": True, "cookiesSaved": True})
+
     def do_GET(self):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
@@ -176,6 +225,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "ffmpeg": bool(_ffmpeg_bin()),
                 "proxy": bool(PROXY_URL),
                 "ytApi": bool(YOUTUBE_API_KEY),
+                "cookiesSaved": bool(_active_cookies_file()),
+                "lastDownload": LAST_DOWNLOAD_STATUS,
             })
             return
 
@@ -314,8 +365,12 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                         cands = [os.path.join(tmpdir, f) for f in os.listdir(tmpdir)]
                         src_file = cands[0] if cands else None
                     if res.returncode != 0 or not src_file:
-                        self._json(502, {"error": res.stderr.strip()[:300] or "yt-dlp download failed"})
+                        global LAST_DOWNLOAD_STATUS
+                        err_txt = (res.stderr or "").strip()[:300] or "yt-dlp download failed"
+                        LAST_DOWNLOAD_STATUS = "Bot-check" if "Sign in to confirm" in err_txt else "Error"
+                        self._json(502, {"error": err_txt})
                         return
+                    LAST_DOWNLOAD_STATUS = "OK"
                     if ffmpeg and (ratio in ("9:16", "1:1") or not src_file.endswith(".mp4")):
                         vf = []
                         if ratio == "9:16":

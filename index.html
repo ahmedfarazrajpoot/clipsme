@@ -1847,6 +1847,24 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor.onrender.com</code>)… Downloads try it first automatically.</div>
   </div>
+  <div class="panel owner-only" id="extOwnerStatusCard" style="padding:16px 18px;margin-bottom:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <b style="color:var(--gold2)">Owner Download Server Status &amp; YouTube Cookies</b>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <span class="pill warn" id="ownerExtPill">Waking Extractor…</span>
+        <span class="pill idle" id="ownerCookiesPill">Cookies: Not saved</span>
+        <span class="pill idle" id="ownerLastDlPill">Last download: —</span>
+      </div>
+    </div>
+    <p style="color:var(--muted);font-size:.86rem;margin:8px 0 8px;line-height:1.55">Paste or upload your Netscape <code>youtube.com</code> <code>cookies.txt</code> once to save it on the Render server (<code>yt-dlp --cookies</code>). Never shown to normal visitors or saved in HTML. For persistence across Render container rebuilds, also set <code>YTDLP_COOKIES_FILE=/etc/secrets/cookies.txt</code> in Render Secret Files.</p>
+    <textarea id="ownerCookiesText" rows="2" placeholder="Paste Netscape youtube.com cookies.txt here (optional) or choose a .txt file below…" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem"></textarea>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input type="file" id="ownerCookiesFile" accept=".txt,text/plain" style="max-width:250px">
+      <button class="btn small" id="ownerCookiesSave" type="button">Save Cookies to Server</button>
+      <button class="btn small ghost" id="ownerCookiesClear" type="button">Clear Cookies</button>
+      <span id="ownerCookiesMsg" style="color:var(--muted);font-size:.84rem"></span>
+    </div>
+  </div>
   <div class="status" id="dlAllStatus" hidden></div>
   <div id="libSuggest"></div>
   <div class="lib-undo" id="libUndo" hidden><span><b>Clip removed</b> from your library.</span><button class="btn small" id="libUndoBtn" type="button">↩ Undo — bring it back</button></div>
@@ -6266,6 +6284,7 @@ function cmDownloadLinkClip(c,btn,watchUrl){
         var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
         downloadBlob(blob,expName);
         btn.disabled=false;btn.textContent=old;
+        if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
         toast("Clip "+c.n+" downloaded as a real trimmed MP4!");
         return;
       }
@@ -6274,6 +6293,7 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       if(ytId)cmLinkFiles[ytId]=burl;
       c.fileUrl=burl;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;
       btn.disabled=false;btn.textContent=old;
+      if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
       toast("Video fetched — trimming & saving Clip "+c.n+" (.mp4) now…");
       exportFileClip(c,btn);
     }).catch(function(){
@@ -6312,16 +6332,19 @@ function cmDownloadLinkClip(c,btn,watchUrl){
     var srvErr=String(window.__cmLastResolveError||"").trim();
     var hasCfgExt=!!((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||window.CM_EXTRACTOR_URL);
     var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,hasCfgExt):(srvErr||"Extractor did not answer — press Retry.");
+    if(window.__cmSetLastDl)window.__cmSetLastDl(/YouTube bot-check|Sign in to confirm/i.test(srvErr)?"Bot-check":"Error");
     if(stBox){
       stBox.hidden=false;
       if(hasCfgExt){
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b> — "+escapeHtml(fullMsg)+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b> — "+escapeHtml(fullMsg)+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmUploadInsteadBtn' style='margin-left:4px'>📁 Upload the video file instead</button>";
         var rBtn=$("cmRetryClipDl");
         if(rBtn)rBtn.addEventListener("click",function(){stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
-        var pBtn=$("cmTryPublicRoutesBtn");
-        if(pBtn)pBtn.addEventListener("click",function(){if(typeof window.__cmSetFreeRoutesOptIn==="function")window.__cmSetFreeRoutesOptIn(true);stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
+        var uBtn=$("cmUploadInsteadBtn");
+        if(uBtn)uBtn.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
       }else{
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or upload the video file in Studio.";
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or <button class='btn small ghost' type='button' id='cmUploadInsteadBtn'>📁 Upload the video file instead</button>";
+        var uBtn2=$("cmUploadInsteadBtn");
+        if(uBtn2)uBtn2.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
       }
     }
     toast(fullMsg,7500);
@@ -7727,7 +7750,33 @@ var dlAllBusy=false;
   var tog=$("extToggleBtn"),panel=$("extServerPanel"),inp=$("extServerUrl"),pill=$("extServerPill"),st=$("extServerStatus");
   var saveB=$("extServerSave"),clrB=$("extServerClear"),sheetB=$("dlClipSheetBtn");
   var hdrPill=$("hdrExtStatus"),studioReady=$("studioExtReady");
+  var oExtPill=$("ownerExtPill"),oCkPill=$("ownerCookiesPill"),oDlPill=$("ownerLastDlPill");
+  var ckText=$("ownerCookiesText"),ckFile=$("ownerCookiesFile"),ckSave=$("ownerCookiesSave"),ckClear=$("ownerCookiesClear"),ckMsg=$("ownerCookiesMsg");
   var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
+  window.__cmUploadVideoInstead=function(){
+    var tu=$("tab-upload");if(tu)tu.click();
+    var stSec=$("studio");if(stSec)stSec.scrollIntoView({behavior:"smooth",block:"start"});
+    setTimeout(function(){var fi=$("fileInput");if(fi)try{fi.click()}catch(e){}},260);
+    toast("Upload your video file — ClipsMe exports trimmed MP4s directly on your device.");
+  };
+  window.__cmSetLastDl=function(status){
+    window.__cmLastDownloadStatus=status||"—";
+    if(oDlPill){
+      var s=window.__cmLastDownloadStatus;
+      oDlPill.className="pill "+(s==="OK"?"ok":(s==="Bot-check"||s==="Error")?"off":"idle");
+      oDlPill.textContent="Last download: "+s;
+    }
+  };
+  function syncOwnerServerHealth(j){
+    if(oCkPill){
+      var saved=!!(j&&j.cookiesSaved);
+      oCkPill.className="pill "+(saved?"ok":"warn");
+      oCkPill.textContent=saved?"Cookies: Saved ✓":"Cookies: Not saved";
+    }
+    if(j&&j.lastDownload&&!window.__cmLastDownloadStatus){
+      window.__cmSetLastDl(j.lastDownload);
+    }
+  }
   function getPrimaryExt(){
     return ((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?String(window.CM_SITE_CONFIG.extractorUrl).trim().replace(/\/+$/,""):"")||DEFAULT_EXT;
   }
@@ -7746,6 +7795,10 @@ var dlAllBusy=false;
     if(pill){
       pill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn");
       pill.textContent=state==="ok"?"Extractor Connected ✓":state==="off"?"Needs Retry":"Waking Extractor…";
+    }
+    if(oExtPill){
+      oExtPill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn");
+      oExtPill.textContent=state==="ok"?"Extractor Connected ✓":state==="off"?"Extractor Asleep — Retry":"Waking Extractor…";
     }
     if(studioReady){
       if(state==="ok"){
@@ -7836,6 +7889,7 @@ var dlAllBusy=false;
         if(!j||!j.ok)throw new Error("Extractor not ready");
         window.__cmExtractorConnected=true;
         window.CM_EXTRACTOR_URL=primaryExt;
+        syncOwnerServerHealth(j);
         if(j.ytApi){
           window.__cmServerYtApiReady=true;
           window.__cmServerYtApiBase=primaryExt;
@@ -7851,6 +7905,7 @@ var dlAllBusy=false;
           return fetchWithTO("http://127.0.0.1:8787/health",2000).then(function(r){return r.ok?r.json():null}).then(function(j){
             if(j&&j.ok){
               window.__cmExtractorConnected=true;
+              syncOwnerServerHealth(j);
               if(j.ytApi){
                 window.__cmServerYtApiReady=true;
                 window.__cmServerYtApiBase="http://127.0.0.1:8787";
@@ -7881,6 +7936,36 @@ var dlAllBusy=false;
   };
   syncExtUI();
   window.__cmWakeExtractor(false);
+  if(ckFile)ckFile.addEventListener("change",function(){
+    var f=ckFile.files&&ckFile.files[0];if(!f)return;
+    var rd=new FileReader();
+    rd.onload=function(){if(ckText)ckText.value=String(rd.result||"");if(ckMsg)ckMsg.textContent="Loaded "+f.name+" — click Save Cookies to Server."};
+    rd.readAsText(f);
+  });
+  function postCookies(payload,okMsg){
+    var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
+    if(ckMsg)ckMsg.textContent="Saving to "+target+"…";
+    fetch(target+"/cookies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(res){
+        if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
+        if(ckText)ckText.value="";
+        if(ckFile)ckFile.value="";
+        syncOwnerServerHealth(res.j);
+        if(ckMsg)ckMsg.innerHTML="<b style='color:var(--green)'>"+escapeHtml(okMsg)+"</b>";
+        toast(okMsg);
+      }).catch(function(e){
+        if(ckMsg)ckMsg.innerHTML="<b style='color:var(--red)'>Could not update cookies:</b> "+escapeHtml(e&&e.message?e.message:"network error");
+      });
+  }
+  if(ckSave)ckSave.addEventListener("click",function(){
+    var txt=(ckText?ckText.value:"").trim();
+    if(txt.length<16){if(ckMsg)ckMsg.innerHTML="<b>Paste or upload your cookies.txt first.</b>";return}
+    postCookies({cookies:txt},"Cookies saved on Extractor Server ✓");
+  });
+  if(ckClear)ckClear.addEventListener("click",function(){
+    postCookies({clear:true},"Cookies cleared from Extractor Server.");
+  });
 })();
 
 /* ---------- BULK CLIPPING: a queue of many videos, processed one by one
@@ -14352,8 +14437,9 @@ function cmResolveVideo(info,q){
  cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
  /* 3. Local PC extractor fallback when live Render hits geo-block / bot-check */
  if(!isLocalHost)addExt("http://127.0.0.1:8787");
- /* 4. Free public routes FOURTH (Piped -> Invidious -> CORS Relay) — ONLY if explicitly opted in */
- if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
+ /* 4. Free public alternate routes FOURTH (Piped -> Invidious -> CORS Relay) — run automatically
+       whenever direct extractors hit a bot-check or geo-block, without prompting the user. */
+ if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")){
   tasks.push(function(){return cmResolvePiped(info.id,q)});
   tasks.push(function(){return cmResolveInvidious(info.id,q)});
   tasks.push(function(){return cmResolveYtRelay(info.id,q)});
