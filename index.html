@@ -1337,6 +1337,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <a class="brand" href="#top">CLIPS<span>ME</span></a>
     <div class="header-actions">
     <button type="button" class="pill warn ext-hdr-pill" id="hdrExtStatus" title="ClipsMe Extractor server status — click to re-check or wake">Waking Extractor…</button>
+    <a class="pill idle ext-hdr-pill owner-only" id="hdrApiStatus" href="#tool-channel-stats" title="Owner Mode YouTube Data API status — click to manage key">not connected</a>
     <button type="button" class="open-browser-btn" id="openBrowserBtn" aria-label="How to open ClipsMe in your real browser">↗ Open in Browser</button>
     <button type="button" class="download-top-btn" id="downloadAppBtn" aria-label="Download and install the ClipsMe app">⬇ Download App</button>
     <button type="button" class="theme-btn" id="themeToggle" aria-label="Switch between light and dark mode" aria-pressed="false">☀ Light Mode</button>
@@ -1759,7 +1760,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       </div>
     </div>
 
-    <div class="status" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> on this device — no 10-video limit, clip as many videos as you like (stays on for this session only, nothing is stored).
+    <div class="status" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> and saved API controls on this device — stays remembered across refreshes until you turn Owner Mode off.
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn small" id="ownerUnlockBtn">Turn On Owner Mode</button>
         <button type="button" class="btn small ghost" id="ownerLockBtn" hidden>Turn Off Owner Mode</button>
@@ -3555,22 +3556,23 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <p style="color:var(--muted);margin:0;font-size:.93rem">Type any YouTube channel — @handle, channel URL or UC… ID — and get the full SocialBlade-style report, read <b style="color:var(--ink)">live from YouTube</b>: exact subscribers, total views, video count and the channel's real start date, a grade, estimated earnings, future projections and full video statistics. <b style="color:var(--ink)">How the numbers stay exact:</b> totals come straight from YouTube's own channel record — never cached, never rounded by us (YouTube itself rounds public subscriber counts to 3 significant figures). YouTube publishes <b style="color:var(--ink)">no channel history</b>, so past daily subscriber gains are never invented here: the daily table is built from the channel's <b style="color:var(--ink)">real upload dates</b> in the last 30 days, earnings and projections are labelled estimates with their formula shown, and every check you run in this tab saves a real snapshot — run the analyzer again later and the exact change between your two checks is shown. Live data runs on the site owner's connection, set up once in Owner Mode — without it this tool says so plainly instead of guessing numbers.</p>
     <div id="csKeySavedBar" class="owner-only" hidden style="align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin-top:16px;background:rgba(0,0,0,.28)">
       <span style="color:var(--green);font-weight:800;font-size:.95rem">Key saved ✓<span id="csKeySavedHint" style="color:var(--muted);font-weight:600"></span></span>
+      <span class="pill idle" id="csSavedPill">not connected</span>
       <span style="margin-left:auto;display:inline-flex;gap:8px;flex-wrap:wrap">
         <button class="mini-btn" id="csKeyChange" type="button">Change</button>
-        <button class="mini-btn" id="csKeyRemove" type="button">Remove</button>
+        <button class="mini-btn" id="csKeyRemove" type="button">Clear Key</button>
       </span>
     </div>
     <div id="csKeyBox" class="owner-only" style="border:1px solid var(--line2);border-radius:14px;padding:16px 18px;margin-top:16px;background:rgba(0,0,0,.28)">
       <b style="color:var(--ink);font-size:.95rem">Your connection key — save it here for exact numbers</b>
       <span class="pill idle" id="csKeyPill" style="margin-left:8px">not connected</span>
-      <p style="color:var(--muted);margin:4px 0 0;font-size:.9rem;line-height:1.6">Channel Stats needs your own free connection key to fetch <b style="color:var(--ink)">exact</b> subscribers, views and video counts — without a key the service will not answer and no exact numbers can be shown. Paste the key below, press <b>Save key</b>, then <b>Test key</b>. This is the <b>one shared key for the whole site</b> — Channel Stats is the only place it is ever asked. Save it here once and it is kept in this browser: every visit it loads automatically and powers the Channel Comparison, Video Analyzer, Search Explorer, Channel Audit and the Studio too — no tool will ever ask again. It is sent only to the data service (in the <span style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.85em">secure header</span> header, never in the URL), never to ClipsMe, and kept in this browser so it is still set on your next visit.</p>
+      <p style="color:var(--muted);margin:4px 0 0;font-size:.9rem;line-height:1.6">Channel Stats needs your own free connection key to fetch <b style="color:var(--ink)">exact</b> subscribers, views and video counts — without a key the service will not answer and no exact numbers can be shown. Paste the key below and press <b>Save key</b> — it saves permanently in this browser and verifies itself once automatically. This is the <b>one shared key for the whole site</b>: every visit and reopened tab loads it automatically and powers Channel Comparison, Channel Stats, Channel Audit, Video Analyzer, Search Explorer and Earnings Estimator.</p>
       <label class="flabel" for="csKey">Your connection key (free)</label>
       <div class="key-row" style="margin-top:0">
         <input type="password" id="csKey" placeholder="Paste your connection key — e.g. AIza…" autocomplete="off" spellcheck="false" aria-label="connection key for Channel Stats">
         <button class="mini-btn" id="csKeySave" type="button">Save key</button>
         <button class="mini-btn" id="csKeyTest" type="button">Test key</button>
         <button class="mini-btn" id="csKeyShow" type="button">Show key</button>
-        <button class="mini-btn" id="csKeyClear" type="button">Clear</button>
+        <button class="mini-btn" id="csKeyClear" type="button">Clear Key</button>
       </div>
       <p class="api-status-line" id="csKeyStatus">No key saved yet. Paste your key, press <b>Save key</b>, then <b>Test key</b> — the test makes one real live call and shows the service's own answer here, then Analyze below returns exact numbers. No key yet? Get one free in 5 minutes: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Cloud Console</a> → create a project → APIs &amp; Services → Library → enable <b>live data connection</b> → Credentials → Create credentials → connection key (choose <b>Public data</b>). Full steps are also on the <a href="#api">Integrations page</a>.</p>
     </div>
@@ -5043,7 +5045,7 @@ var state={
   ytId:null, ytTitle:"YouTube video", ytPlayer:null, ytReady:false,
   mode:"talk", lenMin:15, lenMax:20, ratio:"9:16",
   clips:[], transcript:[], character:null, characters:[], prompts:[],
-  plan:"free", freeVideosUsed:0, owner:false,
+  plan:"free", freeVideosUsed:0, owner:(function(){try{return localStorage.getItem("cmOwnerModeV1")==="1"}catch(e){return false}})(),
   sourceKey:null, clipRunNo:0
 };
 function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
@@ -8317,10 +8319,17 @@ function renderCharList(){
 }
 
 /* ---------- unlimited mode / owner toggle ---------- */
-function syncOwnerRow(){var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");if(lb)lb.hidden=!state.owner;if(ub)ub.hidden=!!state.owner;document.body.classList.toggle("cm-owner",!!state.owner);if(typeof window.__cmSyncGoogleUI==="function")window.__cmSyncGoogleUI()}
+function syncOwnerRow(){
+  var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");
+  if(lb)lb.hidden=!state.owner;
+  if(ub)ub.hidden=!!state.owner;
+  document.body.classList.toggle("cm-owner",!!state.owner);
+  try{if(state.owner)localStorage.setItem("cmOwnerModeV1","1");else localStorage.removeItem("cmOwnerModeV1")}catch(e){}
+  if(typeof window.__cmSyncGoogleUI==="function")window.__cmSyncGoogleUI();
+}
 var ownerBtn=$("ownerUnlockBtn");if(ownerBtn)ownerBtn.addEventListener("click",function(){
   state.owner=true;updateFreeUI();syncOwnerRow();
-  var msg=$("ownerMsg");if(msg)msg.innerHTML="<b style='color:var(--green)'>Owner mode ON</b> — extra owner tools unlocked on this device.";
+  var msg=$("ownerMsg");if(msg)msg.innerHTML="<b style='color:var(--green)'>Owner mode ON</b> — extra owner tools & saved API status unlocked on this device.";
   toast("Owner mode ON.");
 });
 var ownerLock=$("ownerLockBtn");if(ownerLock)ownerLock.addEventListener("click",function(){state.owner=false;updateFreeUI();syncOwnerRow();var m=$("ownerMsg");if(m)m.textContent="Owner mode off.";toast("Owner mode off.")});
@@ -10227,7 +10236,7 @@ function cmGoogleState(){return window.__cmGoogleKey}
 window.__cmGoogleUsage=window.__cmGoogleUsage||{calls:0,units:0,log:[],lastAt:"",lastMs:0};
 window.__cmGoogleVerifiedAt=window.__cmGoogleVerifiedAt||"";
 var CM_ENDPOINT_COST={"videos":1,"channels":1,"playlistItems":1,"search":100};
-function cmMaskKey(k){if(!k)return "";if(k.length<=10)return "••••••";return k.slice(0,6)+"…"+k.slice(-4)+" ("+k.length+" chars)"}
+function cmMaskKey(k){if(!k)return "";return "••••"+k.slice(-4)}
 function cmKeyShape(k){
   if(!k)return{ok:false,msg:"No key pasted yet."};
   if(/\s/.test(k))return{ok:false,msg:"The key contains a space or line break — copy it again as one line, with nothing before or after it."};
@@ -10310,7 +10319,26 @@ function cmTypedKey(){
    (some private / in-app sessions), the key simply stays in this tab's
    memory for that session instead. */
 var CM_KEY_LS="clipsmeGoogleKeyV1";
-function cmPersistKey(k){try{if(k){localStorage.setItem(CM_KEY_LS,k);localStorage.setItem("ytKey",k)}else{localStorage.removeItem(CM_KEY_LS);localStorage.removeItem("ytKey")}}catch(e){}}
+function cmIdbKey(op,val,cb){
+  try{
+    if(!window.indexedDB){if(cb)cb("");return}
+    var req=indexedDB.open("clipsmeSettings",1);
+    req.onupgradeneeded=function(){try{req.result.createObjectStore("kv")}catch(e){}};
+    req.onsuccess=function(){
+      try{
+        var db=req.result,tx=db.transaction("kv",op==="get"?"readonly":"readwrite"),st=tx.objectStore("kv");
+        if(op==="get"){var g=st.get("youtube_api_key");g.onsuccess=function(){if(cb)cb(g.result||"")};g.onerror=function(){if(cb)cb("")}}
+        else if(op==="set"){st.put(val,"youtube_api_key");if(cb)tx.oncomplete=function(){cb(val)}}
+        else{st.delete("youtube_api_key");if(cb)tx.oncomplete=function(){cb("")}}
+      }catch(e){if(cb)cb("")}
+    };
+    req.onerror=function(){if(cb)cb("")};
+  }catch(e){if(cb)cb("")}
+}
+function cmPersistKey(k){
+  try{if(k){localStorage.setItem(CM_KEY_LS,k);localStorage.setItem("ytKey",k)}else{localStorage.removeItem(CM_KEY_LS);localStorage.removeItem("ytKey")}}catch(e){}
+  cmIdbKey(k?"set":"del",k||"");
+}
 function cmStoredKey(){
   try{var k=localStorage.getItem(CM_KEY_LS)||"";if(k)return k}catch(e){}
   try{var cfg=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.youtubeApiKey)?window.CM_SITE_CONFIG.youtubeApiKey.trim():"";if(cfg)return cfg}catch(e){}
@@ -10326,27 +10354,25 @@ window.__cmMissingKeyHtml=cmMissingKeyHtml;
 function cmGetKey(){var s=cmGoogleState();if(s.key)return s.key;var st=cmStoredKey();if(st)return st;return cmTypedKey()}
 function cmSyncGoogleUI(){
   var s=cmGoogleState();
-  var pillMap={idle:["idle","not connected"],saved:["warn","key saved — not tested"],testing:["warn","testing…"],verified:["ok","API Connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]};
+  var pillMap={idle:["idle","not connected"],saved:["warn","key saved — checking…"],testing:["warn","checking key…"],verified:["ok","API Connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]};
   var pm=pillMap[s.state]||pillMap.idle;
-  ["cmpKeyPill","csKeyPill","vidPill","searchPill","csPill","caPill","earnPill","ytDataPill"].forEach(function(id){
+  ["hdrApiStatus","csSavedPill","cmpKeyPill","csKeyPill","vidPill","searchPill","csPill","caPill","earnPill","ytDataPill"].forEach(function(id){
     var el=$(id);if(!el)return;
-    el.className="pill "+pm[0];
+    el.className="pill "+pm[0]+(el.classList.contains("ext-hdr-pill")?" ext-hdr-pill":"")+(el.classList.contains("owner-only")?" owner-only":"");
     el.textContent=(id==="ytDataPill"&&s.state==="idle")?"Not connected":pm[1];
   });
-  if(s.key){var c=$("csKey");if(c&&!c.value)c.value=s.key}
-  var line="<b>live connection:</b> "+esc(pm[1])+(s.detail?(" — "+esc(s.detail)):"")+" Saved once in Channel Stats and kept in this browser — it loads automatically on every visit and is sent only to the data service.";
+  var savedKey="";try{savedKey=s.key||cmStoredKey()||""}catch(e){savedKey=s.key||""}
+  var c=$("csKey");
+  if(c){
+    c.placeholder=savedKey?("Saved: ••••"+savedKey.slice(-4)+" — paste new key only to replace"):"Paste your connection key — e.g. AIza…";
+  }
+  var line="<b>live connection:</b> "+esc(pm[1])+(s.detail?(" — "+esc(s.detail)):"")+" Saved permanently in Owner Mode — loads automatically on every visit and never shown to visitors.";
   var cs=$("cmpKeyStatus");if(cs&&(s.state!=="idle"))cs.innerHTML=line;
   var ys=$("ytKeyStatus");if(ys&&(s.state!=="idle"))ys.innerHTML=line;
   var ks=$("csKeyStatus");if(ks&&(s.state!=="idle"))ks.innerHTML=line;
   if(typeof cmRenderGapiDash==="function")cmRenderGapiDash();
-  /* Channel Stats key box: once a key EXISTS in this browser, the big
-     paste box NEVER comes back on its own — not after a page reload, and
-     not when a background re-test is slow, blocked or fails. Only the
-     compact “Key saved ✓” line (Change / Remove) shows. Change is the
-     one deliberate way to re-open the box. */
   var bar=$("csKeySavedBar"),box=$("csKeyBox");
   if(bar&&box){
-    var savedKey=s.key||"";try{if(!savedKey)savedKey=localStorage.getItem("clipsmeGoogleKeyV1")||""}catch(e){}
     var hideBox=!!savedKey&&!window.__cmKeyBoxOpen;
     if(hideBox){
       bar.hidden=false;bar.style.display="flex";box.hidden=true;
@@ -10355,11 +10381,7 @@ function cmSyncGoogleUI(){
       bar.hidden=true;bar.style.display="none";box.hidden=false;
     }
   }
-  /* One saved key serves the WHOLE site silently: while any key exists,
-     the Comparison tool's key banner and quota/API line stay hidden, so
-     no tool ever shows an API option again. They return only if the key
-     is deliberately removed in Channel Stats. */
-  var anyKey=false;try{anyKey=!!(s.key||(typeof cmStoredKey==="function"?cmStoredKey():""))}catch(e){anyKey=!!s.key}
+  var anyKey=!!savedKey;
   var cban=$("cmpKeyBanner");if(cban)cban.style.display=anyKey?"none":"";
   var qln=$("cmpQuotaLine");if(qln)qln.style.display=anyKey?"none":"";
 }
@@ -10368,11 +10390,12 @@ function cmSaveGoogleKey(fromTest){
   if(!k){var cs=$("cmpKeyStatus");if(cs)cs.innerHTML="<b>Paste your connection key first</b> — the field is empty, so there is nothing to save.";var ys=$("ytKeyStatus");if(ys)ys.innerHTML="<b>Paste your connection key first</b> — the field is empty, so there is nothing to save.";var ks=$("csKeyStatus");if(ks)ks.innerHTML="<b>Paste your connection key first</b> — the field above is empty, so there is nothing to save.";return ""}
   var shape=cmKeyShape(k);
   cmPersistKey(k);
-  if(!fromTest)window.__cmKeyBoxOpen=false;
-  window.__cmGoogleKey={key:k,state:fromTest?"testing":"saved",detail:fromTest?"":(shape.ok?"Saved in this browser just now — it will load automatically on every visit, in every tool. Press “Test key” to verify it against the data service.":"Saved in this browser, but check it: "+shape.msg+" Press “Test key” — the service's own answer decides.")};
-  var c=$("csKey");if(c)c.value=k;
+  window.__cmKeyBoxOpen=false;
+  window.__cmGoogleKey={key:k,state:fromTest?"testing":"saved",detail:fromTest?"":(shape.ok?"Saved permanently in Owner Mode — loads automatically on every visit.":"Saved, check format: "+shape.msg)};
+  var c=$("csKey");if(c){c.value="";c.type="password"}
+  var csShow=$("csKeyShow");if(csShow)csShow.textContent="Show key";
   cmSyncGoogleUI();
-  if(!fromTest)toast("connection key saved in this browser — it is now set for the whole site. Now test it.");
+  if(!fromTest)toast("API key saved permanently in Owner Mode.");
   return k;
 }
 function cmClearGoogleKey(){
@@ -10380,10 +10403,11 @@ function cmClearGoogleKey(){
   window.__cmKeyBoxOpen=false;
   window.__cmGoogleKey={key:"",state:"idle",detail:""};
   window.__cmGoogleVerifiedAt="";
-  var c=$("csKey");if(c)c.value="";
+  var c=$("csKey");if(c){c.value="";c.type="password";c.placeholder="Paste your connection key — e.g. AIza…"}
+  var csShow=$("csKeyShow");if(csShow)csShow.textContent="Show key";
   var cs=$("cmpKeyStatus");if(cs)cs.innerHTML="Key removed from this browser. Paste a key in Channel Stats to connect again.";
   var ys=$("ytKeyStatus");if(ys)ys.textContent="Key removed from this browser.";
-  var ks=$("csKeyStatus");if(ks)ks.textContent="Key removed from this browser — paste your key above to connect again.";
+  var ks=$("csKeyStatus");if(ks)ks.textContent="Key cleared from saved settings — paste a key above to connect again.";
   cmSyncGoogleUI();
 }
 function cmTestGoogleKey(){
@@ -10435,24 +10459,27 @@ window.__cmSyncGoogleUI=cmSyncGoogleUI;
 window.__cmGetGoogleKey=cmGetKey;
 (function wireCmpKeyButtons(){
   /* Channel Stats (#csKey) is the single shared key input */
-  var csv=$("csKeySave");if(csv)csv.addEventListener("click",function(){cmSaveGoogleKey(false)});
+  var csv=$("csKeySave");if(csv)csv.addEventListener("click",function(){cmTestGoogleKey()});
   var cts=$("csKeyTest");if(cts)cts.addEventListener("click",function(){cmTestGoogleKey()});
-  var ccl=$("csKeyClear");if(ccl)ccl.addEventListener("click",function(){cmClearGoogleKey()});
+  var ccl=$("csKeyClear");if(ccl)ccl.addEventListener("click",function(){cmClearGoogleKey();toast("API key cleared from this browser.")});
   var chg=$("csKeyChange");if(chg)chg.addEventListener("click",function(){window.__cmKeyBoxOpen=true;cmSyncGoogleUI();var ki=$("csKey");if(ki){ki.scrollIntoView({behavior:"smooth",block:"center"});ki.focus()}});
-  var rem=$("csKeyRemove");if(rem)rem.addEventListener("click",function(){window.__cmKeyBoxOpen=false;cmClearGoogleKey();toast("connection key removed from this browser.")});
+  var rem=$("csKeyRemove");if(rem)rem.addEventListener("click",function(){window.__cmKeyBoxOpen=false;cmClearGoogleKey();toast("API key cleared from this browser.")});
   var cinp=$("csKey");if(cinp)cinp.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();cmTestGoogleKey()}});
 })();
-/* Restore the saved key the moment the page loads: if this browser
-   already has the key (saved once in Channel Stats), set it site-wide
-   at once and verify it in the background — the user is
-   never asked for it again, on any tool, on any visit. */
+/* Restore the saved key the moment the page loads: from localStorage or
+   IndexedDB backup, set it site-wide and verify it automatically once on
+   load so all 6 API tools work without re-pasting or manual verification. */
 (function cmRestoreGoogleKey(){
+  function bootWithKey(k){
+    if(!k)return;
+    try{if(!localStorage.getItem(CM_KEY_LS))localStorage.setItem(CM_KEY_LS,k)}catch(e){}
+    window.__cmGoogleKey={key:k,state:"testing",detail:"Loaded automatically from saved settings — verifying once…"};
+    cmSyncGoogleUI();
+    setTimeout(function(){cmTestGoogleKey()},150);
+  }
   var k=cmStoredKey();
-  if(!k)return;
-  window.__cmGoogleKey={key:k,state:"saved",detail:"Loaded automatically from this browser — verifying…"};
-  var c=$("csKey");if(c&&!c.value)c.value=k;
-  cmSyncGoogleUI();
-  setTimeout(function(){cmTestGoogleKey()},600);
+  if(k){bootWithKey(k);return}
+  cmIdbKey("get","",function(idbK){if(idbK)bootWithKey(idbK)});
 })();
 
 /* ================= YOUTUBE CHANNEL COMPARISON — real live data from YouTube ================= */
