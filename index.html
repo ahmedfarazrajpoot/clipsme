@@ -1913,7 +1913,6 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <div class="status" id="schedStatus">Make clips in the Studio first — then one click here builds your whole plan.</div>
     <div id="schedList" style="margin-top:12px;display:grid;gap:8px"></div>
-    <div style="margin-top:14px"><button class="btn ghost small" id="schedIcs" type="button" hidden>⬇ Download calendar file (.ics) again</button></div>
   </div>
 </div></section>
 
@@ -2490,7 +2489,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <div class="ss-card"><h3>🪝 Hook Title &amp; CTA</h3><p>Every clip is born with a scroll-stopping hook title and a call-to-action matched to its mode. Pick the hook style and write your own CTA in the Studio — new and existing clips update.</p><span class="ss-status" data-ss="hookcta">Ready</span><button type="button" class="btn small" data-ss-act="hookcta">Set Hook &amp; CTA →</button></div>
     <div class="ss-card"><h3>🎮 Game Video Mode</h3><p>12–28 second clips, the action inside the first 2 seconds, face-cam layout on top and gameplay below — built for gaming channels of every kind.</p><span class="ss-status" data-ss="game">Ready</span><button type="button" class="btn small" data-ss-act="game">Turn On Game Mode →</button></div>
     <div class="ss-card"><h3>⚽ Sports Video Mode</h3><p>10–25 second clips that track the fastest-moving part of the frame — the ball, the play, the finish — and keep it centred in vertical framing.</p><span class="ss-status" data-ss="sport">Ready</span><button type="button" class="btn small" data-ss-act="sport">Turn On Sports Mode →</button></div>
-    <div class="ss-card"><h3>🗓 Schedule &amp; Post</h3><p>ClipsMe builds your posting plan and a real calendar (.ics) file; each row's Post button copies the clip's title, caption and hashtags and opens that platform's own upload page.</p><span class="ss-status" data-ss="schedule">Ready</span><button type="button" class="btn small" data-ss-act="schedule">Build My Schedule →</button></div>
+    <div class="ss-card"><h3>🗓 Schedule &amp; Post</h3><p>ClipsMe builds your posting plan; each row's Post button copies the clip's title, caption and hashtags and opens that platform's own upload page.</p><span class="ss-status" data-ss="schedule">Ready</span><button type="button" class="btn small" data-ss-act="schedule">Build My Schedule →</button></div>
     <div class="ss-card"><h3>📺 Channel Automation</h3><p>Auto Mode runs the whole flow by itself, and Channel Watch checks your channel every 5, 15 or 30 minutes while this tab is open — a new upload loads and clips itself.</p><span class="ss-status" data-ss="channel">Ready</span><button type="button" class="btn small" data-ss-act="channel">Open Auto Mode →</button></div>
     <div class="ss-card"><h3>🤖 Agent Mode — Social Media + YouTube Manager</h3><p>Give the agent a job and it handles your pages <b style="color:var(--ink)">and your YouTube channel</b>: it picks your best clips, writes captions &amp; hashtags for Facebook, Instagram, TikTok and X — and for YouTube it builds the full channel pack: Shorts clips, SEO title options, a ready description, tags, thumbnail ideas, a 7-day upload plan and comment reply templates — and <b style="color:var(--ink)">nothing is posted until you press Approve</b>. Every action is written into its activity log.</p><span class="ss-status">Ready</span><a class="btn small" href="#agent" style="text-align:center;text-decoration:none">Open Agent Mode →</a></div>
     <div class="ss-card"><h3>🏆 Clip Rewards</h3><p>Post clips, log their real views, and earn points for every started 100 views — tiers, perks and referral points on top, built right into your clipping.</p><span class="ss-status" data-ss="rewards">Ready</span><button type="button" class="btn small" data-ss-act="rewards">See My Rewards →</button></div>
@@ -2509,7 +2508,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <div class="ss-cmp-row" role="row"><div>Face tracking into portrait 9:16</div><div><span class="ss-yes">✓</span> With a live tracker readout</div><div><span class="ss-yes">✓</span> Yes</div></div>
     <div class="ss-cmp-row" role="row"><div>Auto captions + translation (50+ languages, .srt)</div><div><span class="ss-yes">✓</span> Plus listen-aloud audio</div><div><span class="ss-yes">✓</span> Captions &amp; translation</div></div>
     <div class="ss-cmp-row" role="row"><div>Game &amp; Sports clipping modes</div><div><span class="ss-yes">✓</span> Gaming face-cam layout + action tracking</div><div><span class="ss-yes">✓</span> Yes</div></div>
-    <div class="ss-cmp-row" role="row"><div>Schedule &amp; post to every platform</div><div><span class="ss-yes">✓</span> Plan + .ics calendar + one-tap post handoff</div><div><span class="ss-yes">✓</span> Yes</div></div>
+    <div class="ss-cmp-row" role="row"><div>Schedule &amp; post to every platform</div><div><span class="ss-yes">✓</span> Plan + one-tap post handoff</div><div><span class="ss-yes">✓</span> Yes</div></div>
     <div class="ss-cmp-row" role="row"><div>Channel automation</div><div><span class="ss-yes">✓</span> Auto Mode + Channel Watch in-tab</div><div><span class="ss-yes">✓</span> Yes</div></div>
     <div class="ss-cmp-row" role="row"><div>Your video file stays on your device</div><div><span class="ss-yes">✓</span> Files are processed in your browser, never uploaded</div><div><span class="ss-no">—</span> Cloud upload</div></div>
     <div class="ss-cmp-row" role="row"><div>Real video-file export (no screen recording)</div><div><span class="ss-yes">✓</span> Direct from uploaded files</div><div><span class="ss-yes">✓</span> Cloud export</div></div>
@@ -6537,7 +6536,7 @@ var gotoUpEl=$("gotoUploadForExport");if(gotoUpEl)gotoUpEl.addEventListener("cli
   setTimeout(function(){var cf=$("chooseFile");if(cf)cf.click()},450);
 });
 
-/* ---------- Post Planner (clean, one-click): schedule builder + .ics + platform handoff ---------- */
+/* ---------- Post Planner (clean, one-click): schedule builder + platform handoff ---------- */
 window.__cmSchedule=[];
 function copyPlain(t,msg){
   function done(){toast(msg||"Copied — paste it on the platform.")}
@@ -6553,20 +6552,6 @@ function copyPlain(t,msg){
     {name:"Instagram Reels",url:"https://www.instagram.com/"},
     {name:"X",url:"https://x.com/compose/post"}
   ];
-  function downloadIcs(){
-    if(!window.__cmSchedule.length)return false;
-    function p2(n){return (n<10?"0":"")+n}
-    var out=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ClipsMe//Posting Schedule//EN"];
-    window.__cmSchedule.forEach(function(row,i){
-      var d=new Date(row.date);var hm=row.time.split(":");d.setHours(+hm[0],+hm[1],0,0);
-      var dt=d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate())+"T"+p2(d.getHours())+p2(d.getMinutes())+"00";
-      var desc=((row.clip.caption||"")+" "+(row.clip.cta||"")+" "+hashtagsFor(row.clip)).replace(/\\/g,"\\\\").replace(/,/g,"\\,").replace(/\n/g," ");
-      out.push("BEGIN:VEVENT","UID:clipsme-"+i+"-"+Date.now()+"@clipsme","DTSTART:"+dt,"SUMMARY:Post Clip "+row.clip.n+": "+(row.clip.hookTitle||row.clip.title).replace(/,/g," "),"DESCRIPTION:"+desc,"END:VEVENT");
-    });
-    out.push("END:VCALENDAR");
-    downloadBlob(new Blob([out.join("\r\n")],{type:"text/calendar"}),"clipsme-posting-schedule.ics");
-    return true;
-  }
   build.addEventListener("click",function(){
     var st=$("schedStatus"),list=$("schedList");
     if(!state.clips.length){st.innerHTML="<b>No clips yet.</b> Make clips in the Studio first — your plan is built from your Library.";list.innerHTML="";return}
@@ -6593,17 +6578,8 @@ function copyPlain(t,msg){
       div.appendChild(sel);div.appendChild(b);
       list.appendChild(div);
     });
-    /* Never auto-download an .ics calendar file — only download when the user
-       explicitly clicks the "Download calendar file (.ics)" button (#schedIcs). */
-    var icsBtn=$("schedIcs");if(icsBtn)icsBtn.hidden=false;
-    st.innerHTML="<b>✓ Plan ready:</b> "+window.__cmSchedule.length+" clips over "+Math.ceil(window.__cmSchedule.length/per)+" days. Post each clip with its <b>Post →</b> button (or use <b>Download calendar file (.ics)</b> below if you want a calendar file).";
+    st.innerHTML="<b>✓ Plan ready:</b> "+window.__cmSchedule.length+" clips over "+Math.ceil(window.__cmSchedule.length/per)+" days. Post each clip with its <b>Post →</b> button.";
     toast("Posting plan ready — "+window.__cmSchedule.length+" clips.");
-  });
-  var ics=$("schedIcs");
-  if(ics)ics.addEventListener("click",function(){
-    if(!window.__cmSchedule.length){toast("Build your plan first — one click on “Build My Plan”.");return}
-    downloadIcs();
-    toast("Calendar file downloaded — import it into any calendar.");
   });
 })();
 
@@ -13793,7 +13769,7 @@ if(caBtn)caBtn.addEventListener("click",function(){
             log("<b>Caption &amp; hashtags written</b> — "+p.short+": “"+escA(b.title)+"”"+(when?(" · 🗓 scheduled "+escA(when)):"")+". Waiting in your Approval Queue.");
           });
         });
-        if(taskSel.schedule&&picks.length){var bs=$("schedBuild");if(bs){try{if(!window.__cmSchedule||!window.__cmSchedule.length){window.__cmSkipAutoIcs=true;bs.click();window.__cmSkipAutoIcs=false;log("<b>Post Planner updated:</b> pushed "+picks.length+" clip(s) into the real Post Planner schedule &amp; .ics calendar.")}}catch(e){}}}
+        if(taskSel.schedule&&picks.length){var bs=$("schedBuild");if(bs){try{if(!window.__cmSchedule||!window.__cmSchedule.length){bs.click();log("<b>Post Planner updated:</b> pushed "+picks.length+" clip(s) into the real Post Planner schedule.")}}catch(e){}}}
         if(made)log("<b>"+made+" post draft(s) are ready</b> in the Approval Queue. Nothing has been posted — each one waits for your ✓.");
       });
     }
