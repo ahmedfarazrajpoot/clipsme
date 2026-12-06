@@ -1009,14 +1009,14 @@ input[type=text]:focus,input[type=url]:focus,input[type=number]:focus,input[type
    page you are on (.cap-on, set by the page router). */
 .menubar{gap:4px;padding:7px;border-color:rgba(240,212,122,.62);background-image:linear-gradient(105deg,transparent 22%,rgba(252,246,186,.14) 48%,transparent 74%),radial-gradient(460px 100px at 16% -34px,rgba(212,175,55,.30),transparent 65%),radial-gradient(380px 90px at 88% 130%,rgba(212,175,55,.16),transparent 60%),linear-gradient(180deg,rgba(46,36,14,.97),rgba(9,7,3,.98) 55%,rgba(24,19,8,.98));box-shadow:0 22px 46px rgba(0,0,0,.58),0 10px 30px rgba(212,175,55,.20),0 0 34px rgba(212,175,55,.10),inset 0 1px 0 rgba(252,246,186,.28),inset 0 -1px 0 rgba(0,0,0,.7),inset 0 0 0 1px rgba(212,175,55,.10)}
 .menubar::before{background:linear-gradient(120deg,rgba(252,246,186,.85),rgba(212,175,55,.10) 30%,rgba(212,175,55,.05) 60%,rgba(240,212,122,.65))}
-.menu-link{padding:11px 18px;font-size:.78rem;letter-spacing:.13em;color:#e3d5a8}
-.menu-link::before{width:6px;height:6px;border-radius:1.5px;transform:rotate(45deg);background:linear-gradient(135deg,#f0d47a,#aa771c);opacity:.55}
-.menu-link:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(252,246,186,.26),0 8px 20px rgba(0,0,0,.35),0 4px 14px rgba(212,175,55,.18)}
-.menu-link:hover::before{opacity:1;box-shadow:0 0 9px rgba(240,212,122,1)}
-.menu-link.cap-on{color:#1a1405;background:var(--gold-btn);border-color:#f6e08a;box-shadow:0 12px 26px rgba(212,175,55,.38),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,64,8,.35)}
-.menu-link.cap-on::before{background:#1a1405;opacity:.7;box-shadow:none}
+.menu-link,.menu-btn{padding:11px 18px;font-size:.78rem;letter-spacing:.13em;color:#e3d5a8}
+.menu-link::before,.menu-btn::before{width:6px;height:6px;border-radius:1.5px;transform:rotate(45deg);background:linear-gradient(135deg,#f0d47a,#aa771c);opacity:.55}
+.menu-link:hover,.menu-btn:hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(252,246,186,.26),0 8px 20px rgba(0,0,0,.35),0 4px 14px rgba(212,175,55,.18)}
+.menu-link:hover::before,.menu-btn:hover::before{opacity:1;box-shadow:0 0 9px rgba(240,212,122,1)}
+.menu-link.cap-on,.menu-btn.cap-on{color:#1a1405;background:var(--gold-btn);border-color:#f6e08a;box-shadow:0 12px 26px rgba(212,175,55,.38),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,64,8,.35)}
+.menu-link.cap-on::before,.menu-btn.cap-on::before{background:#1a1405;opacity:.7;box-shadow:none}
 .cap-close{border-color:#f0d47a;background:linear-gradient(180deg,#3a2d10,#171204);box-shadow:0 12px 26px rgba(0,0,0,.55),0 4px 14px rgba(212,175,55,.25),inset 0 1px 0 rgba(252,246,186,.35)}
-@media(max-width:760px){.menubar{padding:6px;gap:3px}.menu-link{padding:10px 13px}}
+@media(max-width:760px){.menubar{padding:6px;gap:3px}.menu-link,.menu-btn{padding:10px 13px}}
 @media(prefers-reduced-motion:reduce){.btn:hover::after{transition:none;transform:none}}
 </style>
 <style>body:not(.cm-owner) .owner-only{display:none!important}</style>
@@ -1234,9 +1234,9 @@ html[data-theme="light"] .hero-clip-note,html[data-theme="light"] .hero-side-not
 html[data-theme="light"] .menubar{--gold:#b9975b;--gold2:#1a1a1a;--gold-hi:#1a1a1a;--gold-dim:#4a4a45;background:#ffffff;background-image:none;border-color:#e2dfd7;box-shadow:0 3px 12px rgba(26,26,26,.05)}
 html[data-theme="light"] .menubar::before,html[data-theme="light"] .menubar::after{display:none}
 html[data-theme="light"] .menubar .menu-btn,html[data-theme="light"] .menubar .menu-link{color:#1a1a1a;font-weight:700}
-html[data-theme="light"] .menubar .menu-link::before{background:#b9975b;opacity:.65}
+html[data-theme="light"] .menubar .menu-link::before,html[data-theme="light"] .menubar .menu-btn::before{background:#b9975b;opacity:.65}
 html[data-theme="light"] .menubar .menu-btn:hover,html[data-theme="light"] .menubar .menu-link:hover{color:#1a1a1a;background:#f3f1ea;border-color:#d8d3c8;box-shadow:none}
-html[data-theme="light"] .menubar .menu-link.cap-on,html[data-theme="light"] .menubar .menu-cat.open .menu-btn{color:#1a1a1a;background:#f3f1ea;border-color:#b9975b;box-shadow:none}
+html[data-theme="light"] .menubar .menu-link.cap-on,html[data-theme="light"] .menubar .menu-btn.cap-on,html[data-theme="light"] .menubar .menu-cat.open .menu-btn{color:#1a1a1a;background:#f3f1ea;border-color:#b9975b;box-shadow:none}
 html[data-theme="light"] .cap-close,html[data-theme="light"] .mn-close{background:#ffffff;color:#1a1a1a;border-color:#e2dfd7;box-shadow:0 2px 6px rgba(26,26,26,.06)}
 html[data-theme="light"] .dropdown{background:#ffffff;border-color:#e2dfd7;box-shadow:0 12px 28px rgba(26,26,26,.09)}
 html[data-theme="light"] .dropdown::before{background:#ffffff;border-color:#e2dfd7}
@@ -1360,6 +1360,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <a class="menu-link" href="#agent" aria-label="Open Agent Mode">🤖 Agent Mode</a>
       <a class="menu-link" href="#tools">🛠 Free Tools</a>
       <a class="menu-link" href="#help-blogs">❓ Help and Blogs</a>
+      <button type="button" class="menu-btn" id="capOwnerBtn" aria-pressed="false" title="Turn Owner Mode on or off">🔑 Owner Mode</button>
     </nav>
   </div>
 </header>
@@ -8320,9 +8321,14 @@ function renderCharList(){
 
 /* ---------- unlimited mode / owner toggle ---------- */
 function syncOwnerRow(){
-  var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");
+  var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn"),cb=$("capOwnerBtn");
   if(lb)lb.hidden=!state.owner;
   if(ub)ub.hidden=!!state.owner;
+  if(cb){
+    cb.classList.toggle("cap-on",!!state.owner);
+    cb.setAttribute("aria-pressed",state.owner?"true":"false");
+    cb.textContent=state.owner?"🔑 Owner Mode ✓":"🔑 Owner Mode";
+  }
   document.body.classList.toggle("cm-owner",!!state.owner);
   try{if(state.owner)localStorage.setItem("cmOwnerModeV1","1");else localStorage.removeItem("cmOwnerModeV1")}catch(e){}
   if(typeof window.__cmSyncGoogleUI==="function")window.__cmSyncGoogleUI();
@@ -8333,6 +8339,12 @@ var ownerBtn=$("ownerUnlockBtn");if(ownerBtn)ownerBtn.addEventListener("click",f
   toast("Owner mode ON.");
 });
 var ownerLock=$("ownerLockBtn");if(ownerLock)ownerLock.addEventListener("click",function(){state.owner=false;updateFreeUI();syncOwnerRow();var m=$("ownerMsg");if(m)m.textContent="Owner mode off.";toast("Owner mode off.")});
+var capOwnerBtn=$("capOwnerBtn");if(capOwnerBtn)capOwnerBtn.addEventListener("click",function(){
+  state.owner=!state.owner;updateFreeUI();syncOwnerRow();
+  var m=$("ownerMsg");
+  if(m)m.innerHTML=state.owner?"<b style='color:var(--green)'>Owner mode ON</b> — extra owner tools & saved API status unlocked on this device.":"Owner mode off.";
+  toast(state.owner?"Owner Mode ON ✓":"Owner Mode OFF");
+});
 syncOwnerRow();
 
 /* ================= SMART CLIP TOOLS (plain-language search · text editing ·
