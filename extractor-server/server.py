@@ -8,7 +8,9 @@ and cookies.txt for YouTube bot-check mitigation.
 """
 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+from urllib.parse import urlparse, parse_qs, urlencode
+from urllib.request import Request, urlopen
+from urllib.error import HTTPError
 import importlib.util
 import json
 import os
@@ -27,6 +29,9 @@ COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
 PROXY_URL = os.environ.get("YTDLP_PROXY", "").strip()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "30"))
+YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
+YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
+ALLOWED_YT_ENDPOINTS = {"videos", "channels", "playlistItems", "search"}
 
 _rate_buckets = defaultdict(list)
 
@@ -169,7 +174,44 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "ytdlp": _has_ytdlp(),
                 "ffmpeg": bool(_ffmpeg_bin()),
                 "proxy": bool(PROXY_URL),
+                "ytApi": bool(YOUTUBE_API_KEY),
             })
+            return
+
+        if parsed.path == "/yt-api":
+            endpoint = (qs.get("endpoint") or [""])[0].strip()
+            if endpoint not in ALLOWED_YT_ENDPOINTS:
+                self._json(400, {"error": {"message": "invalid YouTube endpoint"}})
+                return
+            if not YOUTUBE_API_KEY:
+                self._json(503, {"error": {"message": "API key not connected on server", "errors": [{"reason": "serverKeyMissing"}]}})
+                return
+            fwd = []
+            for k, vals in qs.items():
+                if k in ("endpoint", "key"):
+                    continue
+                for v in vals:
+                    fwd.append((k, v))
+            fwd.append(("key", YOUTUBE_API_KEY))
+            target_yt = f"https://www.googleapis.com/youtube/v3/{endpoint}?{urlencode(fwd)}"
+            req = Request(target_yt, headers={"Referer": YOUTUBE_REFERER, "Accept": "application/json"})
+            try:
+                with urlopen(req, timeout=15) as resp:
+                    raw = resp.read()
+                    status = resp.status
+            except HTTPError as he:
+                raw = he.read()
+                status = he.code
+            except Exception as exc:
+                self._json(502, {"error": {"message": f"upstream YouTube API error: {exc}"}})
+                return
+            self.send_response(status)
+            self._cors_headers()
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
             return
 
         if not self._check_auth_and_rate():

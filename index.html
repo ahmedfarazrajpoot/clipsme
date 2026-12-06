@@ -5557,7 +5557,7 @@ function detectYtDuration(done){
     if(tries>=55)finish(0);
   },180);
   relayLength(forId,function(d){if(d>0)finish(d)});
-  if(window.__cmFetchVideoFromGoogle&&window.__cmGetGoogleKey&&window.__cmGetGoogleKey()){
+  if(window.__cmFetchVideoFromGoogle&&((window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey()))){
     window.__cmFetchVideoFromGoogle(state.ytId).then(function(v){
       var iso=(v.contentDetails||{}).duration||"";var m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);var secs=m?((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)):0;
       if(v.snippet&&v.snippet.title)state.ytTitle=v.snippet.title;
@@ -5619,7 +5619,7 @@ $("loadYt").addEventListener("click",function(){
     });
     /* If the user connected their connection key, the service's own record
        confirms the title and exact duration and adds real view counts. */
-    if(window.__cmFetchVideoFromGoogle&&window.__cmGetGoogleKey&&window.__cmGetGoogleKey()){
+    if(window.__cmFetchVideoFromGoogle&&((window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey()))){
       window.__cmFetchVideoFromGoogle(id).then(function(v){
         var iso=(v.contentDetails||{}).duration||"";var m=/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/.exec(iso);var secs=m?((+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0)):0;
         if(v.snippet&&v.snippet.title)state.ytTitle=v.snippet.title;
@@ -5718,7 +5718,7 @@ function probeLink(id){
       });
     },3500);
   });
-  if(window.__cmFetchVideoFromGoogle&&window.__cmGetGoogleKey&&window.__cmGetGoogleKey()){
+  if(window.__cmFetchVideoFromGoogle&&((window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey()))){
     window.__cmFetchVideoFromGoogle(id).then(function(v){
       if(detectInfo.id!==id)return;
       if(v.snippet&&v.snippet.title)detectInfo.title=v.snippet.title;
@@ -7857,6 +7857,11 @@ var dlAllBusy=false;
         if(!j||!j.ok)throw new Error("Extractor not ready");
         window.__cmExtractorConnected=true;
         window.CM_EXTRACTOR_URL=primaryExt;
+        if(j.ytApi){
+          window.__cmServerYtApiReady=true;
+          window.__cmServerYtApiBase=primaryExt;
+          if(typeof window.__cmSyncServerApi==="function")window.__cmSyncServerApi(true);
+        }
         setAllStatus("ok","<b style='color:var(--green)'>Extractor Connected ✓</b> — <code>"+escapeHtml(primaryExt)+"</code> returned <code>{\"ok\": true}</code> and is tried first on every Download.");
         return true;
       }).catch(function(err){
@@ -7867,6 +7872,11 @@ var dlAllBusy=false;
           return fetchWithTO("http://127.0.0.1:8787/health",2000).then(function(r){return r.ok?r.json():null}).then(function(j){
             if(j&&j.ok){
               window.__cmExtractorConnected=true;
+              if(j.ytApi){
+                window.__cmServerYtApiReady=true;
+                window.__cmServerYtApiBase="http://127.0.0.1:8787";
+                if(typeof window.__cmSyncServerApi==="function")window.__cmSyncServerApi(true);
+              }
               setAllStatus("ok","<b style='color:var(--green)'>Extractor Connected ✓</b> (local backup <code>127.0.0.1:8787</code> live after Render wake check).");
               return true;
             }
@@ -10276,7 +10286,16 @@ function cmLogCall(endpoint,ok,detail,ms){
 function cmApiFetch(endpoint,query){
   var key=cmGetKey();
   var t0=Date.now();
-  return fetch("https://www.googleapis.com/youtube/v3/"+endpoint+"?"+query,{headers:{"X-Goog-Api-Key":key}})
+  var reqPromise;
+  if(key){
+    reqPromise=fetch("https://www.googleapis.com/youtube/v3/"+endpoint+"?"+query,{headers:{"X-Goog-Api-Key":key}});
+  }else if(window.__cmServerYtApiReady){
+    var base=(window.__cmServerYtApiBase||window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||"https://clipsme-extractor.onrender.com").replace(/\/+$/,"");
+    reqPromise=fetch(base+"/yt-api?endpoint="+encodeURIComponent(endpoint)+"&"+query,{cache:"no-store"});
+  }else{
+    return Promise.reject(new Error("API key not connected — add it in Owner Mode."));
+  }
+  return reqPromise
     .then(function(r){return r.json().then(function(j){return{status:r.status,j:j}})})
     .then(function(res){
       var ms=Date.now()-t0;
@@ -10364,6 +10383,16 @@ function cmMissingKeyHtml(){
 }
 window.__cmMissingKeyHtml=cmMissingKeyHtml;
 function cmGetKey(){var s=cmGoogleState();if(s.key)return s.key;var st=cmStoredKey();if(st)return st;return cmTypedKey()}
+function cmHasApi(){return !!(cmGetKey()||window.__cmServerYtApiReady)}
+window.__cmHasApi=cmHasApi;
+window.__cmSyncServerApi=function(ready){
+  if(!ready)return;
+  if(!cmGetKey()){
+    window.__cmGoogleVerifiedAt=window.__cmGoogleVerifiedAt||new Date().toLocaleString();
+    window.__cmGoogleKey={key:"",state:"verified",detail:"Website server API proxy is active — all YouTube live tools work for every visitor automatically."};
+    cmSyncGoogleUI();
+  }
+};
 function cmSyncGoogleUI(){
   var s=cmGoogleState();
   var pillMap={idle:["idle","not connected"],saved:["warn","key saved — checking…"],testing:["warn","checking key…"],verified:["ok","API Connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]};
@@ -10376,7 +10405,7 @@ function cmSyncGoogleUI(){
   var savedKey="";try{savedKey=s.key||cmStoredKey()||""}catch(e){savedKey=s.key||""}
   var c=$("csKey");
   if(c){
-    c.placeholder=savedKey?("Saved: ••••"+savedKey.slice(-4)+" — paste new key only to replace"):"Paste your connection key — e.g. AIza…";
+    c.placeholder=savedKey?("Saved: ••••"+savedKey.slice(-4)+" — paste new key only to replace"):(window.__cmServerYtApiReady?"Website Server Proxy active ✓ — optionally paste override key":"Paste your connection key — e.g. AIza…");
   }
   var line="<b>live connection:</b> "+esc(pm[1])+(s.detail?(" — "+esc(s.detail)):"")+" Saved permanently in Owner Mode — loads automatically on every visit and never shown to visitors.";
   var cs=$("cmpKeyStatus");if(cs&&(s.state!=="idle"))cs.innerHTML=line;
@@ -10385,15 +10414,16 @@ function cmSyncGoogleUI(){
   if(typeof cmRenderGapiDash==="function")cmRenderGapiDash();
   var bar=$("csKeySavedBar"),box=$("csKeyBox");
   if(bar&&box){
-    var hideBox=!!savedKey&&!window.__cmKeyBoxOpen;
+    var hasSource=!!savedKey||!!window.__cmServerYtApiReady;
+    var hideBox=hasSource&&!window.__cmKeyBoxOpen;
     if(hideBox){
       bar.hidden=false;bar.style.display="flex";box.hidden=true;
-      var hint=$("csKeySavedHint");if(hint)hint.textContent=savedKey?(" (••••"+savedKey.slice(-4)+")"):"";
+      var hint=$("csKeySavedHint");if(hint)hint.textContent=savedKey?(" (••••"+savedKey.slice(-4)+")"):(window.__cmServerYtApiReady?" (Website Server Proxy ✓)":"");
     }else{
       bar.hidden=true;bar.style.display="none";box.hidden=false;
     }
   }
-  var anyKey=!!savedKey;
+  var anyKey=!!savedKey||!!window.__cmServerYtApiReady;
   var cban=$("cmpKeyBanner");if(cban)cban.style.display=anyKey?"none":"";
   var qln=$("cmpQuotaLine");if(qln)qln.style.display=anyKey?"none":"";
 }
@@ -10538,8 +10568,8 @@ function fetchChannel(key,p){
 $("cmpRun").addEventListener("click",function(){
   var st=$("cmpStatus"),box=$("cmpResults");
   var key=cmGetKey();
-  if(!key){st.innerHTML=cmMissingKeyHtml();box.innerHTML="";return}
-  if(cmGoogleState().key!==key){window.__cmGoogleKey={key:key,state:"saved",detail:"Saved from the comparison. Comparing now…"};cmSyncGoogleUI()}
+  if(!cmHasApi()){st.innerHTML=cmMissingKeyHtml();box.innerHTML="";return}
+  if(key&&cmGoogleState().key!==key){window.__cmGoogleKey={key:key,state:"saved",detail:"Saved from the comparison. Comparing now…"};cmSyncGoogleUI()}
   var inputs=[$("cmpCh1").value,$("cmpCh2").value,$("cmpCh3").value].filter(function(v){return v&&v.trim()});
   if(inputs.length<2){st.innerHTML="<b>Add at least two channels</b> — yours and one to compare with. A handle like @MrBeast, a full channel URL, or a UC… channel ID all work.";box.innerHTML="";return}
   var parsed=inputs.map(parseChannel);
@@ -10607,8 +10637,7 @@ function cmVideoIdFrom(raw){
   return null;
 }
 function cmNeedKey(statusEl){
-  var key=cmGetKey();
-  if(key)return key;
+  if(cmHasApi())return cmGetKey()||"__SERVER_PROXY__";
   if(statusEl)statusEl.innerHTML=cmMissingKeyHtml();
   return "";
 }
@@ -13448,8 +13477,8 @@ function caNum(n){return Math.round(n).toLocaleString()}
 var caBtn=$("caRun");
 if(caBtn)caBtn.addEventListener("click",function(){
   var st=$("caStatus"),box=$("caResults");
-  var api=window.__cmApiFetch,key=window.__cmGetGoogleKey?window.__cmGetGoogleKey():"";
-  if(!api||!key){st.innerHTML=window.__cmMissingKeyHtml?window.__cmMissingKeyHtml():"<b>API key not connected — add it in Owner Mode</b>.";box.innerHTML="";return}
+  var api=window.__cmApiFetch,hasApi=(window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey());
+  if(!api||!hasApi){st.innerHTML=window.__cmMissingKeyHtml?window.__cmMissingKeyHtml():"<b>API key not connected — add it in Owner Mode</b>.";box.innerHTML="";return}
   var p=caParse($("caInput").value);
   if(!p){st.innerHTML="<b>That channel could not be read.</b> Use a handle (@name), a channel URL (youtube.com/@name or youtube.com/channel/UC…), or the UC… channel ID.";box.innerHTML="";return}
   caBtn.disabled=true;st.innerHTML="Reading the channel's real data…";box.innerHTML="";
