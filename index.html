@@ -6593,11 +6593,11 @@ function copyPlain(t,msg){
       div.appendChild(sel);div.appendChild(b);
       list.appendChild(div);
     });
-    /* Download .ics only on manual user click, not programmatic Agent sync */
-    if(!window.__cmSkipAutoIcs)downloadIcs();
+    /* Never auto-download an .ics calendar file — only download when the user
+       explicitly clicks the "Download calendar file (.ics)" button (#schedIcs). */
     var icsBtn=$("schedIcs");if(icsBtn)icsBtn.hidden=false;
-    st.innerHTML="<b>✓ Plan ready:</b> "+window.__cmSchedule.length+" clips over "+Math.ceil(window.__cmSchedule.length/per)+" days — calendar file downloaded. Post each clip with its <b>Post →</b> button.";
-    toast("Posting plan ready — "+window.__cmSchedule.length+" clips, calendar downloaded.");
+    st.innerHTML="<b>✓ Plan ready:</b> "+window.__cmSchedule.length+" clips over "+Math.ceil(window.__cmSchedule.length/per)+" days. Post each clip with its <b>Post →</b> button (or use <b>Download calendar file (.ics)</b> below if you want a calendar file).";
+    toast("Posting plan ready — "+window.__cmSchedule.length+" clips.");
   });
   var ics=$("schedIcs");
   if(ics)ics.addEventListener("click",function(){
@@ -11783,7 +11783,7 @@ async function runPipeline(kind){
       if(clipCount()>0){
         var sb=$("schedBuild");if(sb)sb.click();
         var ok=await waitFor(function(){return document.querySelectorAll("#schedList > div").length>0},6000,400);
-        step(7,ok?"done":"warn",ok?"Posting plan built automatically in the Post Planner — calendar downloaded there, post row by row.":"Schedule builder found no clips to plan.");
+        step(7,ok?"done":"warn",ok?"Posting plan built in the Post Planner.":"Schedule builder found no clips to plan.");
         if(ok)log("<b>Auto Schedule:</b> posting plan built — see the Post Planner.");
       }else step(7,"skip","No clips yet — the schedule builds itself as soon as clips exist.");
     }else step(7,"skip","Auto Schedule off.");
