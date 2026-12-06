@@ -712,9 +712,12 @@ footer{border-top:1px solid var(--line);padding:40px 0 52px;color:var(--faint);f
 .doc .tips-box h2{margin-top:0}
 .doc .tips-box ul{margin:0;padding-left:20px;line-height:1.8;color:var(--muted)}
 
-.footer-links{display:flex;gap:6px 20px;flex-wrap:wrap;margin-bottom:16px}
+.footer-links{display:flex;gap:6px 20px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
 .footer-links a{color:var(--muted);text-decoration:none;font-weight:700;font-size:.92rem;padding:6px 0}
 .footer-links a:hover{color:var(--gold2)}
+.footer-owner-btn{margin-left:auto;background:transparent;border:1px solid var(--line2);border-radius:999px;color:var(--muted);font-family:inherit;font-size:.76rem;font-weight:700;padding:4px 10px;cursor:pointer;opacity:.8;transition:border-color .15s,color .15s,opacity .15s}
+.footer-owner-btn:hover{border-color:var(--gold);color:var(--gold2);opacity:1}
+.footer-owner-btn.cap-on{border-color:var(--gold);color:var(--gold2);background:rgba(212,175,55,.12);opacity:1}
 .contact-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:start}
 @media(max-width:760px){.contact-grid{grid-template-columns:1fr}}
 @media(max-width:760px){.grid2,.save-strip{grid-template-columns:1fr}section{padding:38px 0}.hero{padding:52px 0 38px}.panel{padding:22px 18px}.wrap{padding:0 16px}}
@@ -1227,6 +1230,8 @@ html[data-theme="light"] #library{background:#faf8f3}
 html[data-theme="light"] footer{color:#4a4a45;font-size:.94rem;line-height:1.65}
 html[data-theme="light"] .footer-links a{color:#1a1a1a;font-weight:700}
 html[data-theme="light"] .footer-links a:hover{color:#9c7b3e}
+html[data-theme="light"] .footer-owner-btn{color:#4a4a45;border-color:#d8d3c8}
+html[data-theme="light"] .footer-owner-btn:hover,html[data-theme="light"] .footer-owner-btn.cap-on{color:#1a1a1a;border-color:#b9975b;background:#ffffff}
 html[data-theme="light"] h1,html[data-theme="light"] h2,html[data-theme="light"] h3,html[data-theme="light"] h4,html[data-theme="light"] .sec-head h2,html[data-theme="light"] .hero-side-title{color:#1a1a1a}
 html[data-theme="light"] p,html[data-theme="light"] .lead,html[data-theme="light"] .sec-head p,html[data-theme="light"] .hero-clip-note,html[data-theme="light"] .hero-side-list li,html[data-theme="light"] .hero-side-note,html[data-theme="light"] .flabel,html[data-theme="light"] .checkline span{color:#4a4a45;line-height:1.6}
 html[data-theme="light"] .hero p.lead{font-size:1.1rem;line-height:1.65;color:#4a4a45}
@@ -1336,7 +1341,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="wrap topbar-in">
     <a class="brand" href="#top">CLIPS<span>ME</span></a>
     <div class="header-actions">
-    <button type="button" class="pill warn ext-hdr-pill" id="hdrExtStatus" title="ClipsMe Extractor server status — click to re-check or wake">Waking Extractor…</button>
+    <button type="button" class="pill warn ext-hdr-pill owner-only" id="hdrExtStatus" title="ClipsMe Extractor server status — click to re-check or wake">Waking Extractor…</button>
     <a class="pill idle ext-hdr-pill owner-only" id="hdrApiStatus" href="#tool-channel-stats" title="Owner Mode YouTube Data API status — click to manage key">not connected</a>
     <button type="button" class="open-browser-btn" id="openBrowserBtn" aria-label="How to open ClipsMe in your real browser">↗ Open in Browser</button>
     <button type="button" class="download-top-btn" id="downloadAppBtn" aria-label="Download and install the ClipsMe app">⬇ Download App</button>
@@ -1360,7 +1365,6 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <a class="menu-link" href="#agent" aria-label="Open Agent Mode">🤖 Agent Mode</a>
       <a class="menu-link" href="#tools">🛠 Free Tools</a>
       <a class="menu-link" href="#help-blogs">❓ Help and Blogs</a>
-      <button type="button" class="menu-btn" id="capOwnerBtn" aria-pressed="false" title="Turn Owner Mode on or off">🔑 Owner Mode</button>
     </nav>
   </div>
 </header>
@@ -1545,7 +1549,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="sec-head"><h2>Studio</h2><p>Paste a link or upload a file, press <b style="color:var(--gold2)">Get Clips</b> — done. Your clips appear in the Library right below.</p></div>
 
   <div class="panel">
-    <div class="status" id="studioExtReady" style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>⏳ Waking ClipsMe Extractor (<code>clipsme-extractor.onrender.com</code>)… Studio will show ready automatically.</span></div>
+    <div class="status owner-only" id="studioExtReady" style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>⏳ Waking ClipsMe Extractor (<code>clipsme-extractor.onrender.com</code>)… Studio will show ready automatically.</span></div>
     <div class="tabs" role="tablist" aria-label="Source">
       <button class="tab" id="tab-yt" role="tab" aria-selected="true">Paste a YouTube Link</button>
       <button class="tab" id="tab-upload" role="tab" aria-selected="false">Upload a Video File</button>
@@ -1761,7 +1765,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       </div>
     </div>
 
-    <div class="status" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> and saved API controls on this device — stays remembered across refreshes until you turn Owner Mode off.
+    <div class="status owner-only" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> and saved API controls on this device — stays remembered across refreshes until you turn Owner Mode off.
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn small" id="ownerUnlockBtn">Turn On Owner Mode</button>
         <button type="button" class="btn small ghost" id="ownerLockBtn" hidden>Turn Off Owner Mode</button>
@@ -1830,10 +1834,10 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <input type="text" id="libSearch" placeholder="Search clips — e.g. money, goal, funny…" aria-label="Search clips by keyword">
     <button class="btn ghost small" id="libSearchClear" type="button">Show All</button>
     <button class="btn ghost small" id="libClearBtn" type="button" title="Delete all saved clips from your Library">🗑 Clear Library</button>
-    <button class="btn ghost small" id="extToggleBtn" type="button" aria-expanded="false">⚙ Download Server</button>
+    <button class="btn ghost small owner-only" id="extToggleBtn" type="button" aria-expanded="false">⚙ Download Server</button>
     <button class="btn" id="downloadAllClips" type="button">⬇ Download All</button>
   </div>
-  <div class="panel" id="extServerPanel" hidden style="padding:16px 18px;margin-bottom:14px">
+  <div class="panel owner-only" id="extServerPanel" hidden style="padding:16px 18px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <b style="color:var(--gold2)">YouTube / Platform MP4 Download Server (yt-dlp + FFmpeg)</b>
       <span class="pill warn" id="extServerPill">Waking Extractor…</span>
@@ -2028,10 +2032,10 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 </style>
 <section id="all-features"><div class="wrap">
   <div class="sec-head"><h2>Everything in ClipsMe — Complete Feature Map</h2><p>A directory of every section and tool present on this page, each with a direct link — the full Studio, all AI tools, Agent Mode, all <b style="color:var(--gold2)">16 Free Tools</b>, and every page. Tap any item to jump straight to it.</p></div>
-  <div style="margin-bottom:20px"><span class="fm-count">✂ Studio + Library</span><span class="fm-count">🤖 Agent Mode + YouTube Channel Desk</span><span class="fm-count">🛠 16 Free Tools</span><span class="fm-count">⬇ Download on every clip</span><span class="fm-count">👑 Owner Mode — unlimited clipping (in the Studio)</span></div>
+  <div style="margin-bottom:20px"><span class="fm-count">✂ Studio + Library</span><span class="fm-count">🤖 Agent Mode + YouTube Channel Desk</span><span class="fm-count">🛠 16 Free Tools</span><span class="fm-count">⬇ Download on every clip</span><span class="fm-count owner-only">👑 Owner Mode — unlimited clipping</span></div>
   <div class="fm-grid">
     <div class="fm-card"><h3>✂ Make Clips</h3>
-      <a href="#studio">Studio<small>Upload a file or paste a YouTube link — 10 clips, Auto Mode, Owner Mode</small></a>
+      <a href="#studio">Studio<small>Upload a file or paste a YouTube link — 10 clips, Auto Mode</small></a>
       <a href="#library">Your Clip Library<small>Play in the card, Edit, ⬇ Download — real video file</small></a>
       <a href="#mode-proof">Three-Mode Proof<small>Podcast/Talk, Gaming &amp; Sports — tested live</small></a>
       <a href="#smart-tools">Smart Clip Tools<small>Find a moment, edit by deleting words, Auto Polish, multi-format export</small></a>
@@ -3492,7 +3496,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <a class="tool-card" href="#tool-script"><span class="tc-ic">✎</span><b>Script Writer</b><span>One topic becomes a complete video script — hook, intro, body and outro, each section timed from its real word count.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-thumbnail-maker"><span class="tc-ic">▣</span><b>Thumbnail Maker</b><span>A real 1280 × 720 PNG from your topic — title, badge and colours — in any of 12 languages, Urdu, Hindi and Arabic included.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-calculator"><span class="tc-ic">✂</span><b>Video to Shorts Calculator</b><span>Exact maths: how many Shorts one video makes, and the best start–end split for every one of them.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
-    <a class="tool-card" href="#tool-earnings"><span class="tc-ic">$</span><b>YouTube Earnings Estimator</b><span>Fetch real channel views via YouTube Data API or enter monthly views × realistic RPM — with the exact maths shown.</span><span class="tc-open">Open tool →</span></a>
+    <a class="tool-card" href="#tool-earnings"><span class="tc-ic">$</span><b>YouTube Earnings Estimator</b><span>Fetch real channel views live or enter monthly views × realistic RPM — with the exact maths shown.</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-length"><span class="tc-ic">↔</span><b>Title &amp; Description Length Checker</b><span>Real character counts and a live phone preview, so YouTube never cuts your title off where it hurts.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-thumbpreview"><span class="tc-ic">▤</span><b>Thumbnail Preview Checker</b><span>See your thumbnail exactly as viewers do — big on desktop, small in the phone feed — before you publish.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
   </div>
@@ -3555,7 +3559,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <span class="pill idle owner-only" id="searchPill">not connected</span>
       <span class="pill warn owner-only">Search costs 100 quota units</span>
     </div>
-    <p style="color:var(--muted);margin:0;font-size:.93rem">Search YouTube itself and see what is actually ranking for a topic right now: the top videos with their <b style="color:var(--ink)">real view counts and exact durations</b> (a second live call fills those in), channel names and publish dates. Use it before you record: if the top results are all under 60 seconds, your topic is a Shorts topic. Live search runs on the site owner's connection — if it is not connected, this tool says so plainly instead of guessing.</p>
+    <p style="color:var(--muted);margin:0;font-size:.93rem">Search YouTube itself and see what is actually ranking for a topic right now: the top videos with their <b style="color:var(--ink)">real view counts and exact durations</b> (a second live call fills those in), channel names and publish dates. Use it before you record: if the top results are all under 60 seconds, your topic is a Shorts topic.</p>
     <label class="flabel" for="searchInput">Search YouTube for</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <input type="text" id="searchInput" placeholder="e.g. gaming trailer reaction, home workout, quran recitation" style="flex:1;min-width:240px">
@@ -3571,7 +3575,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">Channel Stats — Channel Analyzer (SocialBlade-Style)</h3>
       <span class="pill idle owner-only" id="csPill">live data connection</span>
     </div>
-    <p style="color:var(--muted);margin:0;font-size:.93rem">Type any YouTube channel — @handle, channel URL or UC… ID — and get the full SocialBlade-style report, read <b style="color:var(--ink)">live from YouTube</b>: exact subscribers, total views, video count and the channel's real start date, a grade, estimated earnings, future projections and full video statistics. <b style="color:var(--ink)">How the numbers stay exact:</b> totals come straight from YouTube's own channel record — never cached, never rounded by us (YouTube itself rounds public subscriber counts to 3 significant figures). YouTube publishes <b style="color:var(--ink)">no channel history</b>, so past daily subscriber gains are never invented here: the daily table is built from the channel's <b style="color:var(--ink)">real upload dates</b> in the last 30 days, earnings and projections are labelled estimates with their formula shown, and every check you run in this tab saves a real snapshot — run the analyzer again later and the exact change between your two checks is shown. Live data runs on the site owner's connection, set up once in Owner Mode — without it this tool says so plainly instead of guessing numbers.</p>
+    <p style="color:var(--muted);margin:0;font-size:.93rem">Type any YouTube channel — @handle, channel URL or UC… ID — and get the full SocialBlade-style report, read <b style="color:var(--ink)">live from YouTube</b>: exact subscribers, total views, video count and the channel's real start date, a grade, estimated earnings, future projections and full video statistics. <b style="color:var(--ink)">How the numbers stay exact:</b> totals come straight from YouTube's own channel record — never cached, never rounded by us (YouTube itself rounds public subscriber counts to 3 significant figures). YouTube publishes <b style="color:var(--ink)">no channel history</b>, so past daily subscriber gains are never invented here: the daily table is built from the channel's <b style="color:var(--ink)">real upload dates</b> in the last 30 days, earnings and projections are labelled estimates with their formula shown, and every check you run in this tab saves a real snapshot — run the analyzer again later and the exact change between your two checks is shown.</p>
     <div id="csKeySavedBar" class="owner-only" hidden style="align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:12px;padding:10px 14px;margin-top:16px;background:rgba(0,0,0,.28)">
       <span style="color:var(--green);font-weight:800;font-size:.95rem">Key saved ✓<span id="csKeySavedHint" style="color:var(--muted);font-weight:600"></span></span>
       <span class="pill idle" id="csSavedPill">not connected</span>
@@ -3739,11 +3743,11 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">YouTube Earnings Estimator</h3>
         <span class="pill idle owner-only" id="earnPill">not connected</span>
       </div>
-      <p style="color:var(--muted);margin:0;font-size:.93rem">Fetch real monthly channel views live via YouTube Data API v3, or enter your own monthly views × a realistic RPM. Zero fake numbers — when the API key is missing, channel lookup says so plainly.</p>
-      <label class="flabel" for="earnChInput">Optional: look up a YouTube channel (uses shared API key)</label>
+      <p style="color:var(--muted);margin:0;font-size:.93rem">Fetch real monthly channel views live, or enter your own monthly views × a realistic RPM — with the exact maths shown.</p>
+      <label class="flabel" for="earnChInput">Optional: look up a YouTube channel</label>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <input type="text" id="earnChInput" placeholder="@abidrajaa, youtube.com/@handle, or UC… channel ID" style="flex:1;min-width:220px">
-        <button class="btn ghost" id="earnFetchCh" type="button">Fetch Channel Views — API</button>
+        <button class="btn ghost" id="earnFetchCh" type="button">Fetch Channel Views</button>
       </div>
       <label class="flabel" for="earnViews">Your views per month</label>
       <input type="number" id="earnViews" min="0" max="1000000000" value="100000">
@@ -4886,6 +4890,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
     <a href="#tools">Free Tools</a>
     <a href="#extension">Chrome Extension</a>
     <a href="#audit" class="owner-only">Audit Report — 50 Points</a>
+    <button type="button" class="footer-owner-btn" id="capOwnerBtn" aria-pressed="false" title="Turn Owner Mode on or off">🔑 Owner Mode</button>
   </nav>
   ClipsMe — AI video clipping for every browser. Clips are made on your device; exports download as video files to your gallery or Downloads folder. YouTube™ videos play through ClipsMe's shielded in-page player; clips from uploaded files export directly as your own video files.
 </div></footer>
@@ -7792,7 +7797,7 @@ var dlAllBusy=false;
   }
   function setAllStatus(state,msg,showRetry){
     if(hdrPill){
-      hdrPill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn")+" ext-hdr-pill";
+      hdrPill.className="pill "+(state==="ok"?"ok":state==="off"?"off":"warn")+" ext-hdr-pill owner-only";
       hdrPill.textContent=state==="ok"?"Extractor Connected ✓":state==="off"?"Extractor Asleep — Retry":"Waking Extractor…";
     }
     if(pill){
@@ -10446,7 +10451,7 @@ function cmStoredKey(){
 function cmMissingKeyHtml(){
   return document.body.classList.contains("cm-owner")
     ?"<b>API key not connected — add it in Owner Mode</b> (<a href='#tool-channel-stats'>paste your key in Channel Stats</a>)."
-    :"<b>API key not connected — add it in Owner Mode</b>.";
+    :"<b>Live YouTube lookup is temporarily unavailable right now — please try again shortly.</b>";
 }
 window.__cmMissingKeyHtml=cmMissingKeyHtml;
 function cmGetKey(){var s=cmGoogleState();if(s.key)return s.key;var st=cmStoredKey();if(st)return st;return cmTypedKey()}
@@ -13545,7 +13550,7 @@ var caBtn=$("caRun");
 if(caBtn)caBtn.addEventListener("click",function(){
   var st=$("caStatus"),box=$("caResults");
   var api=window.__cmApiFetch,hasApi=(window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey());
-  if(!api||!hasApi){st.innerHTML=window.__cmMissingKeyHtml?window.__cmMissingKeyHtml():"<b>API key not connected — add it in Owner Mode</b>.";box.innerHTML="";return}
+  if(!api||!hasApi){st.innerHTML=window.__cmMissingKeyHtml?window.__cmMissingKeyHtml():"<b>Live YouTube lookup is temporarily unavailable right now — please try again shortly.</b>";box.innerHTML="";return}
   var p=caParse($("caInput").value);
   if(!p){st.innerHTML="<b>That channel could not be read.</b> Use a handle (@name), a channel URL (youtube.com/@name or youtube.com/channel/UC…), or the UC… channel ID.";box.innerHTML="";return}
   caBtn.disabled=true;st.innerHTML="Reading the channel's real data…";box.innerHTML="";
@@ -14409,15 +14414,16 @@ function cmTryExtractor(base,info,q){
  });
 }
 window.__cmFormatExtError=function(rawErr,extConnected){
+ var isOwner=document.body.classList.contains("cm-owner");
  var s=String(rawErr||window.__cmLastResolveError||"").trim();
  if(/YouTube bot-check|Sign in to confirm/i.test(s)){
-  return "YouTube blocked this video with a bot-check — try another public video, or upload the video file instead. Cookies or a residential proxy are needed for this video. ("+s+")";
+  return "YouTube blocked this video with a bot-check — try another public video, or upload the video file instead. Cookies or a residential proxy are needed for this video."+(isOwner&&s?(" ("+s+")"):"");
  }
  if(/not made this video available in your country/i.test(s)){
-  return "This video is country-blocked on the cloud extractor server — try another public video, use http://127.0.0.1:8095/ locally, or upload the video file instead. ("+s+")";
+  return "This video is country-blocked on the cloud server — try another public video or upload the video file instead."+(isOwner&&s?(" ("+s+")"):"");
  }
- if(s)return s;
- return extConnected?"Extractor connected, but this video could not be downloaded right now — try another public video or press Retry.":"Download could not start — press Retry.";
+ if(isOwner&&s)return s;
+ return extConnected?"This video could not be downloaded right now — try another public video, upload the video file, or press Retry.":"Download could not start — press Retry.";
 };
 function cmResolveVideo(info,q){
  q=parseInt(q,10)||720;
