@@ -6293,15 +6293,18 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       if(ytId)cmLinkFiles[ytId]=burl;
       c.fileUrl=burl;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;
       btn.disabled=false;btn.textContent=old;
-      if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
       toast("Video fetched — trimming & saving Clip "+c.n+" (.mp4) now…");
-      exportFileClip(c,btn);
+      exportFileClip(c,btn,function(ok,errMsg){
+        if(ok&&window.__cmSetLastDl)window.__cmSetLastDl("OK");
+        else if(!ok&&window.__cmSetLastDl)window.__cmSetLastDl(errMsg||"Failed");
+      });
     }).catch(function(){
       /* The route answered but the file itself would not fetch into the
          page (CORS): save the route's file directly instead — still one
          click, still no picker. */
       var fn=(window.__cmFileName&&ytId)?window.__cmFileName("YouTube",ytId,c.title||"",720):"clipsme-video.mp4";
       return window.__cmSaveRemote(remote,fn).then(function(){
+        if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
         done("The clip could not be trimmed in this browser, so the full video file was saved instead — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
       });
     });
