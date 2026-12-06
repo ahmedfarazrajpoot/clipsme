@@ -28,7 +28,7 @@ API_KEY = os.environ.get("EXTRACTOR_API_KEY", "").strip()
 COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
 PROXY_URL = os.environ.get("YTDLP_PROXY", "").strip()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
-RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "30"))
+RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "120"))
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
 ALLOWED_YT_ENDPOINTS = {"videos", "channels", "playlistItems", "search"}
@@ -110,6 +110,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
+        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length")
 
     def _json(self, code: int, payload: dict):

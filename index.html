@@ -14326,15 +14326,18 @@ function cmResolveVideo(info,q){
   u=String(u||"").trim().replace(/\/+$/,"");
   if(u&&!seenExt[u]){seenExt[u]=1;tasks.push(function(){return cmTryExtractor(u,info,q)})}
  }
- /* 1. Hard-coded Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor FIRST */
- cmConfiguredExtractors().forEach(addExt);
- /* 2. Cloudflare Worker SECOND */
- cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
- /* 3. Local dev extractor safety net on localhost/127.0.0.1 BEFORE slow public relays */
  var locH=(typeof location!=="undefined"&&location.hostname)||"";
- if(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:")){
-  addExt("http://127.0.0.1:8787");
- }
+ var isLocalHost=(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:"));
+ /* On localhost, try 127.0.0.1:8787 FIRST (home IP + fast FFmpeg trimming); on live HTTPS,
+    try configured Render server FIRST and fall back to 127.0.0.1:8787 (fast 1.2s health check)
+    when the owner runs the PC extractor and Render hits a country geo-block or bot-check. */
+ if(isLocalHost)addExt("http://127.0.0.1:8787");
+ /* 1. Hard-coded Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor */
+ cmConfiguredExtractors().forEach(addExt);
+ /* 2. Cloudflare Worker */
+ cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
+ /* 3. Local PC extractor fallback when live Render hits geo-block / bot-check */
+ if(!isLocalHost)addExt("http://127.0.0.1:8787");
  /* 4. Free public routes FOURTH (Piped -> Invidious -> CORS Relay) — ONLY if explicitly opted in */
  if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")&&cmFreeRoutesOn()){
   tasks.push(function(){return cmResolvePiped(info.id,q)});
