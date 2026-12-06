@@ -204,7 +204,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                     os.remove(RUNTIME_COOKIES_FILE)
             except OSError:
                 pass
-            self._json(200, {"ok": True, "cookiesSaved": bool(_active_cookies_file())})
+            saved = bool(_active_cookies_file())
+            self._json(200, {"ok": True, "cookiesSaved": saved, "cookies_saved": saved})
             return
         txt = str(data.get("cookies") or "").strip()
         if len(txt) < 16:
@@ -212,20 +213,22 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return
         with open(RUNTIME_COOKIES_FILE, "w", encoding="utf-8") as cf:
             cf.write(txt + "\n")
-        self._json(200, {"ok": True, "cookiesSaved": True})
+        self._json(200, {"ok": True, "cookiesSaved": True, "cookies_saved": True})
 
     def do_GET(self):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query)
 
         if parsed.path == "/health":
+            saved = bool(_active_cookies_file())
             self._json(200, {
                 "ok": True,
                 "ytdlp": _has_ytdlp(),
                 "ffmpeg": bool(_ffmpeg_bin()),
                 "proxy": bool(PROXY_URL),
                 "ytApi": bool(YOUTUBE_API_KEY),
-                "cookiesSaved": bool(_active_cookies_file()),
+                "cookiesSaved": saved,
+                "cookies_saved": saved,
                 "lastDownload": LAST_DOWNLOAD_STATUS,
             })
             return
