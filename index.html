@@ -1301,6 +1301,28 @@ html[data-theme="light"] .pill{background:#ffffff;box-shadow:none}
 html[data-theme="light"] .pill.ok{color:#1f5e29;border-color:#bfd6c1;background:#f4faf5}
 html[data-theme="light"] .pill.warn{color:#6b5224;border-color:#e2dfd7;background:#faf8f3}
 html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background:#fdf4f4}
+/* Free Tools & API boxes in Light Mode */
+html[data-theme="light"] .tool-pagebar{background:#ffffff;border-color:#d8d3c8;box-shadow:0 4px 16px rgba(26,26,26,.05)}
+html[data-theme="light"] .tool-pagebar .tp-title{color:#1a1a1a}
+html[data-theme="light"] .tool-panel h3,html[data-theme="light"] .vid-card h4,html[data-theme="light"] .search-item b,html[data-theme="light"] .ch-head b,html[data-theme="light"] .status b,html[data-theme="light"] .audit-row b,html[data-theme="light"] .cs-sec,html[data-theme="light"] .cs-note b,html[data-theme="light"] .gapi-stat b{color:#1a1a1a}
+html[data-theme="light"] .tool-card b{color:#1a1a1a}
+html[data-theme="light"] .tool-card span{color:#4a4a45}
+html[data-theme="light"] .tool-card .tc-open{color:#8c6d29}
+html[data-theme="light"] .tool-card .tc-tag{color:#1f5e29;border-color:#bfd6c1;background:#f4faf5}
+html[data-theme="light"] .tool-card .tc-tag.local{color:#4a4a45;border-color:#d8d3c8;background:#f3f1ea}
+html[data-theme="light"] .cm-adv{background:#faf8f3;border-color:#d8d3c8}
+html[data-theme="light"] .cm-adv>summary{color:#1a1a1a}
+html[data-theme="light"] .audit-row,html[data-theme="light"] .vid-card,html[data-theme="light"] .search-item,html[data-theme="light"] .ch-card,html[data-theme="light"] .gapi-stat,html[data-theme="light"] .gapi-ep,html[data-theme="light"] #cmpKeyBanner,html[data-theme="light"] #csKeySavedBar,html[data-theme="light"] #csKeyBox{background:#ffffff!important;border-color:#e2dfd7!important;color:#4a4a45}
+html[data-theme="light"] .ch-card.you{background:#faf8f3!important;border-color:#b9975b!important}
+html[data-theme="light"] .audit-row .a-ic{color:#4a4a45;border-color:#d8d3c8}
+html[data-theme="light"] .audit-score{background:#f3f1ea;border-color:#d8d3c8}
+html[data-theme="light"] .audit-score .a-num{color:#1a1a1a}
+html[data-theme="light"] .cs-gradebox,html[data-theme="light"] .cs-note,html[data-theme="light"] .empty,html[data-theme="light"] .promptbox,html[data-theme="light"] .gapi-log{background:#faf8f3;border-color:#e2dfd7;color:#4a4a45;box-shadow:none}
+html[data-theme="light"] .cs-table th,html[data-theme="light"] .gapi-log th{background:#f3f1ea;color:#1a1a1a}
+html[data-theme="light"] .cs-table td{color:#4a4a45}
+html[data-theme="light"] .cs-table tr.tot td{background:#faf8f3}
+html[data-theme="light"] .vid-tags span{background:#f3f1ea;border-color:#d8d3c8;color:#4a4a45}
+html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a1a!important;border-color:#d8d3c8}
 /* Touch devices: no sticky tilt/lift (a hover state must never trap a card) */
 @media(hover:none){.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side,html[data-theme="light"] .soc-pill{transition:none}.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover,.btn:hover,.btn:active,.btn.ghost:hover,.btn.ghost:active{transform:none}}
@@ -1737,7 +1759,7 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
       </div>
     </div>
 
-    <div class="status owner-only" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> on this device — no 10-video limit, clip as many videos as you like (stays on for this session only, nothing is stored).
+    <div class="status" id="ownerRow" style="margin-top:12px"><b>Site owner?</b> Turn on <b>Owner Mode</b> for <b>unlimited clipping</b> on this device — no 10-video limit, clip as many videos as you like (stays on for this session only, nothing is stored).
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
         <button type="button" class="btn small" id="ownerUnlockBtn">Turn On Owner Mode</button>
         <button type="button" class="btn small ghost" id="ownerLockBtn" hidden>Turn Off Owner Mode</button>
@@ -3451,7 +3473,7 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
     <a class="tool-card" href="#tool-script"><span class="tc-ic">✎</span><b>Script Writer</b><span>One topic becomes a complete video script — hook, intro, body and outro, each section timed from its real word count.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-thumbnail-maker"><span class="tc-ic">▣</span><b>Thumbnail Maker</b><span>A real 1280 × 720 PNG from your topic — title, badge and colours — in any of 12 languages, Urdu, Hindi and Arabic included.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-calculator"><span class="tc-ic">✂</span><b>Video to Shorts Calculator</b><span>Exact maths: how many Shorts one video makes, and the best start–end split for every one of them.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
-    <a class="tool-card" href="#tool-earnings"><span class="tc-ic">$</span><b>YouTube Earnings Estimator</b><span>An honest estimate with the maths shown: your real monthly views × a realistic RPM for your kind of content.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
+    <a class="tool-card" href="#tool-earnings"><span class="tc-ic">$</span><b>YouTube Earnings Estimator</b><span>Fetch real channel views via YouTube Data API or enter monthly views × realistic RPM — with the exact maths shown.</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-length"><span class="tc-ic">↔</span><b>Title &amp; Description Length Checker</b><span>Real character counts and a live phone preview, so YouTube never cuts your title off where it hurts.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
     <a class="tool-card" href="#tool-thumbpreview"><span class="tc-ic">▤</span><b>Thumbnail Preview Checker</b><span>See your thumbnail exactly as viewers do — big on desktop, small in the phone feed — before you publish.</span><span class="tc-tag local">Runs on this page</span><span class="tc-open">Open tool →</span></a>
   </div>
@@ -3511,6 +3533,7 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
   <div class="panel tool-panel" data-tool="search" style="margin-bottom:22px">
     <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">YouTube Search Explorer</h3>
+      <span class="pill idle owner-only" id="searchPill">not connected</span>
       <span class="pill warn owner-only">Search costs 100 quota units</span>
     </div>
     <p style="color:var(--muted);margin:0;font-size:.93rem">Search YouTube itself and see what is actually ranking for a topic right now: the top videos with their <b style="color:var(--ink)">real view counts and exact durations</b> (a second live call fills those in), channel names and publish dates. Use it before you record: if the top results are all under 60 seconds, your topic is a Shorts topic. Live search runs on the site owner's connection — if it is not connected, this tool says so plainly instead of guessing.</p>
@@ -3565,7 +3588,7 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
   <div class="panel tool-panel" data-tool="channel-audit" style="margin-bottom:22px">
     <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">Channel Audit — Is This Channel Healthy?</h3>
-      <span class="pill idle owner-only">live data connection</span>
+      <span class="pill idle owner-only" id="caPill">not connected</span>
     </div>
     <p style="color:var(--muted);margin:0;font-size:.93rem">Type any YouTube channel and ClipsMe runs a checklist audit on its <b style="color:var(--ink)">real live data from YouTube</b> — nothing guessed, nothing from screenshots: upload consistency over the last 30 days, how much of the subscriber base actually watches, engagement rate, title lengths, the Shorts-vs-long mix, channel description and keywords. Every check shows the real number behind it, and the score is simply the checklist result (pass = 2, partial = 1, fail = 0) — the maths is printed with the score.</p>
     <label class="flabel" for="caInput">YouTube channel — handle, URL or channel ID</label>
@@ -3692,8 +3715,16 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
 
     <!-- EARNINGS ESTIMATOR -->
     <div class="panel tool-panel" data-tool="earnings">
-      <h3 style="margin:0 0 4px;color:var(--gold2)">YouTube Earnings Estimator</h3>
-      <p style="color:var(--muted);margin:0;font-size:.93rem">An honest estimate, not a promise: your real monthly views × a realistic RPM for your kind of content. Pick a preset or type your own RPM — the range shows what that maths actually gives.</p>
+      <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
+        <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">YouTube Earnings Estimator</h3>
+        <span class="pill idle owner-only" id="earnPill">not connected</span>
+      </div>
+      <p style="color:var(--muted);margin:0;font-size:.93rem">Fetch real monthly channel views live via YouTube Data API v3, or enter your own monthly views × a realistic RPM. Zero fake numbers — when the API key is missing, channel lookup says so plainly.</p>
+      <label class="flabel" for="earnChInput">Optional: look up a YouTube channel (uses shared API key)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input type="text" id="earnChInput" placeholder="@abidrajaa, youtube.com/@handle, or UC… channel ID" style="flex:1;min-width:220px">
+        <button class="btn ghost" id="earnFetchCh" type="button">Fetch Channel Views — API</button>
+      </div>
       <label class="flabel" for="earnViews">Your views per month</label>
       <input type="number" id="earnViews" min="0" max="1000000000" value="100000">
       <label class="flabel" for="earnType">Content type (sets a typical RPM)</label>
@@ -3735,9 +3766,13 @@ html[data-theme="light"] .pill.off{color:#8f2626;border-color:#e4c4c4;background
     <!-- THUMBNAIL PREVIEW CHECKER -->
     <div class="panel tool-panel" data-tool="thumbpreview">
       <h3 style="margin:0 0 4px;color:var(--gold2)">Thumbnail Preview Checker</h3>
-      <p style="color:var(--muted);margin:0;font-size:.93rem">Most clicks are decided at the smallest size. Upload your thumbnail and see it exactly as viewers do — big on desktop, small in the phone feed — before you publish.</p>
+      <p style="color:var(--muted);margin:0;font-size:.93rem">Most clicks are decided at the smallest size. Upload your thumbnail — or preview a sample / your Thumbnail Maker design — and see it at desktop, sidebar and phone feed sizes before you publish.</p>
       <label class="flabel" for="thumbFile">Your thumbnail image</label>
-      <input type="file" id="thumbFile" accept="image/*" style="padding:10px 14px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <input type="file" id="thumbFile" accept="image/*" style="padding:10px 14px;flex:1;min-width:220px">
+        <button class="btn ghost small" id="thumbSampleBtn" type="button">Preview Sample Thumbnail</button>
+        <button class="btn ghost small" id="thumbUseMakerBtn" type="button">Use Thumbnail Maker Canvas</button>
+      </div>
       <label class="flabel" for="thumbDur">Duration badge (optional)</label>
       <input type="text" id="thumbDur" placeholder="e.g. 12:47" maxlength="8" style="max-width:160px">
       <div class="thumb-sizes" id="thumbSizes"><div class="empty">Your thumbnail will appear here at three real display sizes.</div></div>
@@ -8282,7 +8317,7 @@ function renderCharList(){
 }
 
 /* ---------- unlimited mode / owner toggle ---------- */
-function syncOwnerRow(){var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");if(lb)lb.hidden=!state.owner;if(ub)ub.hidden=!!state.owner;document.body.classList.toggle("cm-owner",!!state.owner)}
+function syncOwnerRow(){var ub=$("ownerUnlockBtn"),lb=$("ownerLockBtn");if(lb)lb.hidden=!state.owner;if(ub)ub.hidden=!!state.owner;document.body.classList.toggle("cm-owner",!!state.owner);if(typeof window.__cmSyncGoogleUI==="function")window.__cmSyncGoogleUI()}
 var ownerBtn=$("ownerUnlockBtn");if(ownerBtn)ownerBtn.addEventListener("click",function(){
   state.owner=true;updateFreeUI();syncOwnerRow();
   var msg=$("ownerMsg");if(msg)msg.innerHTML="<b style='color:var(--green)'>Owner mode ON</b> — extra owner tools unlocked on this device.";
@@ -10252,7 +10287,7 @@ function cmRenderGapiDash(){
   set("gapiStatLast",u.lastAt||"—");
   set("gapiStatLatency",u.calls?("The service answered in "+u.lastMs+" ms"):"No calls yet");
   var pill=$("gapiDashPill");
-  if(pill){var pm={idle:["idle","not connected"],saved:["warn","key saved — not tested"],testing:["warn","testing…"],verified:["ok","connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]}[s.state]||["idle","not connected"];pill.className="pill "+pm[0];pill.textContent=pm[1]}
+  if(pill){var pm={idle:["idle","not connected"],saved:["warn","key saved — not tested"],testing:["warn","testing…"],verified:["ok","API Connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]}[s.state]||["idle","not connected"];pill.className="pill "+pm[0];pill.textContent=pm[1]}
   var body=$("gapiLogBody");
   if(body&&u.log.length){
     body.innerHTML=u.log.map(function(l){return "<tr><td>"+esc(l.t)+"</td><td><b>"+esc(l.ep)+".list</b></td><td class='"+(l.ok?"ok-t":"bad-t")+"'>"+(l.ok?"✓ OK":"✗ Failed")+(l.detail?" — "+esc(l.detail):"")+"</td><td>"+l.cost+"</td><td>"+l.ms+" ms</td></tr>"}).join("");
@@ -10275,15 +10310,28 @@ function cmTypedKey(){
    (some private / in-app sessions), the key simply stays in this tab's
    memory for that session instead. */
 var CM_KEY_LS="clipsmeGoogleKeyV1";
-function cmPersistKey(k){try{if(k)localStorage.setItem(CM_KEY_LS,k);else localStorage.removeItem(CM_KEY_LS)}catch(e){}}
-function cmStoredKey(){try{return localStorage.getItem(CM_KEY_LS)||""}catch(e){return""}}
+function cmPersistKey(k){try{if(k){localStorage.setItem(CM_KEY_LS,k);localStorage.setItem("ytKey",k)}else{localStorage.removeItem(CM_KEY_LS);localStorage.removeItem("ytKey")}}catch(e){}}
+function cmStoredKey(){
+  try{var k=localStorage.getItem(CM_KEY_LS)||"";if(k)return k}catch(e){}
+  try{var cfg=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.youtubeApiKey)?window.CM_SITE_CONFIG.youtubeApiKey.trim():"";if(cfg)return cfg}catch(e){}
+  try{return localStorage.getItem("ytKey")||""}catch(e){}
+  return""
+}
+function cmMissingKeyHtml(){
+  return document.body.classList.contains("cm-owner")
+    ?"<b>API key not connected — add it in Owner Mode</b> (<a href='#tool-channel-stats'>paste your key in Channel Stats</a>)."
+    :"<b>API key not connected — add it in Owner Mode</b>.";
+}
+window.__cmMissingKeyHtml=cmMissingKeyHtml;
 function cmGetKey(){var s=cmGoogleState();if(s.key)return s.key;var st=cmStoredKey();if(st)return st;return cmTypedKey()}
 function cmSyncGoogleUI(){
   var s=cmGoogleState();
-  var pillMap={idle:["idle","not connected"],saved:["warn","key saved — not tested"],testing:["warn","testing…"],verified:["ok","connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]};
+  var pillMap={idle:["idle","not connected"],saved:["warn","key saved — not tested"],testing:["warn","testing…"],verified:["ok","API Connected ✓"],failed:["off","test failed"],blocked:["warn","couldn't reach the service"]};
   var pm=pillMap[s.state]||pillMap.idle;
-  [["cmpKeyPill",pm[1]],["csKeyPill",pm[1]],["ytDataPill",s.state==="idle"?"Not connected":pm[1].replace("","")]].forEach(function(pair){
-    var el=$(pair[0]);if(!el)return;el.className="pill "+pm[0];el.textContent=pair[1];
+  ["cmpKeyPill","csKeyPill","vidPill","searchPill","csPill","caPill","earnPill","ytDataPill"].forEach(function(id){
+    var el=$(id);if(!el)return;
+    el.className="pill "+pm[0];
+    el.textContent=(id==="ytDataPill"&&s.state==="idle")?"Not connected":pm[1];
   });
   if(s.key){var c=$("csKey");if(c&&!c.value)c.value=s.key}
   var line="<b>live connection:</b> "+esc(pm[1])+(s.detail?(" — "+esc(s.detail)):"")+" Saved once in Channel Stats and kept in this browser — it loads automatically on every visit and is sent only to the data service.";
@@ -10337,9 +10385,6 @@ function cmClearGoogleKey(){
   var ys=$("ytKeyStatus");if(ys)ys.textContent="Key removed from this browser.";
   var ks=$("csKeyStatus");if(ks)ks.textContent="Key removed from this browser — paste your key above to connect again.";
   cmSyncGoogleUI();
-  var p1=$("cmpKeyPill");if(p1){p1.className="pill idle";p1.textContent="not connected"}
-  var p2=$("ytDataPill");if(p2){p2.className="pill idle";p2.textContent="Not connected"}
-  var p3=$("csKeyPill");if(p3){p3.className="pill idle";p3.textContent="not connected"}
 }
 function cmTestGoogleKey(){
   var k=cmSaveGoogleKey(true);
@@ -10454,7 +10499,7 @@ function fetchChannel(key,p){
 $("cmpRun").addEventListener("click",function(){
   var st=$("cmpStatus"),box=$("cmpResults");
   var key=cmGetKey();
-  if(!key){st.innerHTML=document.body.classList.contains("cm-owner")?"<b>Live data is off.</b> Add your key once in <a href='#tool-channel-stats'>Channel Stats</a> and this tool works automatically — you will not be asked again.":"<b>Live data isn't available right now.</b> Please try again later.";box.innerHTML="";return}
+  if(!key){st.innerHTML=cmMissingKeyHtml();box.innerHTML="";return}
   if(cmGoogleState().key!==key){window.__cmGoogleKey={key:key,state:"saved",detail:"Saved from the comparison. Comparing now…"};cmSyncGoogleUI()}
   var inputs=[$("cmpCh1").value,$("cmpCh2").value,$("cmpCh3").value].filter(function(v){return v&&v.trim()});
   if(inputs.length<2){st.innerHTML="<b>Add at least two channels</b> — yours and one to compare with. A handle like @MrBeast, a full channel URL, or a UC… channel ID all work.";box.innerHTML="";return}
@@ -10525,7 +10570,7 @@ function cmVideoIdFrom(raw){
 function cmNeedKey(statusEl){
   var key=cmGetKey();
   if(key)return key;
-  if(statusEl)statusEl.innerHTML=document.body.classList.contains("cm-owner")?"<b>Live data is off.</b> Add your key once in <a href='#tool-channel-stats'>Channel Stats</a> and every tool works automatically — you will not be asked again.":"<b>Live data isn't available right now.</b> Please try again later.";
+  if(statusEl)statusEl.innerHTML=cmMissingKeyHtml();
   return "";
 }
 function cmFetchVideo(id){
@@ -10569,7 +10614,7 @@ function cmRenderVideoCard(v,box){
     cmFetchVideo(id).then(function(v){
       var dur=cmRenderVideoCard(v,box);
       if(cmGoogleState().state!=="verified")cmMarkVerified("Verified by a live video analysis just now.");
-      if(pill){pill.className="pill ok";pill.textContent="Live data ✓"}
+      if(pill){pill.className="pill ok";pill.textContent="API Connected ✓"}
       st.innerHTML="<b>Live data just now</b> — exact duration <b>"+cmIsoDuration((v.contentDetails||{}).duration)+"</b>, so the Studio can clip the whole video at its real length. Press <b>Use in Studio</b> to load this video there with this duration already known.";
       toast("Video analyzed — real data.");
     }).catch(function(e){
@@ -10932,13 +10977,42 @@ function csFetchChannelStats(p){
 })();
 
 /* ================= EARNINGS ESTIMATOR ================= */
+function earnRenderMath(views,rpm,prefixNote){
+  var box=$("earnResults");
+  var mid=views/1000*rpm,low=mid*0.7,high=mid*1.3;
+  box.innerHTML=(prefixNote?prefixNote+"\n":"")+"<b>Your estimate (views × RPM maths):</b>\n• Per month: <b>$"+fmtNum(low)+" – $"+fmtNum(high)+"</b> (midpoint $"+fmtNum(mid)+")\n• Per year at the same pace: <b>$"+fmtNum(low*12)+" – $"+fmtNum(high*12)+"</b>\n• Worked out as: "+fmtNum(views)+" views ÷ 1,000 × $"+rpm.toFixed(2)+" RPM = $"+fmtNum(mid)+"/month, shown as a ±30% range because real RPM moves with audience country, video length and advertiser demand.\nThis is an estimate from real math — your exact RPM is in YouTube Studio under Analytics → Revenue.";
+}
+function earnFetchChannel(){
+  var raw=($("earnChInput")&&$("earnChInput").value||"").trim();
+  var box=$("earnResults");
+  if(!raw){box.innerHTML="<b>Enter a channel first</b> (e.g. <code>@abidrajaa</code>) or leave the channel box empty and click <b>Estimate My Earnings</b> with your monthly views.";return}
+  var key=cmNeedKey(box);if(!key)return;
+  var p=parseChannel(raw);
+  if(!p){box.innerHTML="<b>That channel could not be read.</b> Use a handle (<code>@abidrajaa</code>), channel URL, or <code>UC…</code> ID.";return}
+  box.textContent="Fetching real channel views via YouTube Data API…";
+  fetchChannel(key,p).then(function(ch){
+    var mViews=Math.max(0,Math.round(ch.viewsPerMonth||0));
+    $("earnViews").value=mViews;
+    var rpm=parseFloat($("earnRpm").value)||0;if(rpm<=0)rpm=4;
+    if(cmGoogleState().state!=="verified")cmMarkVerified("Verified by Earnings Estimator live channel fetch.");
+    var hdr="<b>Live channel data — "+esc(ch.name)+" ("+esc(ch.handle||raw)+"):</b>\n• Lifetime total views: <b>"+fmtNum(ch.views)+"</b> across "+fmtNum(ch.vids)+" videos\n• Avg views / month (lifetime ÷ channel age): <b>"+fmtNum(mViews)+"</b>"
+      +(ch.recent&&ch.recent.length?" · Avg views on latest "+ch.recent.length+" uploads: <b>"+fmtNum(ch.recentAvgViews)+"</b>":"");
+    earnRenderMath(mViews,rpm,hdr);
+    toast("Channel views fetched — earnings estimated.");
+  }).catch(function(e){
+    box.innerHTML="<b>Could not fetch channel data:</b> "+esc(e.message||"network error");
+  });
+}
+if($("earnFetchCh"))$("earnFetchCh").addEventListener("click",earnFetchChannel);
+if($("earnChInput"))$("earnChInput").addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();earnFetchChannel()}});
 $("earnType").addEventListener("change",function(){if(this.value!=="custom")$("earnRpm").value=this.value});
 $("earnRun").addEventListener("click",function(){
+  var chRaw=($("earnChInput")&&$("earnChInput").value||"").trim();
+  if(chRaw){earnFetchChannel();return}
   var views=parseFloat($("earnViews").value)||0,rpm=parseFloat($("earnRpm").value)||0,box=$("earnResults");
-  if(views<=0){box.innerHTML="<b>Enter your real monthly views first</b> — YouTube Studio → Analytics shows the exact number for the last 28 days.";return}
+  if(views<=0){box.innerHTML="<b>Enter your real monthly views first</b> — or paste a channel handle above with the API connected.";return}
   if(rpm<=0){box.innerHTML="<b>Set an RPM above $0</b> — pick a content preset or type your own from YouTube Studio (Revenue → RPM).";return}
-  var mid=views/1000*rpm,low=mid*0.7,high=mid*1.3;
-  box.innerHTML="<b>Your estimate (views × RPM maths):</b>\n• Per month: <b>$"+fmtNum(low)+" – $"+fmtNum(high)+"</b> (midpoint $"+fmtNum(mid)+")\n• Per year at the same pace: <b>$"+fmtNum(low*12)+" – $"+fmtNum(high*12)+"</b>\n• Worked out as: "+fmtNum(views)+" views ÷ 1,000 × $"+rpm.toFixed(2)+" RPM = $"+fmtNum(mid)+"/month, shown as a ±30% range because real RPM moves with audience country, video length and advertiser demand.\nThis is an estimate from your numbers — your real RPM is in YouTube Studio under Analytics → Revenue, and using it here makes this exact.";
+  earnRenderMath(views,rpm,"");
   toast("Estimate calculated from your views and RPM.");
 });
 
@@ -10979,6 +11053,31 @@ $("thumbFile").addEventListener("change",function(){
   toast("Thumbnail loaded — check the smallest size first.");
 });
 $("thumbDur").addEventListener("input",renderThumb);
+function thumbSetDataUrl(url,msg){
+  if(!url)return;
+  if(thumbURL&&thumbURL.indexOf("blob:")===0)URL.revokeObjectURL(thumbURL);
+  thumbURL=url;renderThumb();
+  if(msg)toast(msg);
+}
+if($("thumbSampleBtn"))$("thumbSampleBtn").addEventListener("click",function(){
+  var c=document.createElement("canvas");c.width=1280;c.height=720;
+  var ctx=c.getContext("2d");
+  var g=ctx.createLinearGradient(0,0,1280,720);g.addColorStop(0,"#18150f");g.addColorStop(1,"#2f230d");
+  ctx.fillStyle=g;ctx.fillRect(0,0,1280,720);
+  ctx.fillStyle="#d4af37";ctx.fillRect(64,64,340,68);
+  ctx.fillStyle="#1a1405";ctx.font="900 34px Manrope,Arial,sans-serif";ctx.fillText("WATCH THIS!",92,110);
+  ctx.fillStyle="#ffffff";ctx.font="900 84px Manrope,Arial,sans-serif";ctx.fillText("10 VIRAL CLIPS",64,340);
+  ctx.fillStyle="#f0d47a";ctx.font="900 84px Manrope,Arial,sans-serif";ctx.fillText("IN ONE CLICK",64,445);
+  ctx.fillStyle="rgba(0,0,0,0.72)";ctx.fillRect(0,620,1280,100);
+  ctx.fillStyle="#f5e6b3";ctx.font="700 38px Manrope,Arial,sans-serif";ctx.fillText("Desktop, Sidebar & Phone Feed Test",64,684);
+  thumbSetDataUrl(c.toDataURL("image/png"),"Sample thumbnail loaded — check Phone feed size first.");
+});
+if($("thumbUseMakerBtn"))$("thumbUseMakerBtn").addEventListener("click",function(){
+  var cv=$("tmCanvas");
+  if(!cv){toast("Open Thumbnail Maker first to design your canvas.");return}
+  if(typeof drawThumb==="function")drawThumb();
+  thumbSetDataUrl(cv.toDataURL("image/png"),"Loaded from Thumbnail Maker canvas.");
+});
 
 /* ================= THUMBNAIL MAKER — real 1280×720 canvas, 12 languages ================= */
 var TM_LANGS={
@@ -13311,7 +13410,7 @@ var caBtn=$("caRun");
 if(caBtn)caBtn.addEventListener("click",function(){
   var st=$("caStatus"),box=$("caResults");
   var api=window.__cmApiFetch,key=window.__cmGetGoogleKey?window.__cmGetGoogleKey():"";
-  if(!api||!key){st.innerHTML=document.body.classList.contains("cm-owner")?"<b>Live data is off.</b> Add your key once in <a href='#tool-channel-stats'>Channel Stats</a> and the audit works automatically — you will not be asked again.":"<b>Live data isn't available right now.</b> Please try again later.";box.innerHTML="";return}
+  if(!api||!key){st.innerHTML=window.__cmMissingKeyHtml?window.__cmMissingKeyHtml():"<b>API key not connected — add it in Owner Mode</b>.";box.innerHTML="";return}
   var p=caParse($("caInput").value);
   if(!p){st.innerHTML="<b>That channel could not be read.</b> Use a handle (@name), a channel URL (youtube.com/@name or youtube.com/channel/UC…), or the UC… channel ID.";box.innerHTML="";return}
   caBtn.disabled=true;st.innerHTML="Reading the channel's real data…";box.innerHTML="";
