@@ -594,7 +594,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .step{background:var(--panel-grad);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow-card)}
 .step b{color:var(--gold2)}
 .step p{color:var(--muted);margin:6px 0 0;font-size:.92rem;line-height:1.6}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:linear-gradient(180deg,#2a2210,#1d180c);border:1px solid var(--gold);color:var(--ink);border-radius:14px;padding:14px 20px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:92vw;text-align:center;box-shadow:0 22px 48px rgba(0,0,0,.6)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(20px);background:linear-gradient(180deg,#2a2210,#1d180c);border:1px solid var(--gold);color:var(--ink);border-radius:14px;padding:14px 20px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:99;max-width:min(720px,92vw);white-space:normal;word-break:break-word;line-height:1.5;text-align:center;box-shadow:0 22px 48px rgba(0,0,0,.6)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 footer{border-top:1px solid var(--line);padding:40px 0 52px;color:var(--faint);font-size:.9rem;background:linear-gradient(180deg,transparent,rgba(212,175,55,.03))}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:80;display:none;align-items:center;justify-content:center;padding:14px}
@@ -5048,7 +5048,8 @@ var state={
   plan:"free", freeVideosUsed:0, owner:(function(){try{return localStorage.getItem("cmOwnerModeV1")==="1"}catch(e){return false}})(),
   sourceKey:null, clipRunNo:0
 };
-function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},3400)}
+var __cmToastTimer=null;
+function toast(msg,ms){var t=$("toast");if(!t)return;t.textContent=msg;t.classList.add("show");if(__cmToastTimer)clearTimeout(__cmToastTimer);__cmToastTimer=setTimeout(function(){t.classList.remove("show")},ms||3400)}
 function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return (m<10?"0":"")+m+":"+(r<10?"0":"")+r}
 function setStatus(html){$("status").innerHTML=html}
 function downloadBlob(blob,name){
@@ -6310,13 +6311,11 @@ function cmDownloadLinkClip(c,btn,watchUrl){
     var stBox=$("dlAllStatus");
     var srvErr=String(window.__cmLastResolveError||"").trim();
     var hasCfgExt=!!((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||window.CM_EXTRACTOR_URL);
+    var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,hasCfgExt):(srvErr||"Extractor did not answer — press Retry.");
     if(stBox){
       stBox.hidden=false;
       if(hasCfgExt){
-        var friendlyErr=srvErr;
-        if(/not made this video available in your country/i.test(srvErr))friendlyErr="This video is geo-blocked in the US where our Render cloud server runs (works on localhost PC preview http://127.0.0.1:8095/ or by uploading the video file in Studio).";
-        else if(/YouTube bot-check|Sign in to confirm/i.test(srvErr))friendlyErr="YouTube triggered datacenter bot-check on the cloud server for this video (works on localhost PC preview http://127.0.0.1:8095/ or with YouTube cookies on Render).";
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b>"+(friendlyErr?(" — "+friendlyErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})):" — Render may still be waking up or YouTube temporarily blocked this video.")+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b> — "+escapeHtml(fullMsg)+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
         var rBtn=$("cmRetryClipDl");
         if(rBtn)rBtn.addEventListener("click",function(){stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
         var pBtn=$("cmTryPublicRoutesBtn");
@@ -6325,8 +6324,7 @@ function cmDownloadLinkClip(c,btn,watchUrl){
         stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or upload the video file in Studio.";
       }
     }
-    var toastMsg=srvErr?(/not made this video available in your country/i.test(srvErr)?"Country-blocked on US Render server — works on http://127.0.0.1:8095/!":/YouTube bot-check|Sign in to confirm/i.test(srvErr)?"YouTube bot-check on cloud server — use http://127.0.0.1:8095/ or upload file.":("Extractor replied: "+srvErr.slice(0,95))):(hasCfgExt?"Extractor did not answer — press Retry.":"Download could not start — press Retry.");
-    toast(toastMsg);
+    toast(fullMsg,7500);
   });
 }
 window.__cmDownloadLinkClip=cmDownloadLinkClip;
@@ -7713,7 +7711,8 @@ var dlAllBusy=false;
         group.forEach(function(c){c.fileUrl=url;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;ready.push(c)});
         resolveNext();
       }).catch(function(err){
-        var reason=(window.__cmLastResolveError||(err&&err.message)||"extractor could not reach this video");
+        var rawErr=String(window.__cmLastResolveError||(err&&err.message)||"").trim();
+        var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
         group.forEach(function(c){statuses[c.n]={n:c.n,st:"bad",msg:reason}});
         renderProgress();
         resolveNext();
@@ -14321,6 +14320,17 @@ function cmTryExtractor(base,info,q){
   });
  });
 }
+window.__cmFormatExtError=function(rawErr,extConnected){
+ var s=String(rawErr||window.__cmLastResolveError||"").trim();
+ if(/YouTube bot-check|Sign in to confirm/i.test(s)){
+  return "YouTube blocked this video with a bot-check — try another public video, or upload the video file instead. Cookies or a residential proxy are needed for this video. ("+s+")";
+ }
+ if(/not made this video available in your country/i.test(s)){
+  return "This video is country-blocked on the cloud extractor server — try another public video, use http://127.0.0.1:8095/ locally, or upload the video file instead. ("+s+")";
+ }
+ if(s)return s;
+ return extConnected?"Extractor connected, but this video could not be downloaded right now — try another public video or press Retry.":"Download could not start — press Retry.";
+};
 function cmResolveVideo(info,q){
  q=parseInt(q,10)||720;
  window.__cmLastResolveError="";
@@ -14603,6 +14613,13 @@ function vdDownloadAction(){
   else{st.innerHTML="<b>✅ Saved at "+q+"p</b> — check your <b>Downloads</b> folder (or Gallery on phone). Press <b>⬇ Download</b> any time to save it again.";toastV("Saved at "+q+"p — check Downloads.")}
  }).catch(function(err){
   vdBusy=false;vdSetBtns("⬇ Download — "+q+"p",false);
+  var srvErr=String(window.__cmLastResolveError||"").trim();
+  if(srvErr){
+   var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,true):srvErr;
+   st.innerHTML="<b>Could not download MP4</b> — "+esc(fullMsg)+" <button class='btn small' type='button' id='vdRetryErr'>↻ Retry</button>";
+   var rb=$("vdRetryErr");if(rb)rb.addEventListener("click",vdDownloadAction);
+   toastV(fullMsg);return;
+  }
   if(err&&err.code==="noserver"){st.innerHTML="<b>This video's file could not be reached — nothing was saved.</b> The video may be private, age-gated or region-locked, or the download service is busy right now — <b>press Download again to retry</b>. It will never ask you for the video file.";toastV("Video file could not be reached — press Download to retry.");return}
   st.innerHTML="<b>ClipsMe could not fetch this video.</b> It may be private, age-gated or region-locked. Check the link is public, then press <b>⬇ Download</b> again.";
   toastV("Could not fetch it — press Download to retry.");
@@ -14858,6 +14875,12 @@ SM.forEach(function(p){
    smExport(st,p,lStatus,dlBtn,res.blob,function(){st.busy=false;dlBtn.textContent=oldTxt});
   }).catch(function(err){
    st.busy=false;dlBtn.disabled=false;dlBtn.textContent=oldTxt;
+   var srvErr=String(window.__cmLastResolveError||"").trim();
+   if(srvErr){
+    var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,true):srvErr;
+    lStatus.innerHTML="<b>Could not download MP4</b> — "+esc(fullMsg);
+    toastS(fullMsg);return;
+   }
    if(err&&err.code==="noserver"){lStatus.innerHTML="<b>This video's file could not be reached — nothing was saved.</b> The video may be private, age-gated or region-locked, or the download service is busy right now — <b>press Download again to retry</b>. It will never ask you for the video file.";toastS("Video file could not be reached — press Download to retry.");return}
    lStatus.innerHTML="<b>ClipsMe could not fetch this video.</b> It may be private, age-gated or region-locked. Check the link is public, then press <b>⬇ Download</b> again.";
    toastS("Could not fetch it — press Download to retry.");
