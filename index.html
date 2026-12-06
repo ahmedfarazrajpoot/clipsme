@@ -6313,7 +6313,10 @@ function cmDownloadLinkClip(c,btn,watchUrl){
     if(stBox){
       stBox.hidden=false;
       if(hasCfgExt){
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b>"+(srvErr?(" — server replied: <code>"+srvErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})+"</code>."):" — Render may still be waking up or YouTube temporarily blocked this video.")+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
+        var friendlyErr=srvErr;
+        if(/not made this video available in your country/i.test(srvErr))friendlyErr="This video is geo-blocked in the US where our Render cloud server runs (works on localhost PC preview http://127.0.0.1:8095/ or by uploading the video file in Studio).";
+        else if(/YouTube bot-check|Sign in to confirm/i.test(srvErr))friendlyErr="YouTube triggered datacenter bot-check on the cloud server for this video (works on localhost PC preview http://127.0.0.1:8095/ or with YouTube cookies on Render).";
+        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b>"+(friendlyErr?(" — "+friendlyErr.replace(/[<>&]/g,function(ch){return{"<":"&lt;",">":"&gt;","&":"&amp;"}[ch]})):" — Render may still be waking up or YouTube temporarily blocked this video.")+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmTryPublicRoutesBtn' style='margin-left:4px'>Try free Piped/Invidious routes</button>";
         var rBtn=$("cmRetryClipDl");
         if(rBtn)rBtn.addEventListener("click",function(){stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
         var pBtn=$("cmTryPublicRoutesBtn");
@@ -6322,7 +6325,8 @@ function cmDownloadLinkClip(c,btn,watchUrl){
         stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or upload the video file in Studio.";
       }
     }
-    toast(srvErr?("Extractor replied: "+srvErr.slice(0,95)):(hasCfgExt?"Extractor did not answer — press Retry.":"Download could not start — press Retry."));
+    var toastMsg=srvErr?(/not made this video available in your country/i.test(srvErr)?"Country-blocked on US Render server — works on http://127.0.0.1:8095/!":/YouTube bot-check|Sign in to confirm/i.test(srvErr)?"YouTube bot-check on cloud server — use http://127.0.0.1:8095/ or upload file.":("Extractor replied: "+srvErr.slice(0,95))):(hasCfgExt?"Extractor did not answer — press Retry.":"Download could not start — press Retry.");
+    toast(toastMsg);
   });
 }
 window.__cmDownloadLinkClip=cmDownloadLinkClip;
