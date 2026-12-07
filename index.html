@@ -5253,7 +5253,7 @@ function loadFile(f){
      at it — bulk batches keep earlier videos' clips playable/exportable. */
   if(state.fileUrl&&!state.clips.some(function(c){return c.fileUrl===state.fileUrl}))URL.revokeObjectURL(state.fileUrl);
   state.fileUrl=URL.createObjectURL(f);state.fileName=f.name;state.source="file";
-  state.speechMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
+  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
   var v=$("player");var pw=v.closest?v.closest(".plyr"):null;if(pw)pw.style.display="";else v.style.display="block";$("ytHolder").style.display="none";v.src=state.fileUrl;var peF=$("playerEmpty");if(peF)peF.style.display="none";
   v.onloadedmetadata=function(){state.duration=v.duration;setStatus("<b>"+escapeHtml(f.name)+"</b> loaded — <b>new file detected fresh</b>: its own length is "+fmt(v.duration)+". Analysing it now (silence, scenes, faces) — press <b>Auto-Create 10 Clips</b> any time and a fresh set of clips is made from THIS file.");toast("Video loaded: "+fmt(v.duration));showCaptionPreview()};
   analyzeFileMedia(f);
@@ -5272,6 +5272,22 @@ function speechRatio(a,b){
   var n=0,s=0;
   for(var i=0;i<state.speechMap.length;i++){var t=i*0.25;if(t>=a&&t<b){n++;if(state.speechMap[i])s++}}
   return n?s/n:0;
+}
+function energyPeakRatio(a,b){
+  if(!state.rmsMap||!state.rmsMap.length)return 0;
+  var n=0,sum=0,pk=0;
+  for(var i=0;i<state.rmsMap.length;i++){var t=i*0.25;if(t>=a&&t<b){n++;var v=state.rmsMap[i];sum+=v;if(v>pk)pk=v}}
+  return n?Math.min(1,(sum/n)*0.65+pk*0.35):0;
+}
+function snapBoundaryToPause(sec,winMin,winMax,isEnd){
+  if(!state.speechMap||!state.speechMap.length)return sec;
+  var map=state.speechMap,best=sec,bestDist=1e9;
+  var loIdx=Math.max(1,Math.floor((sec+winMin)/0.25)),hiIdx=Math.min(map.length-2,Math.ceil((sec+winMax)/0.25));
+  for(var i=loIdx;i<=hiIdx;i++){
+    var match=isEnd?(map[i-1]&&!map[i]):(!map[i-1]&&map[i]);
+    if(match){var t=i*0.25,d=Math.abs(t-sec);if(d<bestDist){bestDist=d;best=t}}
+  }
+  return best;
 }
 function focusAt(t,mode){
   var arr=(mode==="motion"&&state.motionMap&&state.motionMap.length)?state.motionMap:(mode==="face"&&state.faceMap&&state.faceMap.length)?state.faceMap:state.focusMap;
@@ -5299,8 +5315,9 @@ function analyzeFileMedia(f){
       f.arrayBuffer().then(function(buf){return ac.decodeAudioData(buf)}).then(function(audio){
         var ch=audio.getChannelData(0),sr=audio.sampleRate,win=Math.max(1,Math.floor(sr*0.25)),map=[],rms=[],max=0,sil=0;
         for(var i=0;i<ch.length;i+=win){var sum=0,c=0;for(var j=i;j<Math.min(ch.length,i+win);j+=16){sum+=ch[j]*ch[j];c++}var r=Math.sqrt(sum/Math.max(1,c));rms.push(r);if(r>max)max=r}
-        var thr=Math.max(0.008,max*0.09);
+        var thr=Math.max(0.008,max*0.09),normMax=Math.max(0.01,max);
         rms.forEach(function(r){var sp=r>thr;map.push(sp);if(!sp)sil+=0.25});
+        state.rmsMap=rms.map(function(r){return Math.min(1,r/normMax)});
         state.speechMap=map;state.silenceSec=sil;
         try{ac.close()}catch(e){}
         analysisDoneNote();
@@ -6161,11 +6178,12 @@ function buildClips(dur){
          the spot with the most speech (silence / dead air avoided), then
          snap its start to a nearby scene cut when one exists. */
       if(state.source==="file"&&state.speechMap&&state.speechMap.length){
-        var bestStart=start,bestSpeech=speechRatio(start,end);
+        var bestStart=start,bestScore=speechRatio(start,end)*0.6+energyPeakRatio(start,end)*0.4;
         var lo=Math.max(0,start-seg*0.3),hi=Math.min(dur-winLen,start+seg*0.3);
         for(var cs=lo;cs<=hi;cs+=1){
-          var sp=speechRatio(cs,Math.min(dur,cs+winLen));
-          if(sp>bestSpeech+0.05){bestSpeech=sp;bestStart=cs}
+          var ce=Math.min(dur,cs+winLen);
+          var sc=speechRatio(cs,ce)*0.6+energyPeakRatio(cs,ce)*0.4;
+          if(sc>bestScore+0.04){bestScore=sc;bestStart=cs}
         }
         if(bestStart!==start)movedOffSilence++;
         start=bestStart;end=Math.min(dur,start+winLen);
@@ -6176,6 +6194,11 @@ function buildClips(dur){
           var ct=state.sceneCuts[ci];
           if(Math.abs(ct-start)<=3&&ct+5<end){start=ct;onCut=true;snappedToScene++;break}
         }
+      }
+      if(state.source==="file"&&state.speechMap&&state.speechMap.length){
+        if(!onCut)start=Math.max(0,snapBoundaryToPause(start,-2.5,2.5,false));
+        var snapEnd=snapBoundaryToPause(end,-2.5,2.5,true);
+        if(snapEnd<=dur&&snapEnd-start>=Math.max(5,state.lenMin*0.7)&&snapEnd-start<=state.lenMax+3)end=snapEnd;
       }
       /* No repeats: the speech slide and the scene snap above can pull
          several windows onto the same strong moment. If this window
@@ -6198,7 +6221,7 @@ function buildClips(dur){
       var tline=state.transcript.length?state.transcript[Math.floor((start/dur)*state.transcript.length)]:null;
       var coNow=typeof capOptionsNow==="function"?capOptionsNow():{tpl:"gold",pos:"bottom",size:"md",words:0,accent:"#f0d47a"};
       var clip={n:i+1,start:start,end:end,title:"Clip "+(baseN+i+1)+" — "+hooks[(i+runOff)%hooks.length],caption:tline?tline.text:captionFor(i+runOff,state.mode),source:state.source,ratio:state.ratio,mode:state.mode,sceneCut:onCut,split:!!($("optSplit")&&$("optSplit").checked),focusX:focusAt((start+end)/2,cmCropMode),capTpl:coNow.tpl,capPos:coNow.pos,capSize:coNow.size,capWords:coNow.words,capAccent:coNow.accent};
-      if(state.source==="file"&&state.speechMap&&state.speechMap.length)clip.speech=speechRatio(start,end);
+      if(state.source==="file"&&state.speechMap&&state.speechMap.length)clip.speech=Math.min(1,speechRatio(start,end)*0.65+energyPeakRatio(start,end)*0.35);
       else if(state.transcript.length)clip.speech=0.7;
       /* Face-tracked & motion-tracked crop: follows tracked face/motion
          position; Centre and Left pin the window instead. */
