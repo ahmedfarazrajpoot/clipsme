@@ -7680,8 +7680,16 @@ var dlAllBusy=false;
       var fails=state.clips.map(function(c){return statuses[c.n]}).filter(function(r){return r&&r.st==="bad"});
       var html="<b>Download All progress:</b> "+pills.join(", ");
       if(summary)html+="<div style='margin-top:6px'>"+summary+"</div>";
-      if(fails.length)html+="<div style='margin-top:6px;color:var(--red)'>"+fails.map(function(f){return "Clip "+f.n+" failed: "+escapeHtml(f.msg)}).join("<br>")+"</div>";
+      if(fails.length){
+        var byMsg={};
+        fails.forEach(function(f){var k=String(f.msg||"download failed");(byMsg[k]=byMsg[k]||[]).push("Clip "+f.n)});
+        var lines=Object.keys(byMsg).map(function(k){return "<b>"+byMsg[k].join(", ")+" failed:</b> "+escapeHtml(k)});
+        html+="<div style='margin-top:6px;color:var(--red)'>"+lines.join("<br>")+"</div>";
+        html+="<div style='margin-top:8px'><button type='button' class='btn small ghost' id='cmDlAllUploadBtn'>📁 Upload the video file instead</button></div>";
+      }
       box.innerHTML=html;
+      var uab=$("cmDlAllUploadBtn");
+      if(uab)uab.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
     }
     var ready=[],need={},needKeys=[];
     state.clips.forEach(function(c){
