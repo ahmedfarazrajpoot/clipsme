@@ -461,9 +461,10 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .cmp.native .cmp-shield,.cmp.native .cmp-bigplay,.cmp.native .cmp-bar{display:none}
 .cmp-note{padding:9px 12px;font-size:.82rem;line-height:1.5;color:#d8cba0;background:linear-gradient(180deg,#1b1710,#0d0a05);border-top:1px solid rgba(212,175,55,.4)}
 .cmp-note.abs-note{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:46%;overflow:auto;background:linear-gradient(180deg,rgba(16,13,6,.92),rgba(7,6,4,.96))}
-.cmp-err{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:18px;background:rgba(5,4,2,.93);color:#e8dcb2;font-size:.9rem;line-height:1.55}
+.cmp-err{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(11,9,5,.98);color:#e8dcb2;font-size:.9rem;line-height:1.55}
 .cmp-err b{color:#f0d47a}
 .cmp-err .btn{pointer-events:auto}
+.cmp-err-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;pointer-events:auto}
 @media(max-width:560px){.cmp-vol input[type=range]{width:52px}.cmp-seglabel{display:none}.cmp-bigplay{width:60px;height:60px;font-size:1.4rem}}
 .cmp.cmp-card{border-radius:10px}
 .cmp.cmp-card .cmp-bar{position:relative;padding:5px 8px;background:linear-gradient(180deg,#1b1710,#0d0a05)}
@@ -7029,22 +7030,60 @@ function shieldedYt(unit,videoId,opts){
      black box. */
   function showEmbedError(code){
     if(api.errShown||api.dead)return;api.errShown=true;visualReady();
+    destroyPlayer();
+    if(nativeIfr&&nativeIfr.parentNode)nativeIfr.parentNode.removeChild(nativeIfr);nativeIfr=null;
+    root.classList.remove("loading");
     var box=document.createElement("div");box.className="cmp-err";
-    var why=(code===101||code===150)?"This video's owner has <b>embedding switched off</b>, so YouTube does not allow it to play inside any other website or app — every website player gets this same block.":
-      (code===153)?"YouTube <b>refused this player inside this browser</b> (its error 153 — common inside in-app browsers). The player already retried automatically on YouTube's second host and with the plain built-in embed on both hosts. The video itself is fine.":
-      "YouTube's player reported an error ("+(code||"unknown")+"), and the player already retried automatically on YouTube's second host and with the plain built-in embed.";
     var ytJump="https://www.youtube.com/watch?v="+encodeURIComponent(videoId)+(start>0?("&t="+Math.floor(start)+"s"):"");
-    box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div>"+why+"</div><div>Two ways that always work: <a class='btn small' href='"+ytJump+"' target='_blank' rel='noopener' style='margin:4px 0'>↗ Watch Clip on YouTube</a> or upload the video file in the Studio for offline play &amp; MP4 export.</div>";
-    var rb=document.createElement("button");rb.type="button";rb.className="btn small";rb.textContent="↻ Retry the Player";
-    rb.addEventListener("click",function(){
-      box.remove();api.errShown=false;api.hostIdx=0;api.native=false;api.nativeIdx=0;root.classList.remove("native");
-      if(nativeIfr&&nativeIfr.parentNode)nativeIfr.parentNode.removeChild(nativeIfr);nativeIfr=null;
-      destroyPlayer();root.classList.add("loading");poster.style.display="";
-      api.playWanted=autoplay;api.playStamp=Date.now();
-      loadPlayer();
-    });
-    box.appendChild(rb);
+    function renderFallbackBox(){
+      var why=(code===101||code===150)?"This video's owner has <b>embedding switched off</b> on YouTube, so no website can play its YouTube embed directly.":
+        (code===153)?"YouTube <b>refused this embed inside this browser</b> (error 153).":
+        "YouTube's embed player reported an error ("+(code||"unknown")+").";
+      box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div style='max-width:460px'>"+why+"</div><div style='max-width:460px;opacity:.9'>Watch directly on YouTube, or upload the video file in the Studio for offline play &amp; MP4 export.</div>";
+      var act=document.createElement("div");act.className="cmp-err-actions";
+      var ytA=document.createElement("a");ytA.className="btn small";ytA.href=ytJump;ytA.target="_blank";ytA.rel="noopener";ytA.textContent="↗ Watch Clip on YouTube";
+      var upB=document.createElement("button");upB.type="button";upB.className="btn small ghost";upB.textContent="📁 Upload Video File";
+      upB.addEventListener("click",function(){if(typeof closeModal==="function")try{closeModal()}catch(e){};if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
+      var rb=document.createElement("button");rb.type="button";rb.className="btn small ghost";rb.textContent="↻ Retry the Player";
+      rb.addEventListener("click",function(){
+        box.remove();api.errShown=false;api.hostIdx=0;api.native=false;api.nativeIdx=0;root.classList.remove("native");
+        if(nativeIfr&&nativeIfr.parentNode)nativeIfr.parentNode.removeChild(nativeIfr);nativeIfr=null;
+        destroyPlayer();root.classList.add("loading");poster.style.display="";
+        api.playWanted=autoplay;api.playStamp=Date.now();
+        loadPlayer();
+      });
+      act.appendChild(ytA);act.appendChild(upB);act.appendChild(rb);
+      box.appendChild(act);
+    }
+    function mountDirectFile(srcUrl,isTrimmed){
+      if(!document.body.contains(unit))return;
+      cleanup();
+      unit.innerHTML="";
+      if(opts.barMount)opts.barMount.innerHTML="";
+      var fRatio=ratio||((opts.cardRatio==="9:16"||opts.cardRatio==="1:1")?opts.cardRatio:null);
+      cmFilePlayer(unit,{src:srcUrl,start:isTrimmed?0:start,end:isTrimmed?0:(hasSeg?end:0),ratio:fRatio,focusX:cropFx,card:isCard,speed:opts.speed,autoplay:autoplay,onPrev:opts.onPrev,onNext:opts.onNext,onEnded:opts.onEnded});
+    }
+    if(videoId&&cmLinkFiles[videoId]){
+      mountDirectFile(cmLinkFiles[videoId],false);
+      return;
+    }
     stage.appendChild(box);
+    if(videoId&&window.__cmResolveVideo&&window.__cmFetchBlob){
+      box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div style='max-width:440px'>YouTube disabled embedding for this video — loading it directly inside ClipsMe Player…</div>";
+      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:videoId,url:"https://www.youtube.com/watch?v="+videoId,start:start,end:hasSeg?end:(start+20),ratio:opts.cardRatio||ratio||"9:16"},720).then(function(remote){
+        var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
+        return bp.then(function(blob){
+          var mp4=new Blob([blob],{type:"video/mp4"});
+          var burl=URL.createObjectURL(mp4);
+          if(!(remote&&remote.trimmed)){cmLinkFiles[videoId]=burl;cmLinkBlobs[videoId]=mp4}
+          mountDirectFile(burl,!!(remote&&remote.trimmed));
+        });
+      }).catch(function(){
+        if(document.body.contains(box))renderFallbackBox();
+      });
+      return;
+    }
+    renderFallbackBox();
   }
   var timer=setInterval(function(){
     if(!document.body.contains(unit)){cleanup();return}
@@ -7295,10 +7334,11 @@ function playClip(c){
     row.appendChild(auto);
     $("modalBody").appendChild(row);
   }
-  if(c.source==="file"){
-    openModal(c.title,"Playing "+fmt(c.start)+" → "+fmt(c.end)+" from your video — in the ClipsMe player. Export saves this exact clip as a file to your device.");
+  var cachedSrc=c.source==="file"?(c.fileUrl||state.fileUrl):((c.ytId&&cmLinkFiles[c.ytId])||null);
+  if(cachedSrc){
+    openModal(c.title,"Playing "+fmt(c.start)+" → "+fmt(c.end)+" in the ClipsMe player. Export saves this exact clip as a file to your device.");
     var holder=document.createElement("div");$("modalBody").appendChild(holder);
-    cmFilePlayer(holder,{src:c.fileUrl||state.fileUrl,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),autoplay:true,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
+    cmFilePlayer(holder,{src:cachedSrc,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),autoplay:true,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
     navRow();
   }else{
     openModal(c.title,"Playing in the ClipsMe player, "+fmt(c.start)+" → "+fmt(c.end)+(c.ratio==="9:16"?" — converted from landscape to portrait 9:16, ready as a YouTube Short.":c.ratio==="1:1"?" — framed 1:1 square.":".")+" Gold ClipsMe controls run the clip — it always plays here, never jumps to YouTube.");
