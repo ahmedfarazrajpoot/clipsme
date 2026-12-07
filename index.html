@@ -2548,7 +2548,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="panel" style="margin-bottom:22px">
     <div style="display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <h3 style="margin:0 0 4px;color:var(--gold2);flex:1;min-width:220px">Live Trending on YouTube — Real Live Data</h3>
-      <span class="pill idle" id="trendPill">not fetched yet</span>
+      <span class="pill idle owner-only" id="trendPill">not fetched yet</span>
     </div>
     <p style="color:var(--muted);margin:0;font-size:.93rem">This is YouTube's <b style="color:var(--ink)">official most-popular chart</b>, read live from YouTube's own chart. Pick a category and a country, press the button, and you get the videos actually trending there <b style="color:var(--ink)">right now</b>: title, channel, real views, age and length. Every card then writes you <b style="color:var(--ink)">clip ideas + hooks</b> based on that trend — your own angle on it, never a copy of someone else's video.</p>
     <div class="grid2" style="gap:10px">
@@ -10754,11 +10754,11 @@ function cmRenderVideoCard(v,box){
     cmFetchVideo(id).then(function(v){
       var dur=cmRenderVideoCard(v,box);
       if(cmGoogleState().state!=="verified")cmMarkVerified("Verified by a live video analysis just now.");
-      if(pill){pill.className="pill ok";pill.textContent="API Connected ✓"}
+      if(pill){pill.className="pill ok owner-only";pill.textContent="API Connected ✓"}
       st.innerHTML="<b>Live data just now</b> — exact duration <b>"+cmIsoDuration((v.contentDetails||{}).duration)+"</b>, so the Studio can clip the whole video at its real length. Press <b>Use in Studio</b> to load this video there with this duration already known.";
       toast("Video analyzed — real data.");
     }).catch(function(e){
-      if(pill){pill.className="pill off";pill.textContent="live call failed"}
+      if(pill){pill.className="pill off owner-only";pill.textContent="live call failed"}
       st.innerHTML="<b>The service could not return this video:</b> "+esc(e.message||"network error");
       box.innerHTML="";
     });
@@ -10925,7 +10925,7 @@ function csFetchChannelStats(p){
     if(!p){st.innerHTML="<b>That channel could not be read.</b> Use a handle (@name), a channel URL (youtube.com/@name or youtube.com/channel/UC…), or the UC… channel ID.";box.innerHTML="";return}
     if(!cmNeedKey(st)){box.innerHTML="";return}
     st.textContent="Fetching this channel's real record — totals, uploads and video stats…";box.innerHTML="";
-    if(pill){pill.className="pill warn";pill.textContent="Fetching…"}
+    if(pill){pill.className="pill warn owner-only";pill.textContent="Fetching…"}
     csFetchChannelStats(p).then(function(res){
       var ch=res.ch,videos=res.videos;
       var now=new Date();
@@ -11040,11 +11040,11 @@ function csFetchChannelStats(p){
       if(ch.description)html+="<h4 class='cs-sec'>About This Channel</h4><p style='color:var(--muted);font-size:.92rem;line-height:1.65;margin:0'>"+esc(ch.description.length>600?ch.description.slice(0,600)+"…":ch.description)+"</p>";
       box.innerHTML=html;
       if(cmGoogleState().state!=="verified")cmMarkVerified("Verified by a live Channel Stats analysis just now.");
-      if(pill){pill.className="pill ok";pill.textContent="Live data ✓"}
+      if(pill){pill.className="pill ok owner-only";pill.textContent="Live data ✓"}
       st.innerHTML="<b>Live data just now</b> — full report for <b>"+esc(ch.name)+"</b>: exact totals from channels.list, "+videos.length+" recent videos with real statistics, last-30-days table from real upload dates. Earnings and projections are labelled estimates built from those real totals — no number on this report was invented.";
       toast("Channel Stats ready — real data for "+ch.name+".");
     }).catch(function(e){
-      if(pill){pill.className="pill off";pill.textContent="live call failed"}
+      if(pill){pill.className="pill off owner-only";pill.textContent="live call failed"}
       st.innerHTML="<b>The service could not return this channel:</b> "+esc(e.message||"network error")+". Check the key is valid, live data connection is enabled on it, and the handle is right — then try again.";
       box.innerHTML="";
     });
@@ -12879,14 +12879,14 @@ function renderTrendIdeas(v){
 if($("trendFetch")){
   $("trendFetch").addEventListener("click",function(){
     var st=$("trendStatus"),pill=$("trendPill"),box=$("trendResults");
-    if(typeof cmApiFetch!=="function"||typeof cmNeedKey!=="function"||!cmNeedKey(st)){if(pill){pill.className="pill warn";pill.textContent=document.body.classList.contains("cm-owner")?"connect your key first":"not fetched yet"}return}
-    pill.className="pill warn";pill.textContent="fetching…";
+    if(typeof cmApiFetch!=="function"||typeof cmNeedKey!=="function"||!cmNeedKey(st)){if(pill){pill.className="pill warn owner-only";pill.textContent=document.body.classList.contains("cm-owner")?"connect your key first":"not fetched yet"}return}
+    pill.className="pill warn owner-only";pill.textContent="fetching…";
     st.textContent="Fetching YouTube's trending chart (1 unit)…";box.innerHTML="";$("trendIdeas").innerHTML="";
     var cat=$("trendCat").value,reg=$("trendRegion").value;
     var q="part=snippet,statistics,contentDetails&chart=mostPopular&maxResults=12&regionCode="+encodeURIComponent(reg)+(cat?"&videoCategoryId="+encodeURIComponent(cat):"");
     cmApiFetch("videos",q).then(function(j){
       var items=j.items||[];
-      if(!items.length){st.innerHTML="<b>the service returned an empty chart</b> for that category and country — try “All categories” or another country.";pill.className="pill idle";pill.textContent="empty chart";return}
+      if(!items.length){st.innerHTML="<b>the service returned an empty chart</b> for that category and country — try “All categories” or another country.";pill.className="pill idle owner-only";pill.textContent="empty chart";return}
       lastTrends=items.map(function(v){var sn=v.snippet||{};return{id:v.id,title:sn.title||"",channel:sn.channelTitle||"",views:parseInt((v.statistics||{}).viewCount||"0",10),published:sn.publishedAt||"",duration:(v.contentDetails||{}).duration||"",thumb:(sn.thumbnails&&sn.thumbnails.medium)?sn.thumbnails.medium.url:""}});
       var html="<div class='trend-grid'>";
       lastTrends.forEach(function(v,i){
@@ -12895,12 +12895,12 @@ if($("trendFetch")){
       html+="</div>";box.innerHTML=html;
       box.querySelectorAll("[data-trend-ideas]").forEach(function(b){b.addEventListener("click",function(){renderTrendIdeas(lastTrends[+b.getAttribute("data-trend-ideas")])})});
       var dl=$("trendDl");if(dl)dl.disabled=false;
-      pill.className="pill ok";pill.textContent="Live ✓";
+      pill.className="pill ok owner-only";pill.textContent="Live ✓";
       if(typeof cmGoogleState==="function"&&cmGoogleState().state!=="verified"&&typeof cmMarkVerified==="function")cmMarkVerified("Verified by a live trending fetch just now.");
       st.innerHTML="<b>Live data just now</b> — YouTube's official trending chart for <b>"+E($("trendRegion").options[$("trendRegion").selectedIndex].text)+"</b>"+(cat?" · "+E($("trendCat").options[$("trendCat").selectedIndex].text):"")+", fetched at "+new Date().toLocaleTimeString()+". Tap <b>Clip Ideas + Hooks</b> on any video to turn the trend into your own clips.";
       T("Trending fetched — live.");
     }).catch(function(e){
-      pill.className="pill off";pill.textContent="fetch failed";
+      pill.className="pill off owner-only";pill.textContent="fetch failed";
       st.innerHTML="<b>The service could not fetch the chart:</b> "+E(e.message||"network error");
     });
   });
