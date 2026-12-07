@@ -1854,6 +1854,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <button class="btn small ghost" id="dlClipSheetBtn" type="button">⬇ Clip Sheet + Commands (.txt)</button>
     </div>
     <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor.onrender.com</code>)… Downloads try it first automatically.</div>
+    <p style="color:var(--muted);font-size:.82rem;margin:8px 0 0;line-height:1.5"><b>Free Home-IP Bridge:</b> If cloud Render gets bot-checked and you have no paid residential proxy, run <code>cloudflared tunnel --url http://127.0.0.1:8787</code> on your PC alongside <code>extractor-server/server.py</code> and paste the free <code>https://…trycloudflare.com</code> URL above.</p>
   </div>
   <div class="panel owner-only" id="extOwnerStatusCard" style="padding:16px 18px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1861,6 +1862,8 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
         <span class="pill warn" id="ownerExtPill">Waking Extractor…</span>
         <span class="pill idle" id="ownerCookiesPill">Cookies: Not saved</span>
+        <span class="pill idle" id="ownerProxyPill">Proxy: Not set</span>
+        <span class="pill idle" id="ownerPotPill">PO-Token: —</span>
         <span class="pill idle" id="ownerLastDlPill">Last download: —</span>
       </div>
     </div>
@@ -1871,6 +1874,12 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <button class="btn small" id="ownerCookiesSave" type="button">Save Cookies to Server</button>
       <button class="btn small ghost" id="ownerCookiesClear" type="button">Clear Cookies</button>
       <span id="ownerCookiesMsg" style="color:var(--muted);font-size:.84rem"></span>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,175,55,.16)">
+      <input type="text" id="ownerProxyInput" placeholder="Residential Proxy URL (YTDLP_PROXY) e.g. http://user:pass@host:port or socks5://…" style="flex:1;min-width:230px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem" aria-label="Owner residential proxy URL">
+      <button class="btn small" id="ownerProxySave" type="button">Save Proxy</button>
+      <button class="btn small ghost" id="ownerProxyClear" type="button">Clear Proxy</button>
+      <span id="ownerProxyMsg" style="color:var(--muted);font-size:.84rem"></span>
     </div>
   </div>
   <div class="status" id="dlAllStatus" hidden></div>
@@ -7834,8 +7843,9 @@ var dlAllBusy=false;
   var tog=$("extToggleBtn"),panel=$("extServerPanel"),inp=$("extServerUrl"),pill=$("extServerPill"),st=$("extServerStatus");
   var saveB=$("extServerSave"),clrB=$("extServerClear"),sheetB=$("dlClipSheetBtn");
   var hdrPill=$("hdrExtStatus"),studioReady=$("studioExtReady");
-  var oExtPill=$("ownerExtPill"),oCkPill=$("ownerCookiesPill"),oDlPill=$("ownerLastDlPill");
+  var oExtPill=$("ownerExtPill"),oCkPill=$("ownerCookiesPill"),oPxPill=$("ownerProxyPill"),oPotPill=$("ownerPotPill"),oDlPill=$("ownerLastDlPill");
   var ckText=$("ownerCookiesText"),ckFile=$("ownerCookiesFile"),ckSave=$("ownerCookiesSave"),ckClear=$("ownerCookiesClear"),ckMsg=$("ownerCookiesMsg");
+  var pxInput=$("ownerProxyInput"),pxSave=$("ownerProxySave"),pxClear=$("ownerProxyClear"),pxMsg=$("ownerProxyMsg");
   var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
   window.__cmUploadVideoInstead=function(){
     var tu=$("tab-upload");if(tu)tu.click();
@@ -7856,6 +7866,16 @@ var dlAllBusy=false;
       var saved=!!(j&&j.cookiesSaved);
       oCkPill.className="pill "+(saved?"ok":"warn");
       oCkPill.textContent=saved?"Cookies: Saved ✓":"Cookies: Not saved";
+    }
+    if(oPxPill&&j&&"proxySaved" in j){
+      var pxs=!!j.proxySaved;
+      oPxPill.className="pill "+(pxs?"ok":"idle");
+      oPxPill.textContent=pxs?("Proxy: Saved ✓"+(j.proxySource&&j.proxySource!=="none"?" ("+j.proxySource+")":"")):"Proxy: Not set";
+    }
+    if(oPotPill&&j&&"potProvider" in j){
+      var potOk=!!j.potProvider;
+      oPotPill.className="pill "+(potOk?"ok":"idle");
+      oPotPill.textContent=potOk?"PO-Token: Active ✓":("PO-Token: Off"+(j.potErr?" ("+j.potErr+")":""));
     }
     if(j&&j.lastDownload&&!window.__cmLastDownloadStatus){
       window.__cmSetLastDl(j.lastDownload);
@@ -8049,6 +8069,29 @@ var dlAllBusy=false;
   });
   if(ckClear)ckClear.addEventListener("click",function(){
     postCookies({clear:true},"Cookies cleared from Extractor Server.");
+  });
+  function postProxy(payload,okMsg){
+    var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
+    if(pxMsg)pxMsg.textContent="Saving proxy to "+target+"…";
+    fetch(target+"/proxy",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(res){
+        if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
+        if(pxInput)pxInput.value="";
+        syncOwnerServerHealth(res.j);
+        if(pxMsg)pxMsg.innerHTML="<b style='color:var(--green)'>"+escapeHtml(okMsg)+"</b>";
+        toast(okMsg);
+      }).catch(function(e){
+        if(pxMsg)pxMsg.innerHTML="<b style='color:var(--red)'>Could not update proxy:</b> "+escapeHtml(e&&e.message?e.message:"network error");
+      });
+  }
+  if(pxSave)pxSave.addEventListener("click",function(){
+    var val=(pxInput?pxInput.value:"").trim();
+    if(!/^(https?|socks[45]h?):\/\/[^\s]+$/i.test(val)){if(pxMsg)pxMsg.innerHTML="<b>Enter a valid http://, https://, or socks5:// proxy URL.</b>";return}
+    postProxy({proxy:val},"Proxy saved on Extractor Server ✓");
+  });
+  if(pxClear)pxClear.addEventListener("click",function(){
+    postProxy({clear:true},"Proxy cleared from Extractor Server.");
   });
 })();
 
@@ -11486,12 +11529,12 @@ try{
 }catch(e){}
 
 /* ================= Chrome extension — real files, generated here ================= */
-var EXT_VERSION="1.0.0";
+var EXT_VERSION="1.0.1";
 var POPUP_HTML="<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<style>\nbody{margin:0;width:320px;background:#0c0a06;color:#f7f1de;font-family:Arial,sans-serif;padding:16px}\nh1{font-size:17px;margin:0 0 4px;color:#f0d47a;letter-spacing:.14em}\np{font-size:12.5px;color:#c3b995;line-height:1.5;margin:6px 0}\n.url{background:#000;border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:8px 10px;font-size:11.5px;word-break:break-all;color:#f7f1de;min-height:16px}\nbutton{display:block;width:100%;margin-top:10px;padding:11px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13.5px;cursor:pointer}\nbutton.ghost{background:transparent;color:#f0d47a;border-color:rgba(212,175,55,.5)}\nbutton:disabled{opacity:.45;cursor:default}\n#msg{font-size:12px;color:#7fc97f;min-height:16px;margin-top:8px}\n</style>\n</head>\n<body>\n<h1>CLIPSME</h1>\n<p id=\"tabTitle\">Reading the current tab…</p>\n<div class=\"url\" id=\"tabUrl\"></div>\n<button id=\"clipBtn\" type=\"button\">✂ Clip this video in ClipsMe</button>\n<button id=\"openBtn\" type=\"button\" class=\"ghost\">Open ClipsMe</button>\n<p id=\"msg\"></p>\n<p>Works on YouTube, Twitch and Kick video pages. ClipsMe opens with the link already filled in — press Load there and your clips are made.</p>\n<script src=\"popup.js\"><\/script>\n</body>\n</html>\n";
-var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://muse.ai/s/aurum-clips-public-web-app-xam6xfyxi4yyxx8/RObDRwrZQnJmvM5lkumGCahn5MedwSmQjavZC0CpTTk\";\nfunction isVideoPage(url) {\n  if (!url) return false;\n  return /youtube\\.com\\/(watch|shorts\\/|live\\/)/.test(url) ||\n         /twitch\\.tv\\/videos\\//.test(url) ||\n         /kick\\.com\\/(video\\/|.*\\/videos\\/)/.test(url);\n}\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!currentUrl) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
-var CONTENT_JS="\"use strict\";\n/* ClipsMe content script — adds a gold \"Clip with ClipsMe\" button under\n   the title on YouTube watch pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://muse.ai/s/aurum-clips-public-web-app-xam6xfyxi4yyxx8/RObDRwrZQnJmvM5lkumGCahn5MedwSmQjavZC0CpTTk\";\nfunction clipsmeAddButton() {\n  var canon = document.querySelector(\"link[rel=canonical]\");\n  if (!canon || canon.href.indexOf(\"/watch?v=\") < 0) return;\n  if (document.getElementById(\"clipsme-clip-btn\")) return;\n  var host = document.querySelector(\"ytd-watch-metadata #title\") ||\n             document.querySelector(\"#above-the-fold #title\");\n  if (!host) return;\n  var b = document.createElement(\"button\");\n  b.id = \"clipsme-clip-btn\";\n  b.type = \"button\";\n  b.textContent = \"✂ Clip with ClipsMe\";\n  b.style.cssText = \"margin:10px 0;padding:9px 18px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit\";\n  b.addEventListener(\"click\", function () {\n    var cl = document.querySelector(\"link[rel=canonical]\");\n    if (!cl) return;\n    window.open(APP_URL + \"?clip=\" + encodeURIComponent(cl.href) + \"#studio\", \"_blank\");\n  });\n  host.appendChild(b);\n}\nclipsmeAddButton();\nsetInterval(clipsmeAddButton, 1500);\n";
-var BG_JS="\"use strict\";\n/* ClipsMe background service worker — the right-click menu on video pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://muse.ai/s/aurum-clips-public-web-app-xam6xfyxi4yyxx8/RObDRwrZQnJmvM5lkumGCahn5MedwSmQjavZC0CpTTk\";\nchrome.runtime.onInstalled.addListener(function () {\n  chrome.contextMenus.create({\n    id: \"clipsme-clip\",\n    title: \"Clip this video with ClipsMe\",\n    contexts: [\"page\"],\n    documentUrlPatterns: [\"*://*.youtube.com/*\", \"*://*.twitch.tv/*\", \"*://*.kick.com/*\"]\n  });\n});\nchrome.contextMenus.onClicked.addListener(function (info, tab) {\n  if (info.menuItemId === \"clipsme-clip\" && tab && tab.url) {\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(tab.url) + \"#studio\" });\n  }\n});\n";
-var README_TXT="ClipsMe Chrome Extension — v"+EXT_VERSION+"\n================================================\n\nWHAT IT DOES\n- Adds a gold \"Clip with ClipsMe\" button under the title on YouTube watch pages.\n- Toolbar popup: shows the tab you are on and sends its link to ClipsMe in one click.\n- Right-click menu on YouTube, Twitch and Kick: \"Clip this video with ClipsMe\".\n- ClipsMe opens with the video link already filled in.\n\nINSTALL (one tap + Chrome's one confirmation, about 30 seconds)\n1. On the ClipsMe Extension page, tap INSTALL EXTENSION — a signed file named clipsme-extension.crx downloads. No unzip, no folder.\n2. Open chrome://extensions (Edge: edge://extensions), drag the downloaded file onto that page, and tap \"Add extension\" when Chrome asks.\nThat's all — no Developer mode, no folder picking, no pin required. The gold \"Clip with ClipsMe\" button appears on YouTube watch pages by itself; the popup lives in the puzzle-piece menu.\n\nPERMISSIONS (exactly these, nothing more)\n- tabs: read the current tab's address; open ClipsMe in a new tab.\n- contextMenus: the right-click item.\n- youtube.com / twitch.tv / kick.com pages: add the button and menu there.\nNo data is collected and nothing is tracked.\n\nSETTING — YOUR CLIPSME ADDRESS\nThe extension opens https://muse.ai/s/aurum-clips-public-web-app-xam6xfyxi4yyxx8/RObDRwrZQnJmvM5lkumGCahn5MedwSmQjavZC0CpTTk\nIf your ClipsMe site lives at another address, change the APP_URL line at the\ntop of popup.js, background.js and content.js, then press Reload on the\nextensions page.\n";
+var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://clipsme.vercel.app/\";\nfunction isVideoPage(url) {\n  if (!url) return false;\n  return /youtube\\.com\\/(watch|shorts\\/|live\\/)/.test(url) ||\n         /twitch\\.tv\\/videos\\//.test(url) ||\n         /kick\\.com\\/(video\\/|.*\\/videos\\/)/.test(url);\n}\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!currentUrl) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
+var CONTENT_JS="\"use strict\";\n/* ClipsMe content script — adds a gold \"Clip with ClipsMe\" button under\n   the title on YouTube watch pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://clipsme.vercel.app/\";\nfunction clipsmeAddButton() {\n  var canon = document.querySelector(\"link[rel=canonical]\");\n  if (!canon || canon.href.indexOf(\"/watch?v=\") < 0) return;\n  if (document.getElementById(\"clipsme-clip-btn\")) return;\n  var host = document.querySelector(\"ytd-watch-metadata #title\") ||\n             document.querySelector(\"#above-the-fold #title\");\n  if (!host) return;\n  var b = document.createElement(\"button\");\n  b.id = \"clipsme-clip-btn\";\n  b.type = \"button\";\n  b.textContent = \"✂ Clip with ClipsMe\";\n  b.style.cssText = \"margin:10px 0;padding:9px 18px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit\";\n  b.addEventListener(\"click\", function () {\n    var cl = document.querySelector(\"link[rel=canonical]\");\n    if (!cl) return;\n    window.open(APP_URL + \"?clip=\" + encodeURIComponent(cl.href) + \"#studio\", \"_blank\");\n  });\n  host.appendChild(b);\n}\nclipsmeAddButton();\nsetInterval(clipsmeAddButton, 1500);\n";
+var BG_JS="\"use strict\";\n/* ClipsMe background service worker — the right-click menu on video pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \"https://clipsme.vercel.app/\";\nchrome.runtime.onInstalled.addListener(function () {\n  chrome.contextMenus.create({\n    id: \"clipsme-clip\",\n    title: \"Clip this video with ClipsMe\",\n    contexts: [\"page\"],\n    documentUrlPatterns: [\"*://*.youtube.com/*\", \"*://*.twitch.tv/*\", \"*://*.kick.com/*\"]\n  });\n});\nchrome.contextMenus.onClicked.addListener(function (info, tab) {\n  if (info.menuItemId === \"clipsme-clip\" && tab && tab.url) {\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(tab.url) + \"#studio\" });\n  }\n});\n";
+var README_TXT="ClipsMe Chrome Extension — v"+EXT_VERSION+"\n================================================\n\nWHAT IT DOES\n- Adds a gold \"Clip with ClipsMe\" button under the title on YouTube watch pages.\n- Toolbar popup: shows the tab you are on and sends its link to ClipsMe in one click.\n- Right-click menu on YouTube, Twitch and Kick: \"Clip this video with ClipsMe\".\n- ClipsMe opens with the video link already filled in.\n\nINSTALL (one tap + Chrome's one confirmation, about 30 seconds)\n1. On the ClipsMe Extension page, tap INSTALL EXTENSION — a signed file named clipsme-extension.crx downloads. No unzip, no folder.\n2. Open chrome://extensions (Edge: edge://extensions), drag the downloaded file onto that page, and tap \"Add extension\" when Chrome asks.\nThat's all — no Developer mode, no folder picking, no pin required. The gold \"Clip with ClipsMe\" button appears on YouTube watch pages by itself; the popup lives in the puzzle-piece menu.\n\nPERMISSIONS (exactly these, nothing more)\n- tabs: read the current tab's address; open ClipsMe in a new tab.\n- contextMenus: the right-click item.\n- youtube.com / twitch.tv / kick.com pages: add the button and menu there.\nNo data is collected and nothing is tracked.\n\nSETTING — YOUR CLIPSME ADDRESS\nThe extension opens https://clipsme.vercel.app/\nIf your ClipsMe site lives at another address, change the APP_URL line at the\ntop of popup.js, background.js and content.js, then press Reload on the\nextensions page.\n";
 function extManifest(withIcons){
   var m={
     manifest_version:3,
