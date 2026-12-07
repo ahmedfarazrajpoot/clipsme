@@ -6264,6 +6264,7 @@ function hashtagsFor(c){
    the first clip of a video downloads, every other clip of the SAME
    video downloads with a single click on its Download button. */
 var cmLinkFiles={};
+var cmLinkBlobs={};
 /* DOWNLOAD for a link clip — NEVER a file picker, NEVER an Open dialog.
    The click resolves the clip's source video through ClipsMe's download
    routes (the saved download service first, then — only if the
@@ -6278,6 +6279,18 @@ function cmDownloadLinkClip(c,btn,watchUrl){
   var old=btn.textContent;
   function done(msg){btn.disabled=false;btn.textContent=old;if(msg)toast(msg)}
   if(!url){done("This clip's source link is missing — nothing was saved.");return}
+  var preLoaded=(ytId&&cmLinkFiles[ytId])||c.fileUrl;
+  if(preLoaded){
+    try{var wac0=window.__cmWarmAc||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);if(wac0){if(wac0.state==="suspended"&&wac0.resume)wac0.resume();window.__cmWarmAc=wac0}}catch(e){}
+    c.fileUrl=preLoaded;c.source="file";c.convertedFromLink=true;
+    if(ytId&&cmLinkBlobs[ytId]&&!c.__rawMp4Blob)c.__rawMp4Blob=cmLinkBlobs[ytId];
+    toast("Trimming & saving Clip "+c.n+" (.mp4) now…");
+    exportFileClip(c,btn,function(ok,errMsg){
+      if(ok&&window.__cmSetLastDl)window.__cmSetLastDl("OK");
+      else if(!ok&&window.__cmSetLastDl)window.__cmSetLastDl(errMsg||"Failed");
+    });
+    return;
+  }
   if(!window.__cmResolveVideo||!window.__cmFetchBlob){done("Download is still starting — nothing was saved. Wait a second, then press Download again.");return}
   btn.disabled=true;btn.textContent="Downloading…";
   try{var wac=window.__cmWarmAc||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);if(wac){if(wac.state==="suspended"&&wac.resume)wac.resume();window.__cmWarmAc=wac}}catch(e){}
@@ -6295,7 +6308,7 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       }
       var mp4Blob=new Blob([blob],{type:"video/mp4"});
       var burl=URL.createObjectURL(mp4Blob);
-      if(ytId)cmLinkFiles[ytId]=burl;
+      if(ytId){cmLinkFiles[ytId]=burl;cmLinkBlobs[ytId]=mp4Blob}
       c.fileUrl=burl;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;
       btn.disabled=false;btn.textContent=old;
       toast("Video fetched — trimming & saving Clip "+c.n+" (.mp4) now…");
