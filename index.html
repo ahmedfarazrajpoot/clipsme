@@ -336,10 +336,12 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .clip{background:var(--panel-grad);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow-card);transition:transform .3s,box-shadow .3s,border-color .3s}
 .clip:hover{transform:translateY(-3px);border-color:var(--line2);box-shadow:0 32px 60px rgba(0,0,0,.55),0 0 0 1px rgba(212,175,55,.06),inset 0 1px 0 rgba(252,246,186,.08)}
 .clip .thumb{position:relative;background:#000}
-.clip .thumb img,.clip .thumb video{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
+.clip .thumb>img,.clip .thumb .lib-yt-wrap>img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .clip .thumb.portrait{display:flex;justify-content:center}
-.clip .thumb.portrait img,.clip .thumb.portrait video{width:auto;height:280px;aspect-ratio:9/16;object-fit:cover}
-.clip .thumb.square img,.clip .thumb.square video{aspect-ratio:1/1}
+.clip .thumb.portrait>img{width:auto;height:300px;aspect-ratio:9/16;object-fit:cover}
+.clip .thumb.square>img{aspect-ratio:1/1}
+.clip .thumb .cmp{width:100%}
+.clip .thumb .cmp-stage video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block}
 .clip .score{position:absolute;top:10px;left:10px;background:linear-gradient(180deg,#251D0C,#0C0905);border:1px solid var(--cap-border);color:var(--gold-hi);font-weight:800;font-size:.8rem;border-radius:999px;padding:5px 12px;box-shadow:0 10px 20px rgba(0,0,0,.48),0 2px 0 #040302,inset 0 1px 0 rgba(252,246,186,.20)}
 .clip .dur{position:absolute;bottom:8px;right:8px;background:rgba(0,0,0,.8);color:#fff;font-size:.78rem;font-weight:700;border-radius:6px;padding:3px 8px}
 .clip .body{padding:18px;display:flex;flex-direction:column;gap:9px;flex:1}
@@ -357,7 +359,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .lib-yt-wrap{position:relative;width:100%;background:#000}
 .lib-yt-wrap>img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;background:#000}
 .clip .thumb.portrait .lib-yt-wrap{display:flex;justify-content:center}
-.clip .thumb.portrait .lib-yt-wrap>img{width:auto;height:280px;aspect-ratio:9/16;object-fit:cover}
+.clip .thumb.portrait .lib-yt-wrap>img{width:auto;height:300px;aspect-ratio:9/16;object-fit:cover}
 .lib-play-overlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;background:var(--gold-btn);color:#1a1405;border:1px solid #f6e08a;border-radius:999px;padding:0 16px;height:38px;min-height:38px;max-width:88%;font-weight:800;font-size:.92rem;line-height:1;white-space:nowrap;cursor:pointer;font-family:inherit;box-shadow:0 10px 22px rgba(0,0,0,.45),0 4px 12px rgba(212,175,55,.35),inset 0 1px 0 rgba(255,255,255,.6),inset 0 -1px 0 rgba(90,64,8,.35);transition:filter .2s,transform .2s}
 .lib-play-overlay span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;white-space:nowrap}
 .lib-play-overlay:hover{filter:brightness(1.08);transform:translate(-50%,-50%) scale(1.04)}
@@ -1607,12 +1609,12 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         <div>
           <label class="flabel" style="margin-top:0">1 · Subject Tracking &amp; 9:16 Framing</label>
           <div class="seg" role="group" aria-label="Crop and tracking mode" style="width:100%">
-            <button type="button" data-cropmode="face" aria-pressed="true">👤 Auto Face + Motion</button>
+            <button type="button" data-cropmode="face" aria-pressed="false">👤 Auto Face + Motion</button>
             <button type="button" data-cropmode="motion" aria-pressed="false">⚡ Motion Track</button>
-            <button type="button" data-cropmode="centre" aria-pressed="false">⬤ Centre</button>
+            <button type="button" data-cropmode="centre" aria-pressed="true">⬤ Centre</button>
             <button type="button" data-cropmode="left" aria-pressed="false">⬅ Left</button>
           </div>
-          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">👤 <b style="color:var(--gold2)">Auto Face + Motion Tracking ON</b> — follows speaker faces (FaceDetector) + active subject movement frame-by-frame inside the 9:16 window, smoothed to avoid jitter.</p>
+          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">⬤ <b style='color:var(--gold2)'>Centre 9:16 crop ON</b> — keeps original source sharpness with zero stretching or upscaling (≤ 1.000×).</p>
         </div>
         <div>
           <label class="flabel" style="margin-top:0">2 · Auto-Captions &amp; Word Selection</label>
@@ -6023,50 +6025,45 @@ function cmEven(n){n=Math.round(n);return n%2?n+1:n}
 /* Crop-position setting for the whole Studio: "face" (default,
    face-tracking ON), "centre" or "left" — picked with the
    Left / Centre / Face-track buttons under the Crop Calculator. */
-var cmCropMode="face";
+var cmCropMode="centre";
 var cmLastSrc={w:1920,h:1080};
-/* The 9:16 crop with FACE TRACKING: fx is the tracked face / main
-   subject centre as a fraction of the source width (from the analysis
-   focus map — FaceDetector where the browser has one, motion-weighted
-   subject centre otherwise). The crop window's X follows the face:
-   X = face centre − crop w/2, clamped to 0…(W − crop w) — for a
-   1920×1080 source that is crop=608:1080:X:0,scale=1080:1920 with X
-   clamped 0–1312, so the face lands centred in the 1080×1920 output.
-   Modes: "face" uses fx; "centre" is the fixed centre (X 656 on
-   1920×1080); "left" pins X to 0. */
+/* 9:16 crop without upscaling beyond source resolution (<= 1.000x).
+   1920x1080 landscape -> 608x1080 centre crop (1.000x).
+   1280x720 landscape -> 406x720 centre crop (1.000x, never upscaled to 1080p).
+   1080x1920 vertical -> 1080x1920 (1.000x). */
 function cmCrop916(vw,vh,fx,mode){
   vw=Math.round(+vw)||1920;vh=Math.round(+vh)||1080;
   var cw,ch;
-  if(vw/vh>9/16){ch=vh;cw=cmEven(vh*9/16);if(cw>vw){cw=vw-(vw%2);ch=cmEven(cw*16/9)}}
-  else{cw=vw;ch=cmEven(vw*16/9);if(ch>vh){ch=vh-(vh%2);cw=cmEven(ch*9/16)}}
+  if(vw/vh>9/16){ch=vh-(vh%2);cw=cmEven(ch*9/16);if(cw>vw){cw=vw-(vw%2);ch=cmEven(cw*16/9)}}
+  else{cw=vw-(vw%2);ch=cmEven(cw*16/9);if(ch>vh){ch=vh-(vh%2);cw=cmEven(ch*9/16)}}
   if(ch>vh)ch=vh;if(cw>vw)cw=vw;
-  var maxX=vw-cw,x;
+  cw=Math.max(2,cw-(cw%2));ch=Math.max(2,ch-(ch%2));
+  var maxX=Math.max(0,vw-cw),x;
   mode=mode||(typeof fx==="number"?"face":"centre");
   if(mode==="left")x=0;
   else if((mode==="face"||mode==="motion")&&typeof fx==="number"&&isFinite(fx))x=Math.max(0,Math.min(maxX,Math.round(fx*vw-cw/2)));
   else x=Math.round(maxX/2);
-  var y=Math.round((vh-ch)/2),scale=1080/cw;
-  return{srcW:vw,srcH:vh,w:cw,h:ch,x:x,y:y,left:0,right:maxX,mode:mode,outW:1080,outH:1920,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"crop="+cw+":"+ch+":"+x+":"+y+",scale=1080:1920"};
+  var y=Math.max(0,Math.round((vh-ch)/2));
+  var scale=Math.min(1,1080/cw,1920/ch);
+  var outW=Math.max(2,cmEven(cw*scale)),outH=Math.max(2,cmEven(ch*scale));
+  var ff=(outW===cw&&outH===ch)?("crop="+cw+":"+ch+":"+x+":"+y):("crop="+cw+":"+ch+":"+x+":"+y+",scale="+outW+":"+outH);
+  return{srcW:vw,srcH:vh,w:cw,h:ch,x:x,y:y,left:0,right:maxX,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:ff};
 }
-/* Split screen on the same formula: two 1080×960 halves stacked.
-   Each half's crop is H × 9/8 (the 1080:960 frame ratio) rounded to even.
-   Source 1920×1080: each crop 1216×1080, each scaled 0.888× to 1080×960,
-   then vstack. The TOP half follows the face cam (its X follows the
-   tracked face, same clamp); the bottom half stays at centre x 352. */
 function cmSplit916(vw,vh,fx,mode){
   vw=Math.round(+vw)||1920;vh=Math.round(+vh)||1080;
-  var ch=vh,cw=cmEven(vh*9/8);if(cw>vw)cw=vw-(vw%2);
-  var maxX=vw-cw,bottomX=Math.round(maxX/2),topX=0;
+  var ch=vh-(vh%2),cw=cmEven(ch*9/8);if(cw>vw)cw=vw-(vw%2);
+  var maxX=Math.max(0,vw-cw),bottomX=Math.round(maxX/2),topX=0;
   mode=mode||(typeof fx==="number"?"face":"centre");
   if(mode==="centre")topX=bottomX;
   else if((mode==="face"||mode==="motion")&&typeof fx==="number"&&isFinite(fx))topX=Math.max(0,Math.min(maxX,Math.round(fx*vw-cw/2)));
-  var scale=1080/cw;
-  return{srcW:vw,srcH:vh,w:cw,h:ch,topX:topX,bottomX:bottomX,y:0,mode:mode,outW:1080,outH:960,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"[0:v]crop="+cw+":"+ch+":"+topX+":0,scale=1080:960[t];[0:v]crop="+cw+":"+ch+":"+bottomX+":0,scale=1080:960[b];[t][b]vstack"};
+  var scale=Math.min(1,1080/cw,960/ch);
+  var outW=Math.max(2,cmEven(cw*scale)),outH=Math.max(2,cmEven(ch*scale));
+  return{srcW:vw,srcH:vh,w:cw,h:ch,topX:topX,bottomX:bottomX,y:0,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"[0:v]crop="+cw+":"+ch+":"+topX+":0,scale="+outW+":"+outH+"[t];[0:v]crop="+cw+":"+ch+":"+bottomX+":0,scale="+outW+":"+outH+"[b];[t][b]vstack"};
 }
 function cmCropLine(c){
-  var cr=(c&&c.crop)||cmCrop916(1920,1080);
+  var cr=(c&&c.crop)||cmCrop916(1920,1080,0.5,"centre");
   var lab=cr.mode==="face"?"Face-track x ":cr.mode==="motion"?"Motion-track x ":cr.mode==="left"?"Left x ":"Centre x ";
-  return "Crop "+cr.w+"×"+cr.h+" · "+lab+cr.x+", y "+cr.y+" · Scale "+cr.scaleTxt+"× → 1080×1920";
+  return "Crop "+cr.w+"×"+cr.h+" · "+lab+cr.x+", y "+cr.y+" · Scale "+cr.scaleTxt+"× → "+cr.outW+"×"+cr.outH;
 }
 function cmSplitLine(c){
   var cr=(c&&c.crop)||cmCrop916(1920,1080),sp=(c&&c.splitCrop)||cmSplit916(cr.srcW,cr.srcH);
@@ -7223,10 +7220,10 @@ function cmFilePlayer(unit,opts){
   var ratio=(opts.ratio==="9:16"||opts.ratio==="1:1")?opts.ratio:null;
   var root=document.createElement("div");root.className="cmp"+(opts.card?" cmp-card":"");
   var stage=document.createElement("div");stage.className="cmp-stage";
-  if(ratio){stage.style.aspectRatio=ratio==="9:16"?"9 / 16":"1 / 1";stage.style.maxHeight=opts.card?"300px":"68vh";root.style.maxWidth=opts.card?(ratio==="9:16"?"169px":"300px"):(ratio==="9:16"?"340px":"560px");root.style.margin="0 auto"}
+  if(ratio){stage.style.aspectRatio=ratio==="9:16"?"9 / 16":"1 / 1";stage.style.maxHeight=opts.card?"340px":"72vh";root.style.maxWidth=opts.card?(ratio==="9:16"?"240px":"320px"):(ratio==="9:16"?"440px":"760px");root.style.margin="0 auto"}
   var v=document.createElement("video");
   if(opts.src)v.src=opts.src;
-  v.playsInline=true;v.preload="metadata";v.setAttribute("playsinline","");v.setAttribute("aria-label","ClipsMe player — your video");
+  v.playsInline=true;v.preload="auto";v.setAttribute("playsinline","");v.setAttribute("aria-label","ClipsMe player — your video");
   if(ratio){v.style.objectFit="cover";v.style.objectPosition=Math.round(((opts.focusX!=null&&isFinite(opts.focusX))?opts.focusX:0.5)*100)+"% 50%"}
   if(opts.autoplay){v.autoplay=true;v.muted=true}
   stage.appendChild(v);
@@ -7352,7 +7349,16 @@ function playClip(c){
 }
 
 /* ---------- export: uploaded file clips (real re-encode in browser) ---------- */
-function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[720,720];return[960,540]}
+function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[720,720];return[1920,1080]}
+function sourceAwareSize(r,vw,vh){
+  vw=Math.round(+vw)||0;vh=Math.round(+vh)||0;
+  if(!vw||!vh)return ratioSize(r);
+  if(r==="9:16"){var cr=cmCrop916(vw,vh,0.5,"centre");return[cr.outW,cr.outH]}
+  if(r==="1:1"){var side=cmEven(Math.min(vw,vh,1080));return[Math.max(2,side),Math.max(2,side)]}
+  var sw=vw-(vw%2),sh=vh-(vh%2);
+  var sc=Math.min(1,1920/Math.max(2,sw),1080/Math.max(2,sh));
+  return[Math.max(2,cmEven(sw*sc)),Math.max(2,cmEven(sh*sc))];
+}
 function pickMime(hasAudio){
   var av=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   var vo=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
@@ -7377,12 +7383,11 @@ function exportFileClip(c,btn,onDone){
   }
   var old=btn.textContent;btn.disabled=true;btn.textContent="Exporting…";
   var size=ratioSize(c.ratio),W=size[0],H=size[1];
-  var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;var ctx=canvas.getContext("2d");
+  var canvas=document.createElement("canvas");var ctx=canvas.getContext("2d");
   var v=document.createElement("video");v.src=srcUrl;v.playsInline=true;v.preload="auto";v.crossOrigin="anonymous";
   v.style.cssText="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.001;pointer-events:none";
   document.body.appendChild(v);
   var stream=null;
-  try{stream=canvas.captureStream(30)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
   var ac=null,mix=null,hasAudio=false,ownAc=false,decodedAudio=null,audioSrcNode=null;
   var mime="",rec=null;
   var chunks=[],pumpTimer=null,hardTimer=null,stopWatch=null;
@@ -7396,7 +7401,7 @@ function exportFileClip(c,btn,onDone){
     try{v.removeAttribute("src");v.load()}catch(e){}
     try{v.remove()}catch(e){}
     if(ownAc&&ac){try{ac.close()}catch(e){}}
-    try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
+    if(stream)try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
   }
   function saveMp4Direct(reason){
     if(c.__rawMp4Blob){
@@ -7430,48 +7435,57 @@ function exportFileClip(c,btn,onDone){
   v.addEventListener("error",function(){failExport("That video file could not be read for export.")});
   function initRecorderAndPlay(){
     if(finished||failed)return;
-    v.muted=true;
-    try{
-      if(ac&&ac.state==="running"&&decodedAudio){
-        mix=ac.createMediaStreamDestination();
-        mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
-      }else{
-        if(ownAc&&ac){try{ac.close()}catch(e){}}
-        ac=null;
-      }
-    }catch(e){hasAudio=false}
-    mime=pickMime(hasAudio);
-    if(mime.indexOf("mp4")===-1&&c.__rawMp4Blob){
-      finished=true;cleanupEl();btn.disabled=false;btn.textContent=old;
-      saveMp4Direct("H.264 + AAC");
-      return;
-    }
-    try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){try{v.remove()}catch(e2){}btn.disabled=false;btn.textContent=old;try{stream.getTracks().forEach(function(t){t.stop()})}catch(e2){}toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");notify(false,"recorder start failed");return}
-    rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
-    rec.onstop=function(){
-      if(finished)return;
-      finished=true;
-      cleanupEl();
-      btn.disabled=false;btn.textContent=old;
-      if(failed)return;
-      var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
-      var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
-      if(blob.size<2048){
-        if(!saveMp4Direct("direct MP4")){toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");notify(false,"empty export")}
+    function startWithMetadata(){
+      if(finished||failed)return;
+      var sz=sourceAwareSize(c.ratio,v.videoWidth,v.videoHeight);
+      W=sz[0];H=sz[1];
+      canvas.width=W;canvas.height=H;
+      ctx=canvas.getContext("2d");
+      if(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
+      try{stream=canvas.captureStream(30)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
+      v.muted=true;
+      try{
+        if(ac&&ac.state==="running"&&decodedAudio){
+          mix=ac.createMediaStreamDestination();
+          mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
+        }else{
+          if(ownAc&&ac){try{ac.close()}catch(e){}}
+          ac=null;
+        }
+      }catch(e){hasAudio=false}
+      mime=pickMime(hasAudio);
+      if(mime.indexOf("mp4")===-1&&c.__rawMp4Blob){
+        finished=true;cleanupEl();btn.disabled=false;btn.textContent=old;
+        saveMp4Direct("H.264 + AAC");
         return;
       }
-      if(ext!=="mp4"&&saveMp4Direct("H.264 + AAC"))return;
-      var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
-      if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".webm");toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.");notify(true)})}
-      else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.");notify(true)}
-    };
-    setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
-    function startClipSeek(){
+      var bps=Math.max(6000000,Math.min(18000000,Math.round(W*H*9)));
+      var recOpts=mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps};
+      try{rec=new MediaRecorder(stream,recOpts)}catch(e1){try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");notify(false,"recorder start failed");return}}
+      rec.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data)};
+      rec.onstop=function(){
+        if(finished)return;
+        finished=true;
+        cleanupEl();
+        btn.disabled=false;btn.textContent=old;
+        if(failed)return;
+        var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
+        var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
+        if(blob.size<2048){
+          if(!saveMp4Direct("direct MP4")){toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");notify(false,"empty export")}
+          return;
+        }
+        if(ext!=="mp4"&&saveMp4Direct("H.264 + AAC"))return;
+        var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
+        if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".webm");toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.");notify(true)})}
+        else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.");notify(true)}
+      };
+      setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
       var targetT=Math.min(Math.max(0,c.start+0.05),Math.max(0,(v.duration||c.end)-0.2));
       v.currentTime=targetT;
     }
-    v.onloadedmetadata=startClipSeek;
-    if(v.readyState>=1)setTimeout(startClipSeek,10);
+    if(v.readyState>=1)startWithMetadata();
+    else v.addEventListener("loadedmetadata",startWithMetadata,{once:true});
   }
   (function prepareAudio(){
     var doneAc=false;
@@ -8820,21 +8834,27 @@ $("plSheet").addEventListener("click",function(){
 /* ---------- (5) one-tap multi-format export ---------- */
 document.querySelectorAll("#mfFormats button").forEach(function(b){b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")==="true"?"false":"true")})});
 function mfExportOne(c,ratio,q,done){
-  var base={"9:16":[1080,1920],"1:1":[720,720],"16:9":[960,540]}[ratio]||[1080,1920];
+  var base=ratioSize(ratio);
   var W=Math.round(base[0]*q/2)*2,H=Math.round(base[1]*q/2)*2;
-  var canvas=document.createElement("canvas");canvas.width=W;canvas.height=H;var ctx=canvas.getContext("2d");
+  var canvas=document.createElement("canvas");var ctx=canvas.getContext("2d");
   var v=document.createElement("video");v.src=c.fileUrl||state.fileUrl;v.playsInline=true;v.muted=false;
-  var stream=canvas.captureStream(30);
-  var ac=null;
-  try{ac=new (window.AudioContext||window.webkitAudioContext)();var srcNode=ac.createMediaElementSource(v);var mix=ac.createMediaStreamDestination();srcNode.connect(mix.destination);srcNode.connect(ac.destination);mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)})}catch(e){}
-  var mime=(typeof pickMime==="function")?pickMime():"";var rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);var chunks=[],started=false,failed=false;
+  var stream=null;var rec=null;var ac=null;
+  var mime=(typeof pickMime==="function")?pickMime():"";var chunks=[],started=false,failed=false;
   var wm=false;
-  function fail(msg){if(failed)return;failed=true;try{if(rec.state!=="inactive")rec.stop()}catch(e){}try{v.pause();if(ac)ac.close()}catch(e){}done(false,msg)}
-  rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
-  rec.onstop=function(){try{v.pause();if(ac)ac.close()}catch(e){}if(failed)return;var blob=new Blob(chunks,{type:mime||"video/webm"});if(blob.size<2048){done(false,"the "+ratio+" render came back empty — keep the tab visible and try again");return}downloadBlob(blob,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+ratio.replace(":","x")+"-"+W+"x"+H+"."+(mime.indexOf("mp4")>-1?"mp4":"webm"));done(true)};
+  function fail(msg){if(failed)return;failed=true;try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}try{v.pause();if(ac)ac.close()}catch(e){}if(stream)try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}done(false,msg)}
   v.addEventListener("error",function(){fail("the video file could not be read for the "+ratio+" render")});
   setTimeout(function(){if(!started)fail("the "+ratio+" render could not start in time")},15000);
-  v.onloadedmetadata=function(){v.currentTime=c.start+0.05;v.onseeked=function(){v.onseeked=null;started=true;rec.start(200);v.play().catch(function(){});
+  v.onloadedmetadata=function(){
+    var nat=sourceAwareSize(ratio,v.videoWidth,v.videoHeight);
+    W=Math.max(2,cmEven(nat[0]*Math.min(1,q)));H=Math.max(2,cmEven(nat[1]*Math.min(1,q)));
+    canvas.width=W;canvas.height=H;ctx=canvas.getContext("2d");if(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
+    stream=canvas.captureStream(30);
+    try{ac=new (window.AudioContext||window.webkitAudioContext)();var srcNode=ac.createMediaElementSource(v);var mix=ac.createMediaStreamDestination();srcNode.connect(mix.destination);srcNode.connect(ac.destination);mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)})}catch(e){}
+    var bps=Math.max(6000000,Math.min(18000000,Math.round(W*H*9)));
+    try{rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps})}catch(e1){rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}
+    rec.ondataavailable=function(e){if(e.data.size)chunks.push(e.data)};
+    rec.onstop=function(){try{v.pause();if(ac)ac.close()}catch(e){}if(stream)try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}if(failed)return;var blob=new Blob(chunks,{type:mime||"video/webm"});if(blob.size<2048){done(false,"the "+ratio+" render came back empty — keep the tab visible and try again");return}downloadBlob(blob,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+ratio.replace(":","x")+"-"+W+"x"+H+"."+(mime.indexOf("mp4")>-1?"mp4":"webm"));done(true)};
+    v.currentTime=c.start+0.05;v.onseeked=function(){v.onseeked=null;started=true;rec.start(200);v.play().catch(function(){});
     (function draw(){
       if(failed)return;
       if(v.paused||v.ended||v.currentTime>=c.end){if(rec.state!=="inactive")rec.stop();return}
@@ -10688,7 +10708,7 @@ function fetchChannel(key,p){
               var byId={};(vj.items||[]).forEach(function(v){byId[v.id]=v});
               ch.recent=ids.map(function(id){return byId[id]}).filter(Boolean).map(function(v){
                 var vs=v.statistics||{};
-                return{title:(v.snippet||{}).title||"",thumb:((v.snippet||{}).thumbnails&&v.snippet.thumbnails.default)?v.snippet.thumbnails.default.url:"",views:parseInt(vs.viewCount||"0",10),likes:parseInt(vs.likeCount||"0",10),comments:parseInt(vs.commentCount||"0",10),dur:cmIsoDuration((v.contentDetails||{}).duration),date:(v.snippet||{}).publishedAt?new Date(v.snippet.publishedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):""};
+                return{title:(v.snippet||{}).title||"",thumb:((v.snippet||{}).thumbnails&&(v.snippet.thumbnails.maxres||v.snippet.thumbnails.high||v.snippet.thumbnails.medium||v.snippet.thumbnails.default))?(v.snippet.thumbnails.maxres||v.snippet.thumbnails.high||v.snippet.thumbnails.medium||v.snippet.thumbnails.default).url:"",views:parseInt(vs.viewCount||"0",10),likes:parseInt(vs.likeCount||"0",10),comments:parseInt(vs.commentCount||"0",10),dur:cmIsoDuration((v.contentDetails||{}).duration),date:(v.snippet||{}).publishedAt?new Date(v.snippet.publishedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):""};
               });
               if(ch.recent.length)ch.recentAvgViews=ch.recent.reduce(function(a,r){return a+r.views},0)/ch.recent.length;
               return ch;
@@ -10860,7 +10880,7 @@ function cmRenderVideoCard(v,box){
         var html="<div class='search-list'>";
         res.items.forEach(function(x,i){
           var sn=x.snippet||{},v=res.byId[x.id.videoId]||{},vs=v.statistics||{},cd=v.contentDetails||{};
-          var thumb=(sn.thumbnails&&(sn.thumbnails.medium||sn.thumbnails.default))?(sn.thumbnails.medium||sn.thumbnails.default).url:"";
+          var thumb=(sn.thumbnails&&(sn.thumbnails.maxres||sn.thumbnails.high||sn.thumbnails.medium||sn.thumbnails.default))?(sn.thumbnails.maxres||sn.thumbnails.high||sn.thumbnails.medium||sn.thumbnails.default).url:"";
           html+="<div class='search-item'>"+(thumb?"<img src='"+esc(thumb)+"' alt=''>":"")+"<div><b>"+(i+1)+". "+esc(sn.title||"")+"</b><small>"+esc(sn.channelTitle||"")+" · "+(sn.publishedAt?new Date(sn.publishedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"")+(vs.viewCount!==undefined?" · <b style='color:var(--gold2)'>"+fmtNum(parseInt(vs.viewCount,10))+" views</b>":"")+(cd.duration?" · "+cmIsoDuration(cd.duration):"")+"</small><small>"+esc((sn.description||"").slice(0,140))+"</small></div></div>";
         });
         html+="</div>";
