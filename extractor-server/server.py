@@ -11,6 +11,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
+import hashlib
 import importlib.util
 import json
 import os
@@ -129,7 +130,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
         self.send_header("Access-Control-Allow-Private-Network", "true")
-        self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length")
+        self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length, X-ClipsMe-Trimmed")
 
     def _json(self, code: int, payload: dict):
         body = json.dumps(payload).encode("utf-8")
@@ -147,6 +148,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "video/mp4")
         self.send_header("Content-Length", str(size))
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("X-ClipsMe-Trimmed", "1" if filename == "clipsme-clip.mp4" else "0")
         self.end_headers()
         try:
             with open(path, "rb") as f:
@@ -185,6 +187,20 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urlparse(self.path)
+        if parsed.path == "/upload":
+            length = int(self.headers.get("Content-Length") or "0")
+            if length <= 0 or length > 52428800:
+                self._json(400, {"error": "invalid upload size"})
+                return
+            raw = self.rfile.read(length)
+            key = hashlib.sha256(raw).hexdigest()[:16]
+            up_dir = os.path.join(tempfile.gettempdir(), "clipsme_uploads")
+            os.makedirs(up_dir, exist_ok=True)
+            out = os.path.join(up_dir, f"{key}.mp4")
+            with open(out, "wb") as wf:
+                wf.write(raw)
+            self._json(200, {"ok": True, "file": f"{key}.mp4", "bytes": len(raw)})
+            return
         if parsed.path != "/cookies":
             self._json(404, {"error": "not found"})
             return
@@ -225,6 +241,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "ok": True,
                 "ytdlp": _has_ytdlp(),
                 "ffmpeg": bool(_ffmpeg_bin()),
+                "ffmpegClip": bool(_ffmpeg_bin()),
+                "whisper": importlib.util.find_spec("faster_whisper") is not None or importlib.util.find_spec("whisper") is not None,
+                "opencv": importlib.util.find_spec("cv2") is not None,
                 "proxy": bool(PROXY_URL),
                 "ytApi": bool(YOUTUBE_API_KEY),
                 "cookiesSaved": saved,
@@ -272,6 +291,42 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         if not self._check_auth_and_rate():
             return
 
+        if parsed.path == "/clip":
+            ffmpeg = _ffmpeg_bin()
+            fname = (qs.get("file") or [""])[0].strip()
+            if not re.fullmatch(r"[0-9a-f]{16}\.mp4", fname):
+                self._json(400, {"error": "invalid file id"})
+                return
+            src_path = os.path.join(tempfile.gettempdir(), "clipsme_uploads", fname)
+            if not os.path.isfile(src_path) or not ffmpeg:
+                self._json(404, {"error": "uploaded file or ffmpeg not found"})
+                return
+            s_str = (qs.get("start") or [""])[0].strip()
+            e_str = (qs.get("end") or [""])[0].strip()
+            ratio = (qs.get("ratio") or ["9:16"])[0].strip()
+            fx_s = (qs.get("fx") or ["0.5"])[0].strip()
+            if not (re.fullmatch(r"\d+(\.\d+)?", s_str) and re.fullmatch(r"\d+(\.\d+)?", e_str) and float(e_str) > float(s_str)):
+                self._json(400, {"error": "valid start and end seconds required"})
+                return
+            start_v, end_v = float(s_str), float(e_str)
+            fx_v = min(0.95, max(0.05, float(fx_s))) if re.fullmatch(r"0(\.\d+)?|1(\.0+)?", fx_s) else 0.5
+            with tempfile.TemporaryDirectory() as tmpdir:
+                out_p = os.path.join(tmpdir, "clip.mp4")
+                vf = "setsar=1"
+                if ratio == "9:16":
+                    vf = f"crop=if(gt(iw/ih\\,9/16)\\,trunc(ih*9/32)*2\\,trunc(iw/2)*2):if(gt(iw/ih\\,9/16)\\,trunc(ih/2)*2\\,trunc(iw*16/18)*2):max(0\\,min(iw-ow\\,round({fx_v:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,setsar=1"
+                elif ratio == "1:1":
+                    vf = f"crop=min(iw\\,ih):min(iw\\,ih):max(0\\,min(iw-ow\\,round({fx_v:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1080,ih)',setsar=1"
+                pre = max(0.0, start_v - 1.5)
+                fine = max(0.0, start_v - pre)
+                ff_cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{pre:.3f}", "-i", src_path, "-ss", f"{fine:.3f}", "-t", f"{end_v - start_v:.3f}", "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart", out_p]
+                ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
+                if ff_res.returncode == 0 and os.path.isfile(out_p):
+                    self._send_mp4_file(out_p, "clipsme-clip.mp4")
+                    return
+                self._json(502, {"error": (ff_res.stderr or "ffmpeg clip failed")[:200]})
+            return
+
         target = (qs.get("url") or [""])[0].strip()
         if not _valid_http_url(target):
             self._json(400, {"error": "valid http(s) url parameter required"})
@@ -288,10 +343,12 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             start_s = (qs.get("start") or [""])[0].strip()
             end_s = (qs.get("end") or [""])[0].strip()
             ratio = (qs.get("ratio") or [""])[0].strip()
+            fx_s = (qs.get("fx") or ["0.5"])[0].strip()
+            fx_v = min(0.95, max(0.05, float(fx_s))) if re.fullmatch(r"0(\.\d+)?|1(\.0+)?", fx_s) else 0.5
             stream_mode = (qs.get("stream") or ["1"])[0] == "1"
             start = float(start_s) if re.match(r"^\d+(\.\d+)?$", start_s) else None
             end = float(end_s) if re.match(r"^\d+(\.\d+)?$", end_s) else None
-            self._handle_download(target, max(144, min(2160, q)), start, end, ratio, stream_mode)
+            self._handle_download(target, max(144, min(2160, q)), start, end, ratio, stream_mode, fx_v)
         else:
             self._json(404, {"error": "not found"})
 
@@ -348,7 +405,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             except Exception as exc:
                 self._json(500, {"error": str(exc)})
 
-    def _handle_download(self, target: str, quality: int, start, end, ratio: str, stream_mode: bool):
+    def _handle_download(self, target: str, quality: int, start, end, ratio: str, stream_mode: bool, fx: float = 0.5):
         ffmpeg = _ffmpeg_bin()
         # If trim range is requested (or stream_mode=1), download & stream MP4 directly with CORS *
         if stream_mode:
@@ -377,9 +434,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                     if ffmpeg and (ratio in ("9:16", "1:1") or not src_file.endswith(".mp4")):
                         vf = []
                         if ratio == "9:16":
-                            vf.append("crop=if(gt(iw/ih\\,9/16)\\,ih*9/16\\,iw):if(gt(iw/ih\\,9/16)\\,ih\\,iw*16/9):(iw-ow)/2:(ih-oh)/2,scale=1080:1920,setsar=1")
+                            vf.append(f"crop=if(gt(iw/ih\\,9/16)\\,trunc(ih*9/32)*2\\,trunc(iw/2)*2):if(gt(iw/ih\\,9/16)\\,trunc(ih/2)*2\\,trunc(iw*16/18)*2):max(0\\,min(iw-ow\\,round({fx:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,setsar=1")
                         elif ratio == "1:1":
-                            vf.append("crop=min(iw\\,ih):min(iw\\,ih),scale=720:720,setsar=1")
+                            vf.append(f"crop=min(iw\\,ih):min(iw\\,ih):max(0\\,min(iw-ow\\,round({fx:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1080,ih)',setsar=1")
                         ff_cmd = [ffmpeg, "-y", "-i", src_file]
                         if vf:
                             ff_cmd.extend(["-vf", ",".join(vf)])
