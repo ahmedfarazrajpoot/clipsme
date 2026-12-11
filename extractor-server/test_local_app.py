@@ -1,0 +1,67 @@
+"""Exercise the local download endpoint without contacting YouTube."""
+from http.client import HTTPConnection
+import json
+import subprocess
+import threading
+import unittest
+from unittest.mock import patch
+
+import local_app
+import server
+
+
+class LocalAppTest(unittest.TestCase):
+    path = "/download?stream=1&url=https%3A%2F%2Fwww.youtube.com%2Fwatch%3Fv%3Dabcdefghijk"
+
+    def setUp(self):
+        self.enterContext(patch.multiple(server, API_KEY="", PROXY_URL="", ALLOWED_ORIGIN=local_app.SITE))
+        self.enterContext(patch.object(server, "_active_cookies_file", return_value=""))
+        self.enterContext(patch.object(server, "_ffmpeg_bin", return_value="ffmpeg"))
+        self.enterContext(patch.object(local_app.LocalApp, "log_message"))
+        app = self.enterContext(server.ThreadingHTTPServer(("127.0.0.1", 0), local_app.LocalApp))
+        self.port = app.server_port
+        thread = threading.Thread(target=app.serve_forever, args=(0.05,), daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(app.shutdown)
+
+    def request(self, path, origin=local_app.SITE, method="GET"):
+        conn = HTTPConnection("127.0.0.1", self.port, timeout=3)
+        self.addCleanup(conn.close)
+        conn.request(method, path, headers={"Origin": origin, "Host": local_app.HOST})
+        return conn.getresponse()
+
+    def test_bot_check_response_and_runtime(self):
+        err = "Sign in to confirm you’re not a bot"
+        with patch.object(server.shutil, "which", return_value="node"), patch.object(
+            server.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, stderr=err)
+        ) as run:
+            response = self.request(self.path)
+        self.assertEqual(response.status, 502)
+        self.assertEqual(response.getheader("Access-Control-Allow-Origin"), local_app.SITE)
+        self.assertEqual(json.load(response)["code"], "youtube_bot_check")
+        cmd = run.call_args.args[0]
+        self.assertEqual(cmd[cmd.index("--js-runtimes") + 1], "node")
+        self.assertNotIn("--cookies", cmd)
+
+    def test_restrict_cross_origin_access(self):
+        self.assertEqual(self.request("/health").status, 200)
+        self.assertEqual(self.request(self.path, "https://other.invalid").status, 403)
+        self.assertEqual(self.request("/download?stream=1&url=https://other.invalid").status, 403)
+        self.assertEqual(self.request("/cookies", method="POST").status, 403)
+        with patch.object(server, "_active_cookies_file", return_value="configured"):
+            self.assertEqual(self.request(self.path).status, 403)
+
+    def test_vercel_only_gets_public_video_access(self):
+        site = local_app.VERCEL_SITE
+        for path in ("/health", self.path, self.path.replace("/download", "/info")):
+            response = self.request(path, site, "OPTIONS")
+            self.assertEqual(response.status, 204)
+            self.assertEqual(response.getheader("Access-Control-Allow-Origin"), site)
+        self.assertEqual(self.request(self.path, "https://other.vercel.app").status, 403)
+        self.assertEqual(self.request("/upload", site, "POST").status, 403)
+        self.assertEqual(self.request("/info?url=https://example.invalid", site).status, 403)
+
+
+if __name__ == "__main__":
+    unittest.main()

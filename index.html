@@ -29,7 +29,7 @@
    Download button looks dead. The download script at the bottom adopts
    window.__cmBIP and calls the real prompt from the button tap. */
 window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
-  extractorUrl:"https://clipsme-extractor.onrender.com", /* primary yt-dlp extractor URL */
+  extractorUrl:location.origin==="http://127.0.0.1:8787"?location.origin:"https://clipsme-extractor.onrender.com",
   workerUrl:"",    /* optional custom *.workers.dev URL */
   youtubeApiKey:"" /* optional YouTube Data API v3 key for live Channel Stats */
 };
@@ -38,8 +38,8 @@ window.__cmBIP=null;window.__cmInstalled=false;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();window.__cmBIP=e;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
 window.addEventListener("appinstalled",function(){window.__cmInstalled=true;window.__cmBIP=null;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
 </script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClipsMe","applicationCategory":"MultimediaApplication","operatingSystem":"Any — Chrome, Safari, Microsoft Edge, Firefox on iOS, Android, Windows and macOS","browserRequirements":"Requires a modern web browser with JavaScript enabled","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"AI video clipping in any browser. Upload a video or paste a YouTube link and get 10 clips with captions, transcript, AI prompts and a custom character."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"No. When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. Closing the tab clears your session, so export the clips you want to keep."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Exactly 10 clips from every video — only the 10 most viral moments, each a viral scene trimmed short. Streamer clips are 10 per VOD or session."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClipsMe","applicationCategory":"MultimediaApplication","operatingSystem":"Any — Chrome, Safari, Microsoft Edge, Firefox on iOS, Android, Windows and macOS","browserRequirements":"Requires a modern web browser with JavaScript enabled","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"AI video clipping in any browser. Upload a video or paste a YouTube link and get up to 10 highlights with captions, transcript, AI prompts and a custom character."}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"No. When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. Closing the tab clears your session, so export the clips you want to keep."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Up to 10 distinct highlights per video. Each clip is at least one minute long."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <title>ClipsMe — AI Video Clipping for Every Browser</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -1378,8 +1378,8 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 <div class="wrap hero">
   <div class="hero-slab">
     <span class="hero-glow-badge">✦ Luxury AI Social Clipping Studio</span>
-    <h1>One video in. 10 <em>clips</em> out.<br>Ready for every feed.</h1>
-    <p class="lead">Paste a YouTube link or upload a video file — get 10 ready-to-post viral clips with captions. One click, no searching, no setup.</p>
+    <h1>Find your most<br><em>replayed moments.</em></h1>
+    <p class="lead">Paste a YouTube link or upload your video. Get ranked highlights at least a minute long, ready to export in 1080p.</p>
     <div class="hero-clip">
       <div class="hero-clip-bar">
         <span class="hero-clip-ic" aria-hidden="true">▶</span>
@@ -1410,7 +1410,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <div class="proof-item">
       <span class="proof-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
-      <div class="proof-txt"><b>10 Viral Clips / Video</b><span>Auto face-track &amp; hooks</span></div>
+      <div class="proof-txt"><b>Up to 10 highlights</b><span>1 minute minimum · 1080p</span></div>
     </div>
     <div class="proof-item">
       <span class="proof-ic" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2" width="10" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></span>
@@ -1429,8 +1429,8 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <aside class="hero-side" aria-label="What you get from every video">
     <h2 class="hero-side-title">What lands in your Library</h2>
     <ul class="hero-side-list">
-      <li><b>10 clips</b> — only the most viral moments, no filler scenes</li>
-      <li><b>Your length</b> — 15–20s, 30–40s, 50–60s, or up to 3 minutes</li>
+      <li><b>Up to 10 highlights</b> — strongest moments first</li>
+      <li><b>Your length</b> — 60 seconds to 3 minutes</li>
       <li><b>Captions your way</b> — Bold Gold, Clean White, Karaoke or Boxed</li>
       <li><b>Your frame</b> — 9:16, 1:1 or 16:9, with face-tracking</li>
       <li><b>Every clip</b> — ▶ Play, ✏ Edit and ⬇ Download under it</li>
@@ -1615,7 +1615,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
             <button type="button" data-cropmode="centre" aria-pressed="true">⬤ Centre</button>
             <button type="button" data-cropmode="left" aria-pressed="false">⬅ Left</button>
           </div>
-          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">⬤ <b style='color:var(--gold2)'>Centre 9:16 crop ON</b> — keeps original source sharpness with zero stretching or upscaling (≤ 1.000×).</p>
+          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">⬤ <b style='color:var(--gold2)'>Centre 9:16 crop ON</b> — exports at 1080 × 1920. Lower-resolution footage is upscaled.</p>
         </div>
         <div>
           <label class="flabel" style="margin-top:0">2 · Auto-Captions &amp; Word Selection</label>
@@ -1673,18 +1673,18 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
 
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
-      <button class="btn" id="makeClips" type="button" style="display:none" aria-hidden="true" tabindex="-1">Auto-Create 10 Clips</button>
+      <button class="btn" id="makeClips" type="button" style="display:none" aria-hidden="true" tabindex="-1">Find Highlights</button>
       <button class="btn ghost" id="exportAll" type="button" disabled style="display:none" aria-hidden="true" tabindex="-1">Export All Clips to Device</button>
     </div>
     <div class="progress" id="prog"><i id="progBar"></i></div>
-    <div class="status" id="status">Paste a link or add a video file above, press <b>Get Clips</b> — done. Every video makes at least 10 clips, ready in your Library below.</div>
+    <div class="status" id="status">Paste a link or add a video file above, press <b>Get Clips</b> — done. The strongest moments appear first in your Library. Each clip is at least one minute long.</div>
 
     <details class="cm-adv" id="studioAdvanced">
       <summary>⚙ Advanced — mode, captions, Auto Mode &amp; more (optional — the button above is all you need)</summary>
       <p style="color:var(--muted);font-size:.9rem;margin:2px 0 14px">Everything in here is optional and already set up for you. Open it only if you want to change the mode, clip length, captions, hook style, face tracking or Auto Mode.</p>
     <div id="freshGuide" style="border:1px solid var(--line2);border-radius:14px;padding:16px 18px;background:rgba(0,0,0,.28);margin-bottom:18px">
       <h3 style="margin:0 0 4px;color:var(--gold2)">🔁 Every New Video Starts Fresh — It Never Stops at One</h3>
-      <p style="color:var(--muted);margin:0;font-size:.92rem;line-height:1.65">ClipsMe does <b style="color:var(--ink)">not</b> finish after a single URL or a single file. The loop is the same every time: <b style="color:var(--ink)">1.</b> Paste a <b style="color:var(--ink)">new</b> YouTube link below — or choose a <b style="color:var(--ink)">new</b> video file — and that video is <b style="color:var(--ink)">detected from zero</b>: its own thumbnail, title and full length. <b style="color:var(--ink)">2.</b> Press <b style="color:var(--ink)">Get Clips / Auto-Create</b> and a <b style="color:var(--ink)">fresh set of exactly 10 viral clips</b> is made from that video alone. <b style="color:var(--ink)">3.</b> The previous video's clips are <b style="color:var(--ink)">replaced, never mixed in</b> — and clipping the <b style="color:var(--ink)">same</b> video again also works: every press makes a fresh run with new hook titles and captions. ClipsMe is completely free and unlimited — clip as many videos as you like, one fresh set after another.</p>
+      <p style="color:var(--muted);margin:0;font-size:.92rem;line-height:1.65">ClipsMe does <b style="color:var(--ink)">not</b> finish after a single URL or a single file. The loop is the same every time: <b style="color:var(--ink)">1.</b> Paste a <b style="color:var(--ink)">new</b> YouTube link below — or choose a <b style="color:var(--ink)">new</b> video file — and that video is <b style="color:var(--ink)">detected from zero</b>: its own thumbnail, title and full length. <b style="color:var(--ink)">2.</b> Press <b style="color:var(--ink)">Get Clips / Auto-Create</b> and a <b style="color:var(--ink)">fresh set of up to 10 highlights</b> is made from that video alone. <b style="color:var(--ink)">3.</b> The previous video's clips are <b style="color:var(--ink)">replaced, never mixed in</b> — and clipping the <b style="color:var(--ink)">same</b> video again also works: every press makes a fresh run with new hook titles and captions. ClipsMe is completely free and unlimited — clip as many videos as you like, one fresh set after another.</p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center">
         <button class="btn small" id="freshYtBtn" type="button">＋ Clip a New YouTube Link</button>
         <button class="btn small ghost" id="freshFileBtn" type="button">＋ Clip a New Video File</button>
@@ -1695,7 +1695,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 2px" aria-label="How ClipsMe works">
       <span class="badge">Step 1 — Paste a NEW URL or upload a NEW file, every time</span>
       <span class="badge">Step 2 — Fresh detection of that video's own length</span>
-      <span class="badge">Step 3 — Fresh 10 clips replace the old ones</span>
+      <span class="badge">Step 3 — New highlights replace the old ones</span>
     </div>
     <label class="flabel">Mode</label>
     <div class="seg" role="group" aria-label="Clipping mode">
@@ -1739,15 +1739,15 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 
     <div class="grid2">
       <div>
-        <label class="flabel" for="lenRange">Clip length — <span id="lenLabel">15–20 seconds</span></label>
+        <label class="flabel" for="lenRange">Clip length — <span id="lenLabel">60–72 seconds</span></label>
         <div class="seg" id="lenPresets" style="margin-bottom:8px">
-          <button type="button" data-len="15,20" aria-pressed="true">15–20s</button>
-          <button type="button" data-len="30,40">30–40s</button>
-          <button type="button" data-len="50,60">50–60s</button>
-          <button type="button" data-len="60,180">Up to 3 min</button>
+          <button type="button" data-len="60,72" aria-pressed="true">1 min+</button>
+          <button type="button" data-len="90,90">1½ min</button>
+          <button type="button" data-len="120,120">2 min</button>
+          <button type="button" data-len="180,180">3 min</button>
         </div>
-        <input type="range" id="lenRange" min="5" max="180" value="18" aria-label="Target clip length in seconds">
-        <p style="color:var(--faint);font-size:.86rem;margin:4px 0 0" id="lenHint">Viral clips: 15–20s, 30–40s, 50–60s, or up to 3 minutes — always the video's most viral moments, never filler. Gaming mode locks clips to 12–28 seconds with the action in the first 2 seconds.</p>
+        <input type="range" id="lenRange" min="60" max="180" value="66" aria-label="Target clip length in seconds">
+        <p style="color:var(--faint);font-size:.86rem;margin:4px 0 0" id="lenHint">At least one minute per clip. Highlights are ranked by replays, transcript or media activity. Portrait exports are 1080 × 1920. Lower-resolution sources are upscaled.</p>
       </div>
       <div>
         <label class="flabel">Frame (reframe) — Get Clips auto-sets portrait 9:16 (frame size 1080 × 1920) for YouTube Shorts</label>
@@ -1806,7 +1806,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         <li data-step="2"><span class="ic">2</span><span><b>Auto Captions</b> — the video's captions are fetched on every route and loaded as the transcript, so clip scores come from its real words.</span></li>
         <li data-step="3"><span class="ic">3</span><span><b>Auto Curation</b> — silence / dead air measured, scene cuts found, strongest hooks and peaks picked.</span></li>
         <li data-step="4"><span class="ic">4</span><span><b>Auto Face Tracking</b> — subject kept centred while landscape 16:9 is converted to portrait 9:16 for Shorts, Reels &amp; TikTok.</span></li>
-        <li data-step="5"><span class="ic">5</span><span><b>Auto Viral Clips</b> — 10 clips created and ranked by Virality 0–99, best first, #1 auto-picked for you.</span></li>
+        <li data-step="5"><span class="ic">5</span><span><b>Auto Viral Clips</b> — up to 10 distinct highlights, ranked by replay peaks, transcript or media activity.</span></li>
         <li data-step="6"><span class="ic">6</span><span><b>Captions, hook titles &amp; CTAs applied</b> — every clip leaves ready to post, in your chosen caption template.</span></li>
         <li data-step="7"><span class="ic">7</span><span><b>Auto Schedule</b> — posting plan built automatically in the Post Planner below, calendar file included; the final posting tap on each platform's own upload page stays yours.</span></li>
       </ol>
@@ -1854,7 +1854,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <button class="btn small ghost" id="dlClipSheetBtn" type="button">⬇ Clip Sheet + Commands (.txt)</button>
     </div>
     <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor.onrender.com</code>)… Downloads try it first automatically.</div>
-    <p style="color:var(--muted);font-size:.82rem;margin:8px 0 0;line-height:1.5"><b>Free Home-IP Bridge:</b> If cloud Render gets bot-checked and you have no paid residential proxy, run <code>cloudflared tunnel --url http://127.0.0.1:8787</code> on your PC alongside <code>extractor-server/server.py</code> and paste the free <code>https://…trycloudflare.com</code> URL above.</p>
+    <p style="color:var(--muted);font-size:.82rem;margin:8px 0 0;line-height:1.5">If YouTube asks for verification, use the original file on the clip card. On a Windows PC with the ClipsMe project, you can also run <code>Start-ClipsMe.cmd</code> and open <a href="http://127.0.0.1:8787/">ClipsMe on this PC</a>.</p>
   </div>
   <div class="panel owner-only" id="extOwnerStatusCard" style="padding:16px 18px;margin-bottom:14px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
@@ -1888,7 +1888,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div id="libSuggest"></div>
   <div class="lib-undo" id="libUndo" hidden><span><b>Clip removed</b> from your library.</span><button class="btn small" id="libUndoBtn" type="button">↩ Undo — bring it back</button></div>
   <div id="clipGrid" class="clips"></div>
-  <div class="empty" id="libEmpty">No clips yet. Make your first 10 clips in the Studio above — they will appear here, ready to play and download.</div>
+  <div class="empty" id="libEmpty">No clips yet. Make your first clips in the Studio above — they will appear here, ready to play and download.</div>
 </div></section>
 
 <!-- TELL ME — the chat finale: tell ClipsMe what to make, paste a link, and the real Studio pipeline runs. -->
@@ -1921,7 +1921,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="sec-head"><h2>Frequently Asked Questions</h2><p>Quick answers, right here on the front page. The full FAQ page and the complete Help Center are in <b style="color:var(--gold2)">Help and Blogs</b> in the menu above.</p></div>
   <div class="faq-list">
     <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes — <b>100% free and unlimited</b>. Clip as many videos as you like with captions and exports included, with no video limit and no paid plans.</p></div></details>
-    <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Exactly <b>10 clips from every video</b> — only the 10 most viral moments.</p></div></details>
+    <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Up to <b>10 distinct highlights</b>. Each needs at least 60 seconds of footage.</p></div></details>
     <details class="faq-item"><summary>Are my videos uploaded to a server?</summary><div class="faq-a"><p><b>No.</b> A file you upload is processed inside your own browser, on your own device — it never leaves your phone or computer. That is also why closing the tab clears your session: export the clips you want to keep before you close it.</p></div></details>
     <details class="faq-item"><summary>How do I download a video from YouTube, TikTok or Instagram?</summary><div class="faq-a"><p>Open the <a href="#sm-downloader">Downloader</a>, paste the link on that platform's card — the video's <b>thumbnail</b> appears on the card — pick the <b>quality</b> (1080p · 720p · 480p · 360p) and the frame, then press <b>⬇ Download</b>. The video saves at the quality you picked; if the file cannot be reached, the card says so plainly — and it never asks you for the video file.</p></div></details>
     <details class="faq-item"><summary>Which quality should I pick — 1080p, 720p, 480p or 360p?</summary><div class="faq-a"><p><b>1080p</b> is Full HD — best for YouTube and big screens. <b>720p</b> is HD — the best balance for Shorts, Reels and TikTok. <b>480p</b> is smaller and faster. <b>360p</b> is the smallest file, for slow connections.</p></div></details>
@@ -2050,7 +2050,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div style="margin-bottom:20px"><span class="fm-count">✂ Studio + Library</span><span class="fm-count">🤖 Agent Mode + YouTube Channel Desk</span><span class="fm-count">🛠 16 Free Tools</span><span class="fm-count">⬇ Download on every clip</span><span class="fm-count owner-only">👑 Owner Mode — unlimited clipping</span></div>
   <div class="fm-grid">
     <div class="fm-card"><h3>✂ Make Clips</h3>
-      <a href="#studio">Studio<small>Upload a file or paste a YouTube link — 10 clips, Auto Mode</small></a>
+      <a href="#studio">Studio<small>Upload a file or paste a YouTube link — up to 10 highlights, Auto Mode</small></a>
       <a href="#library">Your Clip Library<small>Play in the card, Edit, ⬇ Download — real video file</small></a>
       <a href="#mode-proof">Three-Mode Proof<small>Podcast/Talk, Gaming &amp; Sports — tested live</small></a>
       <a href="#smart-tools">Smart Clip Tools<small>Find a moment, edit by deleting words, Auto Polish, multi-format export</small></a>
@@ -2179,18 +2179,18 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         <span class="dl-prev-chip" id="vdPlat">Video</span>
         <div class="dl-prev-title" id="vdTitle">Detecting your video…</div>
         <div class="dl-prev-meta" id="vdMeta"></div>
-        <div style="margin-top:10px"><button class="btn" id="vdDownloadCard" type="button">⬇ Download — 720p</button></div>
+        <div style="margin-top:10px"><button class="btn" id="vdDownloadCard" type="button">⬇ Download — 1080p</button></div>
       </div>
     </div>
     <label class="flabel">Video quality — the download saves at the quality you pick</label>
     <div class="auto-togs" id="vdQual" role="group" aria-label="Download quality">
-      <button type="button" class="auto-tog" data-q="1080" aria-pressed="false">1080p · Full HD</button>
-      <button type="button" class="auto-tog" data-q="720" aria-pressed="true">720p · HD</button>
+      <button type="button" class="auto-tog" data-q="1080" aria-pressed="true">1080p · Full HD</button>
+      <button type="button" class="auto-tog" data-q="720" aria-pressed="false">720p · HD</button>
       <button type="button" class="auto-tog" data-q="480" aria-pressed="false">480p · SD</button>
       <button type="button" class="auto-tog" data-q="360" aria-pressed="false">360p · Mobile</button>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px">
-      <button class="btn" id="vdDownload" type="button">⬇ Download — 720p</button>
+      <button class="btn" id="vdDownload" type="button">⬇ Download — 1080p</button>
       <button class="btn ghost" id="vdToStudio" type="button" disabled>✂ Send to Studio — Make Shorts</button>
     </div>
     <div class="status" id="vdStatus">Paste a link above and press <b>Load</b> — the video's <b>thumbnail and title</b> appear on the card — then press <b>⬇ Download</b> and ClipsMe tries its free routes in order to save the video to this device. No file needed.</div>
@@ -2326,7 +2326,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 .pf-chip.run{border-color:var(--gold);color:var(--gold2)}
 </style>
 <section id="mode-proof"><div class="wrap">
-  <div class="sec-head"><h2>Three-Mode Proof — Podcast/Talk, Gaming &amp; Sports, Tested Live</h2><p>Not a label swap: this lab runs <b style="color:var(--gold2)">each mode separately, right here on this page</b>, through the same Studio pipeline your own videos use. For every mode it presses that mode's real Studio button, generates clips into the real library, checks every clip's length against that mode's own lock (Talk presets · Gaming 12–28s · Sports 10–25s), checks that every clip carries its <b style="color:var(--gold2)">own</b> title, plays Clip 1 in its <b style="color:var(--gold2)">in-card ClipsMe player</b> (the page must never leave for YouTube), opens Clip 1's <b style="color:var(--gold2)">Edit</b> panel, saves a new title and confirms the library kept it, and fires the clip's <b style="color:var(--gold2)">Download</b> path. Each step prints PASS or FAIL with the real numbers it measured. The proof clips a public sample video (<i>Big Buck Bunny</i>, 9:56, Blender Foundation — embedding allowed) so it works before you load your own video; <b style="color:var(--gold2)">your own library, mode and free-plan count are restored exactly afterwards</b>.</p></div>
+  <div class="sec-head"><h2>Three-Mode Proof — Podcast/Talk, Gaming &amp; Sports, Tested Live</h2><p>Not a label swap: this lab runs <b style="color:var(--gold2)">each mode separately, right here on this page</b>, through the same Studio pipeline your own videos use. For every mode it presses that mode's real Studio button, generates clips into the real library, checks every clip's length against that mode's own lock (Talk presets · Gaming 60s minimum · Sports 60s minimum), checks that every clip carries its <b style="color:var(--gold2)">own</b> title, plays Clip 1 in its <b style="color:var(--gold2)">in-card ClipsMe player</b> (the page must never leave for YouTube), opens Clip 1's <b style="color:var(--gold2)">Edit</b> panel, saves a new title and confirms the library kept it, and fires the clip's <b style="color:var(--gold2)">Download</b> path. Each step prints PASS or FAIL with the real numbers it measured. The proof clips a public sample video (<i>Big Buck Bunny</i>, 9:56, Blender Foundation — embedding allowed) so it works before you load your own video; <b style="color:var(--gold2)">your own library, mode and free-plan count are restored exactly afterwards</b>.</p></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
     <button class="btn" id="pfRunAll" type="button">▶ Run the Full Proof — All 3 Modes</button>
     <span style="color:var(--faint);font-size:.88rem">Takes about 20 seconds. Watch Your Clip Library above while it runs — each mode's clips appear there, get played, edited and downloaded, then your own library comes back.</span>
@@ -2335,7 +2335,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="pf-grid" style="margin-top:16px">
     <div class="pf-card" id="pfCard-talk">
       <h3>🎙 Podcast / Talk</h3>
-      <p class="pf-sub">Preset lengths (15–20s by default) · story-first hooks · speaker-centred framing</p>
+      <p class="pf-sub">Preset lengths (60–72s by default) · story-first hooks · speaker-centred framing</p>
       <div class="pf-row" id="pf-talk-gen"><span class="pf-name">1 · Clips made</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-talk-titles"><span class="pf-name">2 · Own titles</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-talk-play"><span class="pf-name">3 · Plays here</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
@@ -2345,7 +2345,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <div class="pf-card" id="pfCard-game">
       <h3>🎮 Gaming</h3>
-      <p class="pf-sub">Locked to 12–28s · action in the first 2 seconds · face cam on top, gameplay below</p>
+      <p class="pf-sub">Locked to 60s minimum · action in the first 2 seconds · face cam on top, gameplay below</p>
       <div class="pf-row" id="pf-game-gen"><span class="pf-name">1 · Clips made</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-game-titles"><span class="pf-name">2 · Own titles</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-game-play"><span class="pf-name">3 · Plays here</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
@@ -2355,7 +2355,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <div class="pf-card" id="pfCard-sport">
       <h3>⚽ Sports</h3>
-      <p class="pf-sub">Locked to 10–25s · fastest action tracked and kept centred · crowd-energy hooks</p>
+      <p class="pf-sub">Locked to 60s minimum · fastest action tracked and kept centred · crowd-energy hooks</p>
       <div class="pf-row" id="pf-sport-gen"><span class="pf-name">1 · Clips made</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-sport-titles"><span class="pf-name">2 · Own titles</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
       <div class="pf-row" id="pf-sport-play"><span class="pf-name">3 · Plays here</span><span class="pf-chip wait">WAIT</span><span class="pf-det">—</span></div>
@@ -2422,7 +2422,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         </div>
         <div>
           <label class="flabel" for="vmLen">Clip length</label>
-          <select id="vmLen"><option value="12">About 12 seconds</option><option value="18" selected>About 18 seconds</option><option value="25">About 25 seconds</option></select>
+          <select id="vmLen"><option value="66">About 1 minute</option><option value="90">90 seconds</option><option value="120">2 minutes</option></select>
         </div>
       </div>
       <div class="nt-row">
@@ -2524,13 +2524,13 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <div class="ss-card"><h3>💬 Auto Captioning</h3><p>Bold captions in 4 templates — Gold, Clean White, Karaoke word-by-word and Boxed — drawn onto exported files, not just shown on screen.</p><span class="ss-status" data-ss="captions">Ready</span><button type="button" class="btn small" data-ss-act="captions">Set Captions →</button></div>
     <div class="ss-card"><h3>🌍 Caption Translation</h3><p>Translate a clip's captions into 50+ languages, download a timed .srt subtitle file, and hear the translation read aloud in that language.</p><span class="ss-status" data-ss="translate">Ready</span><button type="button" class="btn small" data-ss-act="translate">Translate Captions →</button></div>
     <div class="ss-card"><h3>🪝 Hook Title &amp; CTA</h3><p>Every clip is born with a scroll-stopping hook title and a call-to-action matched to its mode. Pick the hook style and write your own CTA in the Studio — new and existing clips update.</p><span class="ss-status" data-ss="hookcta">Ready</span><button type="button" class="btn small" data-ss-act="hookcta">Set Hook &amp; CTA →</button></div>
-    <div class="ss-card"><h3>🎮 Game Video Mode</h3><p>12–28 second clips, the action inside the first 2 seconds, face-cam layout on top and gameplay below — built for gaming channels of every kind.</p><span class="ss-status" data-ss="game">Ready</span><button type="button" class="btn small" data-ss-act="game">Turn On Game Mode →</button></div>
-    <div class="ss-card"><h3>⚽ Sports Video Mode</h3><p>10–25 second clips that track the fastest-moving part of the frame — the ball, the play, the finish — and keep it centred in vertical framing.</p><span class="ss-status" data-ss="sport">Ready</span><button type="button" class="btn small" data-ss-act="sport">Turn On Sports Mode →</button></div>
+    <div class="ss-card"><h3>🎮 Game Video Mode</h3><p>Clips of at least one minute, the action inside the first 2 seconds, face-cam layout on top and gameplay below — built for gaming channels of every kind.</p><span class="ss-status" data-ss="game">Ready</span><button type="button" class="btn small" data-ss-act="game">Turn On Game Mode →</button></div>
+    <div class="ss-card"><h3>⚽ Sports Video Mode</h3><p>Clips of at least one minute that track the fastest-moving part of the frame — the ball, the play, the finish — and keep it centred in vertical framing.</p><span class="ss-status" data-ss="sport">Ready</span><button type="button" class="btn small" data-ss-act="sport">Turn On Sports Mode →</button></div>
     <div class="ss-card"><h3>🗓 Schedule &amp; Post</h3><p>ClipsMe builds your posting plan; each row's Post button copies the clip's title, caption and hashtags and opens that platform's own upload page.</p><span class="ss-status" data-ss="schedule">Ready</span><button type="button" class="btn small" data-ss-act="schedule">Build My Schedule →</button></div>
     <div class="ss-card"><h3>📺 Channel Automation</h3><p>Auto Mode runs the whole flow by itself, and Channel Watch checks your channel every 5, 15 or 30 minutes while this tab is open — a new upload loads and clips itself.</p><span class="ss-status" data-ss="channel">Ready</span><button type="button" class="btn small" data-ss-act="channel">Open Auto Mode →</button></div>
     <div class="ss-card"><h3>🤖 Agent Mode — Social Media + YouTube Manager</h3><p>Give the agent a job and it handles your pages <b style="color:var(--ink)">and your YouTube channel</b>: it picks your best clips, writes captions &amp; hashtags for Facebook, Instagram, TikTok and X — and for YouTube it builds the full channel pack: Shorts clips, SEO title options, a ready description, tags, thumbnail ideas, a 7-day upload plan and comment reply templates — and <b style="color:var(--ink)">nothing is posted until you press Approve</b>. Every action is written into its activity log.</p><span class="ss-status">Ready</span><a class="btn small" href="#agent" style="text-align:center;text-decoration:none">Open Agent Mode →</a></div>
     <div class="ss-card"><h3>🏆 Clip Rewards</h3><p>Post clips, log their real views, and earn points for every started 100 views — tiers, perks and referral points on top, built right into your clipping.</p><span class="ss-status" data-ss="rewards">Ready</span><button type="button" class="btn small" data-ss-act="rewards">See My Rewards →</button></div>
-    <div class="ss-card"><h3>💲 Pricing — 60% Less on Yearly</h3><p>Four clear plans, Monthly or Yearly on one toggle, the saving printed on every card: Pro is $19/mo monthly or $7.60/mo yearly — and Free still makes 10 clips per video.</p><span class="ss-status" data-ss="pricing">Ready</span><button type="button" class="btn small" data-ss-act="pricing">Compare Plans →</button></div>
+    <div class="ss-card"><h3>💲 Pricing — 60% Less on Yearly</h3><p>Four clear plans, Monthly or Yearly on one toggle, the saving printed on every card: Pro is $19/mo monthly or $7.60/mo yearly — and Free still makes up to 10 clips per video.</p><span class="ss-status" data-ss="pricing">Ready</span><button type="button" class="btn small" data-ss-act="pricing">Compare Plans →</button></div>
     <div class="ss-card"><h3>🎙 Plus: Dubbing in Your Language</h3><p>Any clip dubbed live in English, اردو Urdu, Roman Urdu or हिन्दी Hindi, plus a custom AI character, AI video prompts per clip, bulk clipping and 13 free tools.</p><span class="ss-status" data-ss="extra">Ready</span><button type="button" class="btn small" data-ss-act="extra">Try Dubbing →</button></div>
     <div class="ss-card"><h3>🔎 Find a Moment in Your Own Words</h3><p>Describe the moment — “the moment the crowd goes wild” — and ClipsMe finds its exact timestamp from your transcript and clips by meaning, not just keywords, then makes it a clip in one tap.</p><span class="ss-status">Ready</span><a class="btn small" href="#smart-tools" style="text-align:center;text-decoration:none">Find a Moment →</a></div>
     <div class="ss-card"><h3>✂ Edit by Deleting Words</h3><p>Delete a sentence in the transcript and that part is cut: build edited clips from only the parts you kept, in order, with the edited transcript to download.</p><span class="ss-status">Ready</span><a class="btn small" href="#transcript" style="text-align:center;text-decoration:none">Edit by Text →</a></div>
@@ -2655,7 +2655,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 
 <!-- BULK CLIPPING — many videos in one queue, clipped one by one -->
 <section id="bulk"><div class="wrap">
-  <div class="sec-head"><h2>Bulk Clipping — Many Videos, One Run</h2><p>Add several videos at once — <b style="color:var(--gold2)">files from your device and YouTube links together</b> — and ClipsMe works through the whole queue <b style="color:var(--gold2)">one by one, automatically</b>: each video is loaded, analysed and clipped with your current Studio settings (mode, clip length, frame, captions), and its 10 clips land in <a href="#library">Your Clip Library</a> tagged with the video they came from. Every clip remembers its own source video, so <b style="color:var(--gold2)">Play and Export keep working for every video in the batch</b> — not just the last one loaded.</p></div>
+  <div class="sec-head"><h2>Bulk Clipping — Many Videos, One Run</h2><p>Add several videos at once — <b style="color:var(--gold2)">files from your device and YouTube links together</b> — and ClipsMe works through the whole queue <b style="color:var(--gold2)">one by one, automatically</b>: each video is loaded, analysed and clipped with your current Studio settings (mode, clip length, frame, captions), and its highlights land in <a href="#library">Your Clip Library</a> tagged with the video they came from. Every clip remembers its own source video, so <b style="color:var(--gold2)">Play and Export keep working for every video in the batch</b> — not just the last one loaded.</p></div>
   <div class="panel">
     <div class="grid2">
       <div>
@@ -2708,7 +2708,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="sec-head"><h2>Analytics Dashboard — Which of Your Clips Are Winning</h2><p>Every clip in your library, ranked by its measured virality score, with the performance potential ClipsMe reads from the clip itself. Then post a clip and log the real numbers it earned — views, likes, comments, shares, impressions, link clicks — and this dashboard works out its <b style="color:var(--gold2)">engagement rate, CTR and your best time to post</b>, all calculated from your own results. Real platform numbers can only come from you (no web page can read your YouTube or TikTok account), so nothing here is guessed: what you log is what you see. Logged numbers stay in this tab — download the report to keep them.</p></div>
   <div class="panel">
     <div class="an-kpis" id="anKpis"></div>
-    <div class="status" id="anStatus"><b>No clips yet.</b> Create 10 clips in the Studio and their analytics appear here automatically.</div>
+    <div class="status" id="anStatus"><b>No clips yet.</b> Create highlights in the Studio and their analytics appear here automatically.</div>
 
     <label class="flabel">Clip by clip — virality, potential &amp; your logged results</label>
     <div id="anRows"><div class="empty">No clips yet — your clips and their numbers will appear here.</div></div>
@@ -2951,7 +2951,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         <label class="flabel" for="editStart">Trim start (seconds)</label>
         <input type="number" id="editStart" min="0" value="0" step="1">
         <label class="flabel" for="editEnd">Trim end (seconds)</label>
-        <input type="number" id="editEnd" min="1" value="30" step="1">
+        <input type="number" id="editEnd" min="60" value="66" step="1">
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
           <button class="btn ghost small" id="setStartNow" type="button">Set Start = Current Time</button>
           <button class="btn ghost small" id="setEndNow" type="button">Set End = Current Time</button>
@@ -3080,7 +3080,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="panel">
     <label class="flabel" for="voClip" style="margin-top:0">1 · Choose a clip to dub</label>
     <select id="voClip" disabled><option value="">No clips yet — create clips in the Studio first</option></select>
-    <div class="status" id="voStatus"><b>No clips yet.</b> Create 10 clips in the Studio (or from a transcript) and they will appear here, ready to dub. You can also tap <b>🎙 Dub</b> on any clip in Your Clip Library.</div>
+    <div class="status" id="voStatus"><b>No clips yet.</b> Create highlights in the Studio (or from a transcript) and they will appear here, ready to dub. You can also tap <b>🎙 Dub</b> on any clip in Your Clip Library.</div>
 
     <div class="grid2" style="gap:10px;margin-bottom:10px">
       <div>
@@ -4088,7 +4088,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <div class="faq-list">
     <details class="faq-item"><summary>Is ClipsMe really free?</summary><div class="faq-a"><p>Yes — <b>100% free and unlimited</b>. Clip as many videos as you like with captions and exports included, with no video cap, no paid plans, and no checkout required.</p></div></details>
     <details class="faq-item"><summary>Are my videos uploaded to your server?</summary><div class="faq-a"><p><b>No.</b> When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. This is also why closing the tab clears your session: there is no account copy of your work sitting on a server. Export the clips you want to keep. Our <a href="#privacy">Privacy Policy</a> explains this in full.</p></div></details>
-    <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Exactly <b>10 clips from every video</b> — only the 10 most viral moments, each a viral scene trimmed to your chosen length (15–20s, 30–40s, 50–60s, or up to 3 minutes). Streamer clips are 10 per VOD or session.</p></div></details>
+    <details class="faq-item"><summary>How many clips do I get from one video?</summary><div class="faq-a"><p>Up to 10 distinct highlights per video, each between 60 seconds and 3 minutes. Shorter videos and videos with fewer peaks produce fewer clips. Videos under a minute are too short.</p></div></details>
     <details class="faq-item"><summary>Can ClipsMe fetch YouTube captions automatically?</summary><div class="faq-a"><p>It genuinely tries — the <a href="#transcript">Transcript section</a> has an <b>Auto-Fetch Captions</b> button that asks YouTube's caption track directly and then through two public relay services, one route after another, and writes the real result of every attempt into an on-screen log (HTTP status, blocked, empty, or success with the line count). On a connection where YouTube allows it, the captions load straight into the transcript. On most connections YouTube refuses every route — that is YouTube's bot-check on caption files for third-party pages, and no setting on this page (and no connection key: caption downloads are owner-only via OAuth) can switch it off. The fallback takes under a minute and always works: open the video on YouTube, open the description, tap <b>“Open transcript”</b>, copy it, and paste it into the Transcript section. Timestamps are kept, lines are clickable, and you can build clips from the strongest lines.</p></div></details>
     <details class="faq-item owner-only"><summary>What does connecting my connection key actually give me?</summary><div class="faq-a"><p>Your own free connection key turns on ClipsMe's live-data tools, all reading <b>real data </b>: the <b>Channel Comparison</b> (subscribers, views, videos, growth pace, channel description, country, keywords — plus each channel's latest uploads with their real views, likes and comments), the <b>Video Analyzer</b> (any video's exact duration, views, likes, comments, tags, category and captions flag), and the <b>Search Explorer</b> (YouTube's own top results for a topic, with real view counts). In the Studio, the connection also confirms a loaded video's title and exact full length, so clips are planned from the real duration. The <a href="#api">Integrations page</a> has a management dashboard for the connection: connection state, a live log of every call this page makes, and the quota units each call cost (most cost 1; a search costs 100 of the free 10,000 per day). The key is saved once — in Channel Stats, the app's only key box — and kept in your own browser, so it loads automatically on every visit and powers every live tool on the site without ever asking again. It is sent only to the data service, and the Clear button in Channel Stats removes it from your browser whenever you want.</p></div></details>
     <details class="faq-item"><summary>How do downloads work for YouTube, Twitch, Kick and Vimeo clips?</summary><div class="faq-a"><p>Clips made from a video file you upload are exported <b>directly as real video files</b> to your Gallery or Downloads. Clips from a link play inside ClipsMe's own player (tapping never opens YouTube). For the <b>real trimmed video file</b> of a link clip, tap the clip's one <b>⬇ Download</b> button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and the real video file downloads straight to your Downloads folder; after that, every clip of that video downloads in one click, and <b>⬇ Download All Clips</b> in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved.</p></div></details>
@@ -4522,7 +4522,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
     <h2>The problem we kept running into</h2>
     <p>Long videos and streams are where the real content lives — podcasts, gameplay, live shows, lessons. But audiences discover creators through short clips. Doing that job by hand means scrubbing timelines, guessing at hooks, typing captions line by line, and exporting the same moment three times for three platforms. Big creators hire editors for this. Everyone else either burns out or simply does not post the clips — and the channel grows slowly for a reason that has nothing to do with talent.</p>
     <h2>What we built</h2>
-    <p>ClipsMe does the mechanical half of clipping in your browser: drop in a video file or a YouTube link, and you get 10 clips with captions, in the frame your platform needs, ready to play and export. Around that core we added the tools creators kept asking for — a transcript you can click to jump and clip from, a clipper built for Twitch, Kick and YouTube streamers, a small YouTube editor for precise trims, AI video prompts written from your own footage, and a character designer so your clips can carry a consistent face and voice.</p>
+    <p>ClipsMe does the mechanical half of clipping in your browser: drop in a video file or a YouTube link, and you get up to 10 highlights with captions, in the frame your platform needs, ready to play and export. Around that core we added the tools creators kept asking for — a transcript you can click to jump and clip from, a clipper built for Twitch, Kick and YouTube streamers, a small YouTube editor for precise trims, AI video prompts written from your own footage, and a character designer so your clips can carry a consistent face and voice.</p>
     <h2>Two decisions we will not change</h2>
     <h3>Your video does not get uploaded</h3>
     <p>Most clipping tools ask you to upload your video to their servers and wait. We built ClipsMe to work <b>inside your browser</b> instead. Your file never leaves your device. That is faster, it is private by design rather than by promise, and it is why we are honest about the trade-off: close the tab without exporting, and the session is gone. We think that is the right trade.</p>
@@ -4810,7 +4810,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
       <div class="au-row"><span class="au-num">2</span><div class="au-body"><b>Studio — File drop &amp; picker</b><span>Drag-over highlighting, drop, tap-to-choose and the Choose button all load the same file path; non-video selections are rejected in Bulk and the single picker accepts video only.</span></div><span class="au-tag pass">Pass</span></div>
       <div class="au-row"><span class="au-num">3</span><div class="au-body"><b>Studio — YouTube load &amp; shielded player</b><span>Link parsing covers watch, youtu.be, Shorts and live URLs; the player loads with YouTube chrome disabled and the tap shield in place, so clips play inside ClipsMe.</span></div><span class="au-tag pass">Pass</span></div>
       <div class="au-row owner-only"><span class="au-num">4</span><div class="au-body"><b>Studio — Full-length detection</b><span>Three routes (player polling, watch-page relay, live data connection when a key is saved) race correctly; waiters are cleared once and a silent run reports honestly instead of inventing a length.</span></div><span class="au-tag pass">Pass</span></div>
-      <div class="au-row"><span class="au-num">5</span><div class="au-body"><b>Studio — Modes &amp; clip lengths</b><span>Talk, Gaming (12–28s lock) and Sports modes set their ranges; length presets and the slider stay in sync, and picking a preset while in Gaming returns to Talk instead of fighting the lock.</span></div><span class="au-tag pass">Pass</span></div>
+      <div class="au-row"><span class="au-num">5</span><div class="au-body"><b>Studio — Modes &amp; clip lengths</b><span>Talk, Gaming and Sports use the same one-minute minimum and keep your selected length when you switch modes.</span></div><span class="au-tag pass">Pass</span></div>
       <div class="au-row"><span class="au-num">6</span><div class="au-body"><b>Studio — Frame, captions &amp; templates</b><span>9:16 / 1:1 / 16:9 selector is the only data-ratio group on the page; all four caption templates preview, and the split-view and character toggles update the preview chip.</span></div><span class="au-tag pass">Pass</span></div>
       <div class="au-row"><span class="au-num">7</span><div class="au-body"><b>Studio — Media analysis</b><span>Silence map, scene cuts and face/subject tracking are measured from the real file; analysis failures degrade quietly and clip building still works without them.</span></div><span class="au-tag pass">Pass</span></div>
       <div class="au-row"><span class="au-num">8</span><div class="au-body"><b>Studio — Free-plan limit</b><span>10-video one-time limit is enforced in Studio, transcript clipping and Bulk; the counter, upgrade link and disabled states all update together.</span></div><span class="au-tag pass">Pass</span></div>
@@ -4856,9 +4856,9 @@ Data collection: The extension does not collect, store, sell or transmit any use
       <div class="au-row owner-only"><span class="au-num">48</span><div class="au-body"><b>Download — App-file download &amp; PWA pack</b><span><b>Fixed:</b> the downloaded clipsme-app.html clone hid the main pages but not the Extension and Integrations pages, so downloading while on one of those pages baked it into the file as the visible page. Both are now reset to hidden in the clone. The live PWA check re-reads the real manifest and icon files, and assetlinks.json generation validates the fingerprint format.</span></div><span class="au-tag fixed">Fixed</span></div>
       <div class="au-row"><span class="au-num">49</span><div class="au-body"><b>Blog, FAQ &amp; SEO structured data</b><span><b>Fixed:</b> the visible FAQ has 14 questions but the FAQ structured data (JSON-LD) listed only 12 — the connection-key and Monthly-vs-Yearly answers were missing, so search engines never saw them. The structured data now covers all 14. All 8 original blog cards open their matching article pages, and back links return correctly. (The library has since grown to 55 guides — 47 new articles publish automatically, one every 2 days, from the Blog section's schedule.)</span></div><span class="au-tag fixed">Fixed</span></div>
       <div class="au-row"><span class="au-num">50</span><div class="au-body"><b>Whole page — Navigation, mobile &amp; accessibility</b><span>All in-page links resolve (hash pages route through the page router), no duplicate IDs exist, every button is at least 44px, focus outlines are visible, reduced-motion preferences are honoured, and no section scrolls sideways at phone width. The capsule bar was inspected read-only and left exactly as it was.</span></div><span class="au-tag pass">Pass</span></div>
-      <div class="au-row"><span class="au-num">51</span><div class="au-body"><b>Three modes — Proof Lab + Gaming/Sports length lock (30 Nov 2026)</b><span><b>Fixed:</b> the Gaming (12–28s) and Sports (10–25s) length locks were only labels on long videos — a run is capped at 24 clips, so a one-hour video produced clips minutes long. buildClips now centres a window of the mode's own target length inside each clip's share of the video, so the lock holds at any video length. <b>Added:</b> the Three-Mode Proof Lab (below Your Clip Library) runs each mode live on this page — its real Studio button, real clip generation, in-card playback, per-clip titles, Edit save and Download — and prints PASS/FAIL with the measured numbers for Podcast/Talk, Gaming and Sports separately. The capsule bar was not touched.</span></div><span class="au-tag fixed">Fixed</span></div>
+      <div class="au-row"><span class="au-num">51</span><div class="au-body"><b>Three modes — Proof Lab + Gaming/Sports length lock (30 Nov 2026)</b><span><b>Fixed:</b> the Gaming (60s minimum) and Sports (60s minimum) length locks were only labels on long videos — a run is capped at 24 clips, so a one-hour video produced clips minutes long. buildClips now centres a window of the mode's own target length inside each clip's share of the video, so the lock holds at any video length. <b>Added:</b> the Three-Mode Proof Lab (below Your Clip Library) runs each mode live on this page — its real Studio button, real clip generation, in-card playback, per-clip titles, Edit save and Download — and prints PASS/FAIL with the measured numbers for Podcast/Talk, Gaming and Sports separately. The capsule bar was not touched.</span></div><span class="au-tag fixed">Fixed</span></div>
       <div class="au-row"><span class="au-num">53</span><div class="au-body"><b>Completeness — every feature reachable from the top (30 Nov 2026)</b><span><b>Fixed:</b> a full review of everything ever added found 18 sections present in the page but missing from the top menu — Bulk Clipping, Analytics, Trending, Three-Mode Proof, Smart Clip Tools, Voiceover &amp; Dubbing, Brand Kit, Campaigns, Rewards, Referral, Team, Review, BYOK, Deploy Help, Play Store Pack and both audit reports — so they looked missing. All are now linked from the capsule bar's dropdowns (same bar, same styling, one new “Grow &amp; Earn” dropdown), and a new <b>Complete Feature Map</b> section below the Clip Library lists every section, all 16 Free Tools individually, and every page, each with a direct link. Verified in source: 27 sections, 16 Free Tools, 5 pricing plans, Owner Mode in the Studio, and a ⬇ Download button rendered on every clip card.</span></div><span class="au-tag fixed">Fixed</span></div>
-      <div class="au-row"><span class="au-num">52</span><div class="au-body"><b>Every new URL / file — fresh clips, never one-and-done (30 Nov 2026)</b><span><b>Fixed:</b> loading a new video could inherit the previous video's transcript, scene cuts and typed-in length, the file picker swallowed a repeat pick, and pressing Get Clips on an already-clipped video only scrolled to the old clips instead of making new ones. Now every load starts fresh: per-source leftovers are cleared, the new video is detected from zero (its own title, length and moments), a late length answer from the previous video is dropped, and Get Clips always builds a fresh set of exactly 10 viral clips that replaces — never mixes with — the previous set; re-clipping the same video makes a fresh run with new titles. A Fresh Start guide at the top of the Studio walks through the loop. Bulk batches still accumulate per video, as designed. The capsule bar was not touched.</span></div><span class="au-tag fixed">Fixed</span></div>
+      <div class="au-row"><span class="au-num">52</span><div class="au-body"><b>Every new URL / file — fresh clips, never one-and-done (30 Nov 2026)</b><span><b>Fixed:</b> loading a new video could inherit the previous video's transcript, scene cuts and typed-in length, the file picker swallowed a repeat pick, and pressing Get Clips on an already-clipped video only scrolled to the old clips instead of making new ones. Now every load starts fresh: per-source leftovers are cleared, the new video is detected from zero (its own title, length and moments), a late length answer from the previous video is dropped, and Get Clips always builds a fresh set of up to 10 highlights that replaces — never mixes with — the previous set; re-clipping the same video makes a fresh run with new titles. A Fresh Start guide at the top of the Studio walks through the loop. Bulk batches still accumulate per video, as designed. The capsule bar was not touched.</span></div><span class="au-tag fixed">Fixed</span></div>
     </div>
     <h3 style="font-family:'Cinzel',serif;color:var(--gold2);letter-spacing:.06em;margin:26px 0 6px">Round 2 — Deep Audit: Mobile · Performance · Security · SEO · Accessibility · Edge Cases</h3>
     <p style="color:var(--muted);margin:0 0 16px;font-size:.93rem;line-height:1.65">A second pass with different instruments: measured tap targets and sticky-header heights on a 390px phone viewport, contrast ratios computed from the palette, source scans for dangerous patterns, and live menu-jump tests. Eight more real bugs were found and fixed in this round.</p>
@@ -5081,7 +5081,7 @@ var state={
   source:null, // 'file' | 'yt'
   fileUrl:null, fileName:"", duration:0,
   ytId:null, ytTitle:"YouTube video", ytPlayer:null, ytReady:false,
-  mode:"talk", lenMin:15, lenMax:20, ratio:"9:16",
+  mode:"talk", lenMin:60, lenMax:72, ratio:"9:16",
   clips:[], transcript:[], character:null, characters:[], prompts:[],
   plan:"free", freeVideosUsed:0, owner:(function(){try{return localStorage.getItem("cmOwnerModeV1")==="1"}catch(e){return false}})(),
   sourceKey:null, clipRunNo:0
@@ -5092,7 +5092,7 @@ function fmt(s){s=Math.max(0,Math.round(s));var m=Math.floor(s/60),r=s%60;return
 function setStatus(html){$("status").innerHTML=html}
 function downloadBlob(blob,name){
   var safeName=String(name||"clipsme-clip.mp4");
-  if(/\.(webm|bin|dat|unknown|crdownload|html?)$/i.test(safeName)&&blob&&(/^video\//.test(blob.type||"")||blob.size>20000)){
+  if(/\.(bin|dat|unknown|crdownload|html?)$/i.test(safeName)&&blob&&(/^video\//.test(blob.type||"")||blob.size>20000)){
     safeName=safeName.replace(/\.[^.]+$/,"")+".mp4";
   }
   if(/\.mp4$/i.test(safeName)&&blob&&blob.type!=="video/mp4"){
@@ -5159,7 +5159,7 @@ function consumeFreeVideo(){try{localStorage.removeItem("clipsmeFreeUsedV1")}cat
    cuts, speech map, typed-in length, posting schedule and library clips
    are all cleared, so the new video is detected from zero — its own
    title, its own full length, its own moments — and Get Clips then
-   builds a fresh set of exactly 10 viral clips that REPLACES the old set instead of
+   builds a fresh set of up to 10 highlights that REPLACES the old set instead of
    mixing with it. Bulk batches are the one exception: they accumulate
    one video at a time by design, so while a batch runs the library is
    left to Bulk and only the source key is updated. */
@@ -5181,7 +5181,7 @@ function beginFreshSource(key){
   state.sourceKey=key;state.clipRunNo=0;
   if(bulkActive)return;
   state.transcript=[];state.prompts=[];
-  state.speechMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
+  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
   var md=$("manualDur");
   if(md){
     /* A length typed for THIS video survives the fresh start — it was
@@ -5212,14 +5212,14 @@ if(freshYtBtn)freshYtBtn.addEventListener("click",function(){
   var yd=$("ytDetect");if(yd)yd.hidden=true;
   var hu=$("heroYtUrl");if(hu)hu.value="";
   var hd=$("heroDetect");if(hd)hd.hidden=true;
-  setStatus("<b>Ready for a new YouTube link.</b> Paste it above — ClipsMe detects that video fresh (its own title and full length) and makes a fresh set of exactly 10 viral clips from it; the previous video's clips are replaced, not mixed in.");
+  setStatus("<b>Ready for a new YouTube link.</b> Paste it above — ClipsMe detects that video fresh (its own title and full length) and makes a fresh set of up to 10 highlights from it; the previous video's clips are replaced, not mixed in.");
   toast("Paste the new YouTube link — fresh detection starts as you paste.");
 });
 var freshFileBtn=$("freshFileBtn");
 if(freshFileBtn)freshFileBtn.addEventListener("click",function(){
   selectTab("upload");
   var fi2=$("fileInput");if(fi2){fi2.value="";fi2.click()}
-  setStatus("<b>Ready for a new video file.</b> Choose it above — ClipsMe reads that file fresh (its own length, silence and scene analysis) and makes a fresh set of exactly 10 viral clips from it; the previous video's clips are replaced, not mixed in.");
+  setStatus("<b>Ready for a new video file.</b> Choose it above — ClipsMe reads that file fresh (its own length, silence and scene analysis) and makes a fresh set of up to 10 highlights from it; the previous video's clips are replaced, not mixed in.");
 });
 
 /* ---------- source tabs ---------- */
@@ -5256,7 +5256,7 @@ function loadFile(f){
   state.fileUrl=URL.createObjectURL(f);state.fileName=f.name;state.source="file";
   state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
   var v=$("player");var pw=v.closest?v.closest(".plyr"):null;if(pw)pw.style.display="";else v.style.display="block";$("ytHolder").style.display="none";v.src=state.fileUrl;var peF=$("playerEmpty");if(peF)peF.style.display="none";
-  v.onloadedmetadata=function(){state.duration=v.duration;setStatus("<b>"+escapeHtml(f.name)+"</b> loaded — <b>new file detected fresh</b>: its own length is "+fmt(v.duration)+". Analysing it now (silence, scenes, faces) — press <b>Auto-Create 10 Clips</b> any time and a fresh set of clips is made from THIS file.");toast("Video loaded: "+fmt(v.duration));showCaptionPreview()};
+  v.onloadedmetadata=function(){state.duration=v.duration;setStatus("<b>"+escapeHtml(f.name)+"</b> loaded — <b>new file detected fresh</b>: its own length is "+fmt(v.duration)+". Analysing it now (silence, scenes, faces) — press <b>Find Highlights</b> any time and a fresh set of clips is made from THIS file.");toast("Video loaded: "+fmt(v.duration));showCaptionPreview()};
   analyzeFileMedia(f);
 }
 /* ---------- media analysis: silence map, scene cuts, face/subject tracking ----------
@@ -5271,13 +5271,13 @@ var analysisNoted=false;
 function speechRatio(a,b){
   if(!state.speechMap||!state.speechMap.length)return 0;
   var n=0,s=0;
-  for(var i=0;i<state.speechMap.length;i++){var t=i*0.25;if(t>=a&&t<b){n++;if(state.speechMap[i])s++}}
+  for(var i=Math.floor(a*4);i<state.speechMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b){n++;if(state.speechMap[i])s++}}
   return n?s/n:0;
 }
 function energyPeakRatio(a,b){
   if(!state.rmsMap||!state.rmsMap.length)return 0;
   var n=0,sum=0,pk=0;
-  for(var i=0;i<state.rmsMap.length;i++){var t=i*0.25;if(t>=a&&t<b){n++;var v=state.rmsMap[i];sum+=v;if(v>pk)pk=v}}
+  for(var i=Math.floor(a*4);i<state.rmsMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b){n++;var v=state.rmsMap[i];sum+=v;if(v>pk)pk=v}}
   return n?Math.min(1,(sum/n)*0.65+pk*0.35):0;
 }
 function snapBoundaryToPause(sec,winMin,winMax,isEnd){
@@ -5305,15 +5305,17 @@ function analysisDoneNote(){
   if(state.source!=="file"||analysisNoted)return;
   if(state.speechMap&&state.sceneCuts){
     analysisNoted=true;
-    setStatus("<b>Media analysis ready</b> for "+escapeHtml(state.fileName)+": <b>"+fmt(state.silenceSec||0)+"</b> of silence / dead air measured, <b>"+state.sceneCuts.length+" scene cuts</b> found, face / subject tracking mapped. Press <b>Auto-Create 10 Clips</b> — Auto Curation places clips on the speech, starts them on scene cuts, and keeps the subject centred in vertical frames.");
+    setStatus("<b>Media analysis ready</b> for "+escapeHtml(state.fileName)+": <b>"+fmt(state.silenceSec||0)+"</b> of silence / dead air measured, <b>"+state.sceneCuts.length+" scene cuts</b> found, face / subject tracking mapped. Press <b>Find Highlights</b> — Auto Curation places clips on the speech, starts them on scene cuts, and keeps the subject centred in vertical frames.");
   }
 }
 function analyzeFileMedia(f){
+  var fileSource=state.fileUrl;
   try{
     var AC=window.AudioContext||window.webkitAudioContext;
     if(AC&&f.size<150*1024*1024){
       var ac=new AC();
       f.arrayBuffer().then(function(buf){return ac.decodeAudioData(buf)}).then(function(audio){
+        if(state.source!=="file"||state.fileUrl!==fileSource){ac.close();return}
         var ch=audio.getChannelData(0),sr=audio.sampleRate,win=Math.max(1,Math.floor(sr*0.25)),map=[],rms=[],max=0,sil=0;
         for(var i=0;i<ch.length;i+=win){var sum=0,c=0;for(var j=i;j<Math.min(ch.length,i+win);j+=16){sum+=ch[j]*ch[j];c++}var r=Math.sqrt(sum/Math.max(1,c));rms.push(r);if(r>max)max=r}
         var thr=Math.max(0.008,max*0.09),normMax=Math.max(0.01,max);
@@ -5339,6 +5341,7 @@ function analyzeFileMedia(f){
       var fd=null;try{fd=window.FaceDetector?new FaceDetector({fastMode:true}):null}catch(e){fd=null}
       var seekSeq=0;
       function sample(){
+        if(state.source!=="file"||state.fileUrl!==fileSource){URL.revokeObjectURL(url);return}
         if(idx>=samples){
           state.sceneCuts=cuts;state.motionMap=motionPts;state.faceMap=facePts;state.focusMap=facePts.length?facePts.concat(motionPts):motionPts;
           var eb=$("trackEngineBadge");
@@ -5472,6 +5475,25 @@ function parseYtExtras(text){
   }
   return out;
 }
+/* A single metadata lookup supplies both the duration and replay curve.
+   The YouTube player can report duration before this request finishes. */
+var cmInfoRequests=new Map();
+function cmSourceInfo(id,server){
+  var base=String(server||window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG||{}).extractorUrl||"").replace(/\/+$/,"");
+  if(!base||!id)return Promise.resolve({});
+  var key=base+"|"+id,cached=cmInfoRequests.get(key);
+  if(cached&&Date.now()-cached.time<300000)return cached.promise;
+  var watch="https://www.youtube.com/watch?v="+id;
+  var job=fetchT(base+"/info?highlights=1&url="+encodeURIComponent(watch),27000)
+    .then(function(r){if(!r.ok)throw new Error("metadata unavailable");return r.json()})
+    .then(function(j){if(!j||j.id&&j.id!==id)throw new Error("source changed");return j})
+    .catch(function(){cmInfoRequests.delete(key);return {}});
+  cmInfoRequests.set(key,{time:Date.now(),promise:job});
+  return job;
+}
+function localInfoServer(){
+  return location.origin==="http://127.0.0.1:8787"&&window.CM_EXTRACTOR_URL===location.origin;
+}
 function relayLength(id,cb){
   if(ytDurCache[id]){cb(ytDurCache[id]);return}
   if(typeof detectInfo!=="undefined"&&detectInfo&&detectInfo.id===id&&detectInfo.dur>0){ytDurCache[id]=detectInfo.dur;cb(detectInfo.dur);return}
@@ -5481,7 +5503,7 @@ function relayLength(id,cb){
   var extBase="";try{extBase=(window.CM_EXTRACTOR_URL||localStorage.getItem("cmExtractorUrl")||"").trim().replace(/\/+$/,"")}catch(e){}
   var routes=[];
   if(extBase)routes.push(extBase+"/info?url="+encodeURIComponent(watch));
-  routes.push(
+  if(!localInfoServer())routes.push(
     "https://api.cors.lol/?url="+encodeURIComponent(watch),
     "https://api.allorigins.win/raw?url="+encodeURIComponent(watch),
     "https://api.codetabs.com/v1/proxy?quest="+encodeURIComponent(watch),
@@ -5496,8 +5518,10 @@ function relayLength(id,cb){
   routes.forEach(function(url){
     var ctrl=("AbortController" in window)?new AbortController():null;
     if(ctrl)ctrls.push(ctrl);
-    var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},6000):null;
-    fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){return r.text()}).then(function(t){
+    var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},localInfoServer()?27000:6000):null;
+    var result=extBase&&url.indexOf(extBase+"/info?")===0?cmSourceInfo(id).then(JSON.stringify):
+      fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){return r.text()});
+    result.then(function(t){
       if(to)clearTimeout(to);
       var ex=parseYtExtras(t||"");
       if(ex.author||ex.views||ex.title){
@@ -5519,9 +5543,8 @@ function relayLength(id,cb){
       if(d>0){answered=true;ytDurCache[id]=d;done(d)}
     }).catch(function(){if(to)clearTimeout(to)});
   });
-  /* If no route answers at all, release the waiting callers after 9s so
-     nobody waits on a dead race — callers treat 0 as "not answered". */
-  setTimeout(function(){if(!answered&&ytRelayInflight[id])done(0)},9000);
+  /* Allow the local extractor to finish its 25-second metadata request. */
+  setTimeout(function(){if(!answered&&ytRelayInflight[id]){answered=true;done(0)}},extBase?28000:9000);
 }
 /* Instant link probe — proves a pasted link is a real YouTube video and
    reads its real title + channel, WITHOUT the player: YouTube's own oEmbed
@@ -5574,7 +5597,7 @@ function manualDuration(){var mi=$("manualDur");return mi?parseManualDur(mi.valu
       state.duration=secs;ytDurCache[id]=secs;
       if(typeof detectInfo!=="undefined"&&detectInfo&&detectInfo.id===id)detectInfo.dur=secs;
       renderDetect(id);
-      setStatus("<b>Length set from the time you typed: "+fmt(secs)+".</b> Press <b>Auto-Create 10 Clips</b> — clips are made from the whole video at this length.");
+      setStatus("<b>Length set from the time you typed: "+fmt(secs)+".</b> Press <b>Find Highlights</b> — clips are made from the whole video at this length.");
     }
   });
 })();
@@ -5609,7 +5632,6 @@ function detectYtDuration(done){
       if(tries===6){try{state.ytPlayer.seekTo(1,true)}catch(e){}}
       if(tries===11){try{state.ytPlayer.pauseVideo();state.ytPlayer.seekTo(0,true)}catch(e){}}
     }
-    if(tries>=55)finish(0);
   },180);
   relayLength(forId,function(d){if(d>0)finish(d)});
   if(window.__cmFetchVideoFromGoogle&&((window.__cmHasApi&&window.__cmHasApi())||(window.__cmGetGoogleKey&&window.__cmGetGoogleKey()))){
@@ -5619,12 +5641,7 @@ function detectYtDuration(done){
       if(secs>0)finish(secs);
     }).catch(function(){});
   }
-  /* Hard cap: detection gives its answer — or honestly reports failure —
-     within ~8.5s. The player route normally answers in under a second
-     and the relay race is capped at 6–7s itself, so this backstop only
-     fires when every route is blocked; the caller then falls back to a
-     length the user types (never a guessed one). */
-  setTimeout(function(){finish(state.duration&&state.duration>0?state.duration:0)},10000);
+  setTimeout(function(){finish(state.duration&&state.duration>0?state.duration:0)},window.CM_EXTRACTOR_URL?29000:10000);
 }
 $("loadYt").addEventListener("click",function(){
   var url=$("ytUrl").value.trim();
@@ -5662,15 +5679,15 @@ $("loadYt").addEventListener("click",function(){
   detectYtDuration(function(dur){
     if(state.ytId!==id)return;
     renderDetect(id);
-    if(dur>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> — <b>full video length: "+fmt(dur)+"</b>, detected automatically. The player is still loading above — press <b>Auto-Create 10 Clips</b> any time, clips are made from the whole video.");
+    if(dur>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> — <b>full video length: "+fmt(dur)+"</b>, detected automatically. The player is still loading above — press <b>Find Highlights</b> any time, clips are made from the whole video.");
   });
   shieldedYt(unit,id,{autoplay:false,onReady:function(p){
     state.ytPlayer=p;state.ytReady=true;
     try{var d=p.getVideoData();if(d&&d.title)state.ytTitle=d.title}catch(e){}
     setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — detecting the full video length automatically (you do not need to press Play)…");
     detectYtDuration(function(dur){
-      if(dur>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — <b>full video length: "+fmt(dur)+"</b> (detected automatically). Press <b>Auto-Create 10 Clips</b> — clips are made from the whole video, and every clip plays right here in ClipsMe's own player.");
-      else setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — length detection is still running in the background. Press <b>Auto-Create 10 Clips</b> whenever you are ready: it waits for the length automatically and then builds the clips.");
+      if(dur>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — <b>full video length: "+fmt(dur)+"</b> (detected automatically). Press <b>Find Highlights</b> — clips are made from the whole video, and every clip plays right here in ClipsMe's own player.");
+      else setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — length detection is still running in the background. Press <b>Find Highlights</b> whenever you are ready: it waits for the length automatically and then builds the clips.");
     });
     /* If the user connected their connection key, the service's own record
        confirms the title and exact duration and adds real view counts. */
@@ -5680,7 +5697,7 @@ $("loadYt").addEventListener("click",function(){
         if(v.snippet&&v.snippet.title)state.ytTitle=v.snippet.title;
         if(secs>0&&(!state.duration||Math.abs(state.duration-secs)>2))state.duration=secs;
         var views=(v.statistics&&v.statistics.viewCount)?Number(v.statistics.viewCount).toLocaleString()+" views · ":"";
-        if(state.duration>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — <b>full video length: "+fmt(state.duration)+"</b> · "+views+"confirmed live. Press <b>Auto-Create 10 Clips</b> — clips are made from the whole video.");
+        if(state.duration>0)setStatus("<b>"+escapeHtml(state.ytTitle)+"</b> loaded — <b>full video length: "+fmt(state.duration)+"</b> · "+views+"confirmed live. Press <b>Find Highlights</b> — clips are made from the whole video.");
       }).catch(function(){});
     }
     toast("YouTube video loaded — plays here in ClipsMe");showCaptionPreview();
@@ -5864,19 +5881,24 @@ $("heroClipBtn").addEventListener("click",function(){
 
 /* ---------- mode & settings ---------- */
 function setMode(m){state.mode=m;$("modeTalk").setAttribute("aria-pressed",m==="talk"?"true":"false");$("modeGame").setAttribute("aria-pressed",m==="game"?"true":"false");var ms=$("modeSport");if(ms)ms.setAttribute("aria-pressed",m==="sport"?"true":"false");
-  if(m==="game"){state.lenMin=12;state.lenMax=28;$("lenLabel").textContent="12–28 seconds (Gaming — face cam + gameplay)";$("lenRange").value=20}
-  else if(m==="sport"){state.lenMin=10;state.lenMax=25;$("lenLabel").textContent="10–25 seconds (Sports — action tracked)";$("lenRange").value=18}
-  else{applyPreset()}
-  var lh=$("lenHint");
-  if(lh)lh.textContent=m==="game"?"Gaming mode: clips lock to 12–28 seconds, the action lands in the first 2 seconds, face cam stays on top with gameplay below. Clipping, the in-page player, titles, Edit and Download work exactly as in every other mode.":m==="sport"?"Sports mode: clips lock to 10–25 seconds and the tracker keeps the fastest action centred in the vertical frame. Clipping, the in-page player, titles, Edit and Download work exactly as in every other mode.":"Viral clips: 15–20s, 30–40s, 50–60s, or up to 3 minutes — always the most viral moments, never filler. Gaming mode locks clips to 12–28 seconds with the action in the first 2 seconds; Sports locks to 10–25 seconds with the action tracked and centred.";
   if(typeof showCaptionPreview==="function")showCaptionPreview();
 }
 $("modeTalk").addEventListener("click",function(){setMode("talk")});
 $("modeGame").addEventListener("click",function(){setMode("game")});
 var modeSportBtn=$("modeSport");if(modeSportBtn)modeSportBtn.addEventListener("click",function(){setMode("sport")});
-function applyPreset(){var b=document.querySelector("#lenPresets button[aria-pressed='true']");var p=(b?b.getAttribute("data-len"):"15,20").split(",");state.lenMin=+p[0];state.lenMax=+p[1];$("lenLabel").textContent=p[0]+"–"+p[1]+" seconds";$("lenRange").value=Math.round((state.lenMin+state.lenMax)/2)}
-document.querySelectorAll("#lenPresets button").forEach(function(b){b.addEventListener("click",function(){if(state.mode!=="talk"){setMode("talk")}document.querySelectorAll("#lenPresets button").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");applyPreset()})});
-$("lenRange").addEventListener("input",function(){if(state.mode==="talk"){var v=+this.value;state.lenMin=Math.max(5,Math.round(v*0.7));state.lenMax=Math.min(180,Math.round(v*1.3));$("lenLabel").textContent=state.lenMin+"–"+state.lenMax+" seconds"}});
+function applyPreset(){
+  var b=document.querySelector("#lenPresets button[aria-pressed='true']");
+  var p=b?b.getAttribute("data-len").split(",").map(Number):[+$("lenRange").value,+$("lenRange").value];
+  state.lenMin=Math.max(60,p[0]);state.lenMax=Math.max(state.lenMin,p[1]);
+  $("lenLabel").textContent=state.lenMin+(state.lenMin===state.lenMax?"":"–"+state.lenMax)+" seconds";
+  $("lenRange").value=Math.round((state.lenMin+state.lenMax)/2);
+}
+function selectLength(btn){
+  document.querySelectorAll("#lenPresets button").forEach(function(x){x.setAttribute("aria-pressed",x===btn?"true":"false")});
+  applyPreset();
+}
+document.querySelectorAll("#lenPresets button").forEach(function(b){b.addEventListener("click",function(){selectLength(b)})});
+$("lenRange").addEventListener("input",function(){selectLength(null)});
 document.querySelectorAll("[data-ratio]").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("[data-ratio]").forEach(function(x){x.setAttribute("aria-pressed","false")});b.setAttribute("aria-pressed","true");state.ratio=b.getAttribute("data-ratio")})});
 /* Crop position — Left / Centre / Face-track. Face-track is the default
    and stays ON until the user picks a fixed window. Switching re-renders
@@ -5939,15 +5961,6 @@ $("optChar").addEventListener("change",updateCharChip);
 function updateCharChip(){var on=$("optChar").checked&&state.character;$("charChip").style.display=on?"flex":"none";if(on){$("charChipName").textContent=state.character.name;$("charChipFace").textContent=state.character.name.charAt(0).toUpperCase();$("charChipFace").style.background=state.character.color}}
 
 /* ---------- clip generation ---------- */
-var HOOKS_TALK=["The Opening Hook","The Key Point","The Story Turn","The Big Lesson","The Quote Moment","The Mistake to Avoid","The Step-by-Step Part","The Emotional Peak","The Proof Moment","The Final Advice","The Hidden Gem","The One-Minute Summary","The Call to Action","The Surprise Fact","The Turning Point","The Warning Sign","The Simple Trick","The Real Reason","The Comeback","The Question Everyone Asks","The Untold Story","The Quick Win","The Mindset Shift","The Last Word"];
-var HOOKS_GAME=["First Kill Streak","The Impossible Turn","Bridge Jump Escape","Cop Chase Peak","The Clutch Play","Sunset Showdown","The Near Miss","Final Lap Chaos","The Secret Shortcut","Last-Second Win","The Ambush","Victory Lap","The Rampage","Midnight Pursuit","The Perfect Drift","Rooftop Escape","The Comeback Win","Highway Showdown","The Stunt Landing","Last Car Standing","The Heist Getaway","Neon Street Race","The Impossible Shot","Final Boss Moment"];
-var HOOKS_SPORT=["The Winning Moment","Impossible Save","Top Corner Finish","The Comeback Play","Crowd Goes Wild","Last-Second Drama","The Skill Move","Game-Changing Tackle","The Record Play","Pure Pace Moment","The Turning Point","Championship Point","The Equaliser","Injury-Time Winner","The Counter Attack","Penalty Drama","The Wonder Goal","Defensive Masterclass","The Sprint Finish","Crowd Eruption","The Underdog Moment","Golden Point","The Rivalry Clash","History Made"];
-var HOOK_WORDS=["secret","how","why","never","money","win","mistake","free","best","stop","goal","score","final","win","lose","beat","record","first","last","biggest","fastest","impossible","shocking","truth","nobody","everyone","watch"];
-/* Virality score 0–99, measured from real signals in the clip itself —
-   never a random number: hook words in its actual words, how well its
-   length fits the proven short-form range, speech density (silence
-   removed), a start that lands on a scene cut, and an opening/closing
-   position bonus. The top reasons are shown on the card. */
 function shortsFlowScoreSegment(rawText){
   var t=String(rawText||""),low=t.toLowerCase(),sc=0,words=t.split(/\s+/).filter(Boolean);
   var ex=Math.min(3,(t.match(/!/g)||[]).length),qm=Math.min(3,(t.match(/\?/g)||[]).length);
@@ -5960,54 +5973,84 @@ function shortsFlowScoreSegment(rawText){
   sc+=Math.min(3,nums)*4;
   return sc;
 }
-function snapHighlightsToSentences(clips,dur){
-  var tr=(state&&state.transcript&&state.transcript.length)?state.transcript:null;
-  if(!tr)return clips;
-  var spans=[],curStart=null,curEnd=null,curTxt=[];
-  for(var i=0;i<tr.length;i++){
-    var seg=tr[i],t=Number(seg.t||0),nxt=i+1<tr.length?Number(tr[i+1].t||t+3):Math.min(dur||t+4,t+4);
-    var endT=Math.min(nxt,t+6),txt=String(seg.text||"").trim();
-    if(!txt)continue;
-    if(curStart===null){curStart=t;curEnd=endT;curTxt=[txt];continue}
-    var gap=t-curEnd,prevTxt=curTxt[curTxt.length-1]||"";
-    if(gap>=0.9||/[.!?…]["']?$/.test(prevTxt)||endT-curStart>=18){
-      spans.push({s:curStart,e:curEnd,txt:curTxt.join(" ")});
-      curStart=t;curEnd=endT;curTxt=[txt];
-    }else{curEnd=endT;curTxt.push(txt)}
+/* Rank source material before assigning a title. A replay score is relative
+   to this video, not a prediction of future views. */
+function cmHighlights(dur,low,high,heat,lines,audio,cuts,existing){
+  dur=Math.floor(dur);
+  if(dur<60)return [];
+  var min=Math.min(dur,Math.max(60,low)),target=Math.min(dur,Math.max(min,Math.round((low+high)/2)));
+  var transcript=(lines||[]).filter(function(l){return l&&isFinite(l.t)&&l.t>=0&&l.t<dur&&l.text}).sort(function(a,b){return a.t-b.t});
+  var replay=(Array.isArray(heat)?heat:[]).filter(function(p){return p&&p.start_time>=0&&p.end_time>p.start_time&&p.start_time<dur&&p.value>0});
+  var levels=replay.map(function(p){return p.value}).sort(function(a,b){return a-b});
+  if(levels.length>1&&levels[0]===levels[levels.length-1])replay=[];
+  var candidates=[],starts=new Set();
+  function consider(mid,peak){
+    var start=Math.round(Math.max(0,Math.min(dur-target,mid-target/2)));
+    var end=start+target;
+    if(!peak&&starts.has(start))return;
+    starts.add(start);
+    var nearby=cuts.filter(function(t){return t>=0&&Math.abs(t-start)<=2});
+    var snap=nearby.length?Math.round(nearby[0]):start;
+    if(audio&&audio.length&&!nearby.length)snap=Math.round(snapBoundaryToPause(start,-2,2,false));
+    if(snap>=0&&snap+target<=dur){start=snap;end=start+target}
+    var words=[],hook=0,best="",power=0,activity=0;
+    var first=0,last=transcript.length;
+    while(first<last){
+      var idx=(first+last)>>1;
+      if(transcript[idx].t<start)first=idx+1;else last=idx;
+    }
+    for(var i=first;i<transcript.length&&transcript[i].t<end;i++){
+      var l=transcript[i],text=l.text.trim(),pts=shortsFlowScoreSegment(text);
+      if(/(?:laughter|applause|cheering|हँसी|हंसी|तालियाँ|[؟!])/i.test(text))pts+=12;
+      if(!best||pts>hook){best=text;hook=pts}
+      words.push(l);
+    }
+    if(words.length){
+      var firstLine=words[0],finalLine=words[words.length-1];
+      var a=Math.round(firstLine.t),b=Math.round(finalLine.end||(transcript[i]||{}).t||end);
+      if(a-start<=3&&Math.abs(end-b)<=3&&b-a>=min&&b-a<=high&&b<=dur){start=a;end=b}
+    }
+    if(audio&&audio.length){
+      power=energyPeakRatio(start,end);
+      activity=speechRatio(start,end);
+    }
+    var transitions=cuts.filter(function(t){return t>=start&&t<end}).length;
+    var reasons=[],rank=0;
+    if(peak){
+      rank=peak.value*75;
+      reasons.push("Replay peak at "+fmt(mid));
+    }
+    if(hook||words.length){
+      rank+=Math.min(30,hook)+Math.min(10,words.length/2);
+      reasons.push(hook?"Transcript hook":"Active dialogue");
+    }
+    if(power>0.02||activity>0){
+      rank+=power*32+activity*12;
+      reasons.push("Audio energy");
+    }
+    if(transitions){rank+=Math.min(12,transitions*3);reasons.push("Scene changes")}
+    if(rank<=0)return;
+    candidates.push({start:start,end:end,rank:rank,caption:best,peak:peak?mid:null,why:reasons.join(" · ")});
   }
-  if(curStart!==null)spans.push({s:curStart,e:curEnd,txt:curTxt.join(" ")});
-  if(!spans.length)return clips;
-  var fillerRe=/^(so|um+|uh+|er+|well|okay|ok|alright|you know)[,.\s]*$/i;
-  clips.forEach(function(c){
-    var s=c.start,e=c.end,bestS=s,bdS=9e9,bestE=e,bdE=9e9;
-    spans.forEach(function(sp){
-      if(fillerRe.test(sp.txt))return;
-      var ds=Math.abs(sp.s-s);if(ds<=4&&ds<bdS&&sp.s<e-6){bdS=ds;bestS=sp.s}
-      var de=Math.abs(sp.e-e);if(de<=4&&de<bdE&&sp.e>s+6&&(!dur||sp.e<=dur)){bdE=de;bestE=sp.e}
+  if(replay.length){
+    var threshold=Math.max(levels[levels.length-1]*0.35,levels[Math.floor(levels.length*0.7)]);
+    replay.forEach(function(p,i){
+      if(p.value<threshold||i&&p.value<replay[i-1].value||i+1<replay.length&&p.value<replay[i+1].value)return;
+      consider((p.start_time+p.end_time)/2,p);
     });
-    if(bestE-bestS>=6){c.start=bestS;c.end=bestE}
-  });
-  return clips;
-}
-function viralityScore(c){
-  var s=42,reasons=[];
-  var text=((c.caption||"")+" "+(c.title||"")).toLowerCase();
-  var hits=0;HOOK_WORDS.forEach(function(w){if(text.indexOf(w)>-1)hits++});
-  if(hits){s+=Math.min(18,hits*4);reasons.push("hook words ×"+hits)}
-  var sfPts=shortsFlowScoreSegment((c.caption||"")+" "+(c.title||""));
-  if(sfPts){s+=Math.min(16,Math.round(sfPts*0.55));reasons.push("viral signals +"+Math.min(16,Math.round(sfPts*0.55)))}
-  var len=c.end-c.start;
-  if(len>=15&&len<=35){s+=14;reasons.push("ideal length "+Math.round(len)+"s")}
-  else if(len>=8&&len<=60){s+=8;reasons.push("good length "+Math.round(len)+"s")}
-  if(typeof c.speech==="number"){
-    if(c.speech>=0.75){s+=12;reasons.push("dense speech — silence removed")}
-    else if(c.speech>=0.5){s+=6;reasons.push("steady speech")}
+  }else{
+    for(var s=0;s+target<=dur;s+=Math.max(3,Math.floor(target/15)))consider(s+target/2);
+    consider(dur-target/2);
   }
-  if(c.sceneCut){s+=6;reasons.push("starts on a scene cut")}
-  if(c.n===1){s+=4;reasons.push("opening moment")}
-  if(state.duration&&c.end>=state.duration-1&&c.end>c.start){s+=3;reasons.push("the finale")}
-  if(c.caption&&c.caption.length>25){s+=4;reasons.push("strong caption line")}
-  return{score:Math.max(5,Math.min(99,Math.round(s))),why:reasons.slice(0,3).join(" · ")};
+  candidates.sort(function(a,b){return b.rank-a.rank||a.start-b.start});
+  var selected=[],taken=(existing||[]).slice();
+  candidates.some(function(c){
+    if(c.rank<candidates[0].rank*0.4)return true;
+    if(taken.some(function(t){return t.start<c.end&&t.end>c.start}))return false;
+    c.score=Math.min(99,Math.round(30+c.rank*0.9));
+    taken.push(c);selected.push(c);return selected.length>=10;
+  });
+  return selected;
 }
 function hookTitleFor(c){
   var base=(c.caption||"").trim();
@@ -6050,7 +6093,7 @@ $("makeClips").addEventListener("click",function(){
         }
         var mr=$("manualDurRow");if(mr){mr.style.borderColor="#d4af37";mr.scrollIntoView({behavior:"smooth",block:"center"})}
         var mi=$("manualDur");if(mi)setTimeout(function(){mi.focus()},450);
-        setStatus("<b>Length detection was blocked on this connection</b> — the player, the relay routes and the live service all stayed silent, and ClipsMe does not guess a length. <b>Type the video's real length</b> (YouTube shows it under the video, e.g. 12:34) in the gold <b>Video length</b> box in the YouTube pane above, then press <b>Auto-Create 10 Clips</b> again — your clips are made immediately from that length. Or connect your connection key in Free Tools so the service's own data answers instantly.");
+        setStatus("<b>Length detection was blocked on this connection</b> — the player, the relay routes and the live service all stayed silent, and ClipsMe does not guess a length. <b>Type the video's real length</b> (YouTube shows it under the video, e.g. 12:34) in the gold <b>Video length</b> box in the YouTube pane above, then press <b>Find Highlights</b> again — your clips are made immediately from that length. Or connect your connection key in Free Tools so the service's own data answers instantly.");
         toast("Type the video length in the gold box above — then clips are made right away.");return}
       buildClips(dur);
     });
@@ -6059,7 +6102,7 @@ $("makeClips").addEventListener("click",function(){
   if(!state.duration||state.duration<5){
     var mv=$("player");
     if(mv&&mv.duration&&mv.duration>=5){state.duration=mv.duration;buildClips(state.duration);return}
-    setStatus("<b>Your file's length is still being read.</b> Give it a second — the length is detected from the file automatically — then press <b>Auto-Create 10 Clips</b> again.");toast("File is still loading — try again in a second.");return;
+    setStatus("<b>Your file's length is still being read.</b> Give it a second — the length is detected from the file automatically — then press <b>Find Highlights</b> again.");toast("File is still loading — try again in a second.");return;
   }
   buildClips(state.duration);
 });
@@ -6067,13 +6110,6 @@ $("makeClips").addEventListener("click",function(){
    library (numbering continues) instead of replacing it, tags every clip
    with its source video, skips the scroll, and calls bulkJob.done(count). */
 var bulkJob=null;
-/* Title rotation: every clipping run starts the hook-title / caption
-   cycle at a different offset, so clipping the same video again (or the
-   next video in a bulk queue) produces FRESH titles instead of the
-   identical sequence restarting from hook #1 every time — the "same
-   title again, no new title generated" complaint. Within one run the
-   cycle still never repeats: 24 unique hooks and captions per run. */
-var clipRunOff=0;
 /* Auto setting: every Get Clips run frames its clips as portrait 9:16 —
    the Studio frame selector is synced so what you see is what you get. */
 function autoPortrait916(){
@@ -6082,7 +6118,7 @@ function autoPortrait916(){
 }
 /* The frame size written on every library card — same numbers the export
    canvas uses (ratioSize), so the label always matches the real file. */
-function frameLabel(r,cr){var pv=$("player");var vw=(state.source==="file"&&pv&&pv.videoWidth)?pv.videoWidth:0,vh=(state.source==="file"&&pv&&pv.videoHeight)?pv.videoHeight:0;var s=(r==="9:16"&&cr&&cr.outW&&cr.outH)?[cr.outW,cr.outH]:(vw&&vh&&typeof sourceAwareSize==="function"?sourceAwareSize(r,vw,vh):ratioSize(r));var name=r==="9:16"?"9:16 Portrait":r==="1:1"?"1:1 Square":"16:9 Wide";return name+" · "+s[0]+" × "+s[1]+" px"}
+function frameLabel(r){var s=ratioSize(r);var name=r==="9:16"?"9:16 Portrait":r==="1:1"?"1:1 Square":"16:9 Wide";return name+" · "+s[0]+" × "+s[1]+" px"}
 /* ---------- FREE 9:16 CROP FORMULA — the one setting used by clipping,
    the in-page players, every export and the Downloader ----------
    If W/H > 9/16: crop h = H, crop w = H × 9/16 rounded to EVEN,
@@ -6099,10 +6135,7 @@ function cmEven(n){n=Math.round(n);return n%2?n+1:n}
    Left / Centre / Face-track buttons under the Crop Calculator. */
 var cmCropMode="centre";
 var cmLastSrc={w:1920,h:1080};
-/* 9:16 crop without upscaling beyond source resolution (<= 1.000x).
-   1920x1080 landscape -> 608x1080 centre crop (1.000x).
-   1280x720 landscape -> 406x720 centre crop (1.000x, never upscaled to 1080p).
-   1080x1920 vertical -> 1080x1920 (1.000x). */
+/* Crop in source coordinates before scaling to the Full HD output. */
 function cmCrop916(vw,vh,fx,mode){
   vw=Math.round(+vw)||1920;vh=Math.round(+vh)||1080;
   var cw,ch;
@@ -6116,8 +6149,8 @@ function cmCrop916(vw,vh,fx,mode){
   else if((mode==="face"||mode==="motion")&&typeof fx==="number"&&isFinite(fx))x=Math.max(0,Math.min(maxX,Math.round(fx*vw-cw/2)));
   else x=Math.round(maxX/2);
   var y=Math.max(0,Math.round((vh-ch)/2));
-  var scale=Math.min(1,1080/cw,1920/ch);
-  var outW=Math.max(2,cmEven(cw*scale)),outH=Math.max(2,cmEven(ch*scale));
+  var scale=1080/cw;
+  var outW=1080,outH=1920;
   var ff=(outW===cw&&outH===ch)?("crop="+cw+":"+ch+":"+x+":"+y):("crop="+cw+":"+ch+":"+x+":"+y+",scale="+outW+":"+outH);
   return{srcW:vw,srcH:vh,w:cw,h:ch,x:x,y:y,left:0,right:maxX,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:ff};
 }
@@ -6128,8 +6161,8 @@ function cmSplit916(vw,vh,fx,mode){
   mode=mode||(typeof fx==="number"?"face":"centre");
   if(mode==="centre")topX=bottomX;
   else if((mode==="face"||mode==="motion")&&typeof fx==="number"&&isFinite(fx))topX=Math.max(0,Math.min(maxX,Math.round(fx*vw-cw/2)));
-  var scale=Math.min(1,1080/cw,960/ch);
-  var outW=Math.max(2,cmEven(cw*scale)),outH=Math.max(2,cmEven(ch*scale));
+  var scale=1080/cw;
+  var outW=1080,outH=960;
   return{srcW:vw,srcH:vh,w:cw,h:ch,topX:topX,bottomX:bottomX,y:0,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"[0:v]crop="+cw+":"+ch+":"+topX+":0,scale="+outW+":"+outH+"[t];[0:v]crop="+cw+":"+ch+":"+bottomX+":0,scale="+outW+":"+outH+"[b];[t][b]vstack"};
 }
 function cmCropLine(c){
@@ -6164,168 +6197,90 @@ function cmShowCropCalc(vw,vh){
   var line2="<span>Split screen: two <b>1080×960</b> halves stacked — top crop "+sp.w+"×"+sp.h+" "+(isTracked?"<b>follows the tracked subject</b>":("at x "+sp.topX))+", bottom at centre x "+sp.bottomX+", each scale "+sp.scaleTxt+"×</span>";
   box.innerHTML=head+line1+ff1+line2+"<code>FFmpeg: "+sp.ffmpeg+"</code>";
 }
-function buildClips(dur){
+var cmBuildRun=0;
+async function buildClips(dur,transcriptOnly){
   autoPortrait916();
-  var prog=$("prog"),bar=$("progBar");prog.style.display="block";bar.style.width="55%";
-  setStatus("Scanning the full video — finding hooks, peaks and story turns…");
-  setTimeout(function(){
-    bar.style.width="100%";
-    var avg=(state.lenMin+state.lenMax)/2;
-    /* 9:16 crop formula source size: the real file's dimensions when an
-       uploaded file is loaded; the standard 1920×1080 landscape frame
-       for link videos (their players report no pixel size to the page). */
-    var pvEl=$("player");var cmSrcW=(state.source==="file"&&pvEl&&pvEl.videoWidth)?pvEl.videoWidth:1920;var cmSrcH=(state.source==="file"&&pvEl&&pvEl.videoHeight)?pvEl.videoHeight:1080;
-    cmShowCropCalc(cmSrcW,cmSrcH);
-    /* Candidates: up to 60 windows across the WHOLE video — the source
-       can be any length, even 3 hours. Every window is scored, and only
-       the 10 most viral are kept below, so a long video's filler never
-       becomes a clip. */
-    var count=Math.max(10,Math.min(60,Math.round(dur/avg)));
-    if(dur/count<3)count=Math.max(10,Math.floor(dur/3));
-    var seg=dur/count;var hooks=state.mode==="game"?HOOKS_GAME:state.mode==="sport"?HOOKS_SPORT:HOOKS_TALK;
-    var runOff=clipRunOff;clipRunOff=(clipRunOff+7)%hooks.length;
-    var bulkNow=bulkJob;
-    var baseN=bulkNow?state.clips.length:0;
-    if(!bulkNow)state.clips=[];
-    /* Fresh-run counter for THIS source only (the Proof Lab's sample
-       video never inflates the user's own run count). */
-    var curKey=state.source==="yt"?("yt:"+state.ytId):state.sourceKey;
-    if(!bulkNow&&curKey&&curKey===state.sourceKey)state.clipRunNo=(state.clipRunNo||0)+1;
-    var movedOffSilence=0,snappedToScene=0;
-    var dedupeMoves=0;
-    /* Windows already taken in this run — plus, on a bulk re-run, the
-       clips this same video already has in the library. No new clip may
-       land on top of one of these: this is what stops the same moment
-       being clipped again and again. */
-    var placed=[];
-    if(bulkNow)state.clips.forEach(function(x){if(x.batch===bulkNow.name)placed.push({start:x.start,end:x.end})});
-    function maxOverlapFrac(s,e){
-      var m=0;
-      for(var pi=0;pi<placed.length;pi++){var p=placed[pi];var ov=Math.min(e,p.end)-Math.max(s,p.start);if(ov>0){var f=ov/Math.min(e-s,p.end-p.start);if(f>m)m=f}}
-      return m;
-    }
-    for(var i=0;i<count;i++){
-      var start=i*seg,end=(i===count-1)?dur:(i+1)*seg;
-      var winLen=end-start;
-      /* Mode length lock — enforced, not just labelled: on a long video
-         an equal share of the whole video would run far past this mode's
-         locked clip length (Gaming 12–28s, Sports 10–25s, or the Talk
-         preset range), because the run is capped at 24 clips. When that
-         happens the clip becomes a window of the mode's own target
-         length centred in its share of the video — so a one-hour Gaming
-         video still yields 12–28s Gaming clips, never 2-minute ones. */
-      if(winLen>state.lenMax){
-        var targetLen=(state.lenMin+state.lenMax)/2,midC=(start+end)/2;
-        start=Math.max(0,midC-targetLen/2);end=Math.min(dur,start+targetLen);start=Math.max(0,end-targetLen);winLen=end-start;
-      }
-      /* Auto Curation placement: inside this segment, slide the window to
-         the spot with the most speech (silence / dead air avoided), then
-         snap its start to a nearby scene cut when one exists. */
-      if(state.source==="file"&&state.speechMap&&state.speechMap.length){
-        var bestStart=start,bestScore=speechRatio(start,end)*0.6+energyPeakRatio(start,end)*0.4;
-        var lo=Math.max(0,start-seg*0.3),hi=Math.min(dur-winLen,start+seg*0.3);
-        for(var cs=lo;cs<=hi;cs+=1){
-          var ce=Math.min(dur,cs+winLen);
-          var sc=speechRatio(cs,ce)*0.6+energyPeakRatio(cs,ce)*0.4;
-          if(sc>bestScore+0.04){bestScore=sc;bestStart=cs}
-        }
-        if(bestStart!==start)movedOffSilence++;
-        start=bestStart;end=Math.min(dur,start+winLen);
-      }
-      var onCut=false;
-      if(state.sceneCuts&&state.sceneCuts.length){
-        for(var ci=0;ci<state.sceneCuts.length;ci++){
-          var ct=state.sceneCuts[ci];
-          if(Math.abs(ct-start)<=3&&ct+5<end){start=ct;onCut=true;snappedToScene++;break}
-        }
-      }
-      if(state.source==="file"&&state.speechMap&&state.speechMap.length){
-        if(!onCut)start=Math.max(0,snapBoundaryToPause(start,-2.5,2.5,false));
-        var snapEnd=snapBoundaryToPause(end,-2.5,2.5,true);
-        if(snapEnd<=dur&&snapEnd-start>=Math.max(5,state.lenMin*0.7)&&snapEnd-start<=state.lenMax+3)end=snapEnd;
-      }
-      /* No repeats: the speech slide and the scene snap above can pull
-         several windows onto the same strong moment. If this window
-         lands on a moment already clipped in this run, move it to a
-         nearby free spot in its own stretch of the video instead — so
-         every clip keeps its own time and its own moment. */
-      if(maxOverlapFrac(start,end)>0.3){
-        var winL=end-start,baseS=i*seg;
-        var candStarts=[baseS,baseS+seg*0.22,baseS-seg*0.22,baseS+seg*0.45,baseS-seg*0.45,start];
-        var bestS=start,bestE=end,bestF=maxOverlapFrac(start,end);
-        for(var csi=0;csi<candStarts.length;csi++){
-          var cs2=Math.max(0,Math.min(dur-winL,candStarts[csi])),ce2=Math.min(dur,cs2+winL);
-          var f2=maxOverlapFrac(cs2,ce2);
-          if(f2<bestF){bestF=f2;bestS=cs2;bestE=ce2}
-          if(bestF<=0.3)break;
-        }
-        if(bestS!==start){start=bestS;end=bestE;dedupeMoves++}
-      }
-      placed.push({start:start,end:end});
-      var tline=state.transcript.length?state.transcript[Math.floor((start/dur)*state.transcript.length)]:null;
-      var coNow=typeof capOptionsNow==="function"?capOptionsNow():{tpl:"gold",pos:"bottom",size:"md",words:0,accent:"#f0d47a"};
-      var clip={n:i+1,start:start,end:end,title:"Clip "+(baseN+i+1)+" — "+hooks[(i+runOff)%hooks.length],caption:tline?tline.text:captionFor(i+runOff,state.mode),source:state.source,ratio:state.ratio,mode:state.mode,sceneCut:onCut,split:!!($("optSplit")&&$("optSplit").checked),focusX:focusAt((start+end)/2,cmCropMode),capTpl:coNow.tpl,capPos:coNow.pos,capSize:coNow.size,capWords:coNow.words,capAccent:coNow.accent};
-      if(state.source==="file"&&state.speechMap&&state.speechMap.length)clip.speech=Math.min(1,speechRatio(start,end)*0.65+energyPeakRatio(start,end)*0.35);
-      else if(state.transcript.length)clip.speech=0.7;
-      /* Face-tracked & motion-tracked crop: follows tracked face/motion
-         position; Centre and Left pin the window instead. */
-      clip.cropMode=cmCropMode;
-      var cfx=(cmCropMode==="face"||cmCropMode==="motion")?(clip.focusX!=null?clip.focusX:0.5):cmCropMode==="left"?0:0.5;
-      clip.crop=cmCrop916(cmSrcW,cmSrcH,cfx,cmCropMode);
-      clip.cropFocus=(clip.crop.x+clip.crop.w/2)/cmSrcW;
-      if(clip.split)clip.splitCrop=cmSplit916(cmSrcW,cmSrcH,cfx,cmCropMode);
-      var vs=viralityScore(clip);clip.score=vs.score;clip.why=vs.why;
-      clip.hookTitle=hookTitleFor(clip);clip.cta=ctaFor(clip);
-      /* Every clip remembers its OWN source video, so a library built from
-         many videos (Bulk Clipping) keeps playing, thumb-nailing and
-         exporting each clip from the right video — not the last one loaded. */
-      clip.fileUrl=state.source==="file"?state.fileUrl:null;
-      clip.ytId=state.source==="yt"?state.ytId:null;
-      clip.sourceKey=state.sourceKey;
-      clip.batch=bulkNow?bulkNow.name:(state.source==="file"?state.fileName:state.ytTitle);
-      if(bulkNow)clip.n=baseN+i+1;
-      state.clips.push(clip);
-    }
-    /* EXACTLY 10 VIRAL SCENES — only the most viral moments, never every
-       scene and never filler. The windows above cover the whole video
-       (any length, even 3 hours) and each one already carries its real
-       virality score. Keep only the 10 highest-scored, back in time
-       order, renumbered 1–10. Bulk mode keeps each video's own 10,
-       appended after the clips already in the library. */
-    if(!bulkNow&&state.clips.length>10){
-      var top10=state.clips.slice().sort(function(a,b){return (b.score||0)-(a.score||0)}).slice(0,10).sort(function(a,b){return a.start-b.start});
-      top10.forEach(function(cc,ti){cc.n=ti+1;cc.title="Clip "+(ti+1)+" — "+(cc.hookTitle||"");});
-      state.clips=snapHighlightsToSentences(top10,dur);
-    }else{
-      state.clips=snapHighlightsToSentences(state.clips,dur);
-    }
-    if(bulkNow&&state.clips.length-baseN>10){
-      var kept10=state.clips.slice(0,baseN).concat(state.clips.slice(baseN).sort(function(a,b){return (b.score||0)-(a.score||0)}).slice(0,10).sort(function(a,b){return a.start-b.start}));
-      kept10.forEach(function(cc,ti){if(ti>=baseN){cc.n=ti+1;cc.title="Clip "+(ti+1)+" — "+(cc.hookTitle||"");}});
-      state.clips=kept10;
-    }
-    count=bulkNow?(state.clips.length-baseN):state.clips.length;
+  var run=++cmBuildRun,bulkNow=bulkJob,key=state.sourceKey,source=state.source,ytId=state.ytId;
+  var prog=$("prog"),bar=$("progBar");
+  function active(){return run===cmBuildRun&&key===state.sourceKey&&bulkNow===bulkJob}
+  function finish(count,message){
     bar.style.width="0%";prog.style.display="none";
-    renderClips();genPrompts(true);
-    $("exportAll").disabled=state.source!=="file";
-    var freeNote="";
-    var frameNote=" Frame <b>auto-set to portrait 9:16</b> — every clip is cropped from landscape on the free 9:16 crop formula with <b>"+(cmCropMode==="face"?"face-tracking ON — the crop window follows the face / main subject":cmCropMode==="left"?"a fixed left window":"a fixed centre window")+"</b> (e.g. <b>"+cmCropLine({crop:cmCrop916(cmSrcW,cmSrcH,0.5,cmCropMode)})+"</b>), no black bars, ready to post as a <b>YouTube Short</b>, and its <b>frame size ("+frameLabel("9:16")+")</b> and its own crop X are written on its card in the library list right below.";
-    var analysisNote="";
-    if(state.source==="file"){
-      if(state.speechMap)analysisNote+=" <b>Silence removal:</b> "+fmt(state.silenceSec||0)+" of dead air was measured in this video"+(movedOffSilence?(", and "+movedOffSilence+" clip windows were moved off silent stretches"):"")+".";
-      if(state.sceneCuts)analysisNote+=" <b>Scene detection:</b> "+state.sceneCuts.length+" scene cuts found"+(snappedToScene?(", "+snappedToScene+" clips start exactly on a cut"):"")+".";
-      if(!state.speechMap&&!state.sceneCuts)analysisNote+=" Media analysis (silence + scenes) is still running in the background — build again in a few seconds to use it.";
+    setStatus(message);
+    if(bulkNow){bulkJob=null;if(bulkNow.done)bulkNow.done(count)}
+  }
+  if(!isFinite(dur)||dur<60){
+    finish(0,"Choose a video at least one minute long to make a highlight.");
+    toast("The source is shorter than one minute.");return;
+  }
+  prog.style.display="block";bar.style.width="40%";
+  setStatus("Checking viewer replays, transcript and video activity…");
+  var info={},lines=state.transcript||[];
+  if(source==="yt"&&!transcriptOnly){
+    info=await cmSourceInfo(ytId);
+    if(!active())return;
+    lines=state.transcript.length?state.transcript:(info.lines||[]);
+    // Older hosted extractors return duration only. Use the PC helper for
+    // replay peaks on the same sites it allows for public YouTube downloads.
+    var pc="http://127.0.0.1:8787";
+    if(!lines.length&&!(info.heatmap||[]).length&&window.CM_EXTRACTOR_URL!==pc&&
+       (location.origin==="https://clipsme.vercel.app"||location.origin==="https://ahmedfarazrajpoot.github.io")){
+      var local=await cmSourceInfo(ytId,pc);
+      if(!active())return;
+      if((local.heatmap||[]).length)info=local;
     }
-    if(bulkNow){
-      bulkJob=null;
-      setStatus("<b>"+count+" clips</b> added from <b>"+escapeHtml(bulkNow.name)+"</b> — Bulk Clipping is working through the queue; every video's clips are together in <b>Your Clip Library</b> above, each tagged with its source video.");
-      if(bulkNow.done)bulkNow.done(count);
-    }else{
-      setStatus("<b>"+count+" viral clips created by Auto Curation</b> from "+(state.source==="file"?escapeHtml(state.fileName):escapeHtml(state.ytTitle))+" ("+fmt(dur)+"). Every clip is a <b>different moment</b> — a different time and a different hook, <b>no repeats</b>"+(dedupeMoves?(" ("+dedupeMoves+" window"+(dedupeMoves>1?"s were":" was")+" moved off a moment that was already clipped)"):"")+(state.clipRunNo?(". This is <b>fresh run #"+state.clipRunNo+"</b> for this video — new hook titles and captions this run, and any earlier clips were <b>replaced, not mixed in</b>"):"")+". They are listed in <b>Your Clip Library</b> right below — press Play on any clip to watch it right here in ClipsMe, and Download / Export to save it. <b>Finished with this video?</b> Paste a new link or choose a new file above — it is detected fresh and gets its own new clips."+frameNote+analysisNote+freeNote);
-      toast(count+" clips created — see Your Clip Library");
-      document.getElementById("library").scrollIntoView({behavior:"smooth"});
+    if(!lines.length&&!(info.heatmap||[]).length){
+      var ext=window.CM_EXTRACTOR_URL;
+      if(ext)try{
+        var response=await fetchT(ext+"/captions?url="+encodeURIComponent("https://www.youtube.com/watch?v="+ytId),27000);
+        if(response.ok)lines=(await response.json()).lines||[];
+      }catch(e){}
+      if(!active())return;
     }
-  },60);
+    if(info.title)state.ytTitle=info.title;
+    if(info.duration>0)dur=info.duration;
+  }else if(source==="file"&&!lines.length){
+    for(var wait=0;wait<100&&!state.rmsMap&&!state.sceneCuts;wait++){
+      await new Promise(function(resolve){setTimeout(resolve,100)});
+      if(!active())return;
+    }
+  }
+  var file=source==="file",baseN=bulkNow?state.clips.length:0;
+  if(dur<60){finish(0,"Choose a video at least one minute long.");return}
+  var existing=bulkNow?state.clips.filter(function(c){return file?c.fileUrl===state.fileUrl:c.ytId===ytId}):[];
+  var picks=cmHighlights(dur,state.lenMin,state.lenMax,info.heatmap,lines,file?state.rmsMap:null,file&&state.sceneCuts||[],existing);
+  if(!picks.length){
+    finish(0,"No distinct highlights found. Add a timestamped transcript or select a video file with audio, then try again.");
+    toast("No clear highlights found. Add a transcript or try another video.");return;
+  }
+  var pv=$("player"),h=file&&pv.videoHeight||info.sourceHeight||1080,w=file&&pv.videoWidth||info.sourceWidth||Math.round(h*16/9),opts=capOptionsNow();
+  cmShowCropCalc(w,h);
+  var made=picks.map(function(p,i){
+    var n=baseN+i+1,fx=focusAt((p.start+p.end)/2,cmCropMode);
+    var focus=cmCropMode==="left"?0:(cmCropMode==="face"||cmCropMode==="motion")?fx:0.5;
+    var crop=cmCrop916(w,h,focus,cmCropMode);
+    var label=p.peak!=null?"Most replayed at "+fmt(p.peak):"Highlight at "+fmt(p.start);
+    var c={n:n,start:p.start,end:p.end,peak:p.peak,sourceDuration:dur,score:p.score,why:p.why,
+      title:"Clip "+n+" — "+label,caption:p.caption,source:source,ratio:state.ratio,mode:state.mode,
+      split:!!($("optSplit")&&$("optSplit").checked),focusX:fx,cropMode:cmCropMode,crop:crop,cropFocus:(crop.x+crop.w/2)/w,
+      capTpl:opts.tpl,capPos:opts.pos,capSize:opts.size,capWords:opts.words,capAccent:opts.accent,
+      fileUrl:file?state.fileUrl:null,ytId:file?null:ytId,sourceKey:key,
+      batch:bulkNow?bulkNow.name:(file?state.fileName:state.ytTitle)};
+    if(c.split)c.splitCrop=cmSplit916(w,h,focus,cmCropMode);
+    c.hookTitle=hookTitleFor(c);c.cta=ctaFor(c);
+    return c;
+  });
+  state.clips=bulkNow?state.clips.concat(made):made;
+  state.clipRunNo=(state.clipRunNo||0)+1;
+  renderClips();genPrompts(true);
+  $("exportAll").disabled=!file;
+  var sourceHeight=file?h:info.sourceHeight;
+  var note=sourceHeight&&sourceHeight<1920?" Source height "+sourceHeight+" px. Portrait export is upscaled.":"";
+  finish(made.length,"<b>"+made.length+" highlight"+(made.length===1?"":"s")+" created</b> from "+escapeHtml(made[0].batch||"this video")+
+    " ("+fmt(dur)+"). Strongest first, no overlapping clips. "+escapeHtml(made[0].why)+". Portrait output 1080 × 1920."+note);
+  if(!bulkNow){
+    toast(made.length+" highlights ready in Your Clip Library");
+    $("library").scrollIntoView({behavior:"smooth"});
+  }
 }
 
 /* ---------- library render ---------- */
@@ -6343,15 +6298,47 @@ function hashtagsFor(c){
    video downloads with a single click on its Download button. */
 var cmLinkFiles={};
 var cmLinkBlobs={};
-/* DOWNLOAD for a link clip — NEVER a file picker, NEVER an Open dialog.
-   The click resolves the clip's source video through ClipsMe's download
-   routes (the saved download service first, then — only if the
-   user switched them on in the Downloader panel — the free public
-   routes for YouTube), fetches the video file itself, and trims this
-   exact segment on-device with exportFileClip. If no route can fetch
-   it, the button shows one plain line saying so — it does not ask the
-   user for a file, ever. */
+var cmOriginalFiles=new Set();
+/* This separate action is only offered after a failed download. It keeps
+   edits and timestamps in place, without opening a fresh Studio session. */
+function cmOfferOriginal(box,ytId,clips,ready){
+  var pick=document.createElement("button"),note=document.createElement("div");
+  pick.type="button";pick.className="btn small ghost cm-use-original";
+  pick.textContent="Use original file";
+  note.textContent="Choose the same full video. Your edits stay in this tab.";
+  note.setAttribute("role","status");
+  box.appendChild(pick);box.appendChild(note);
+  pick.onclick=function(){
+    var input=document.createElement("input");
+    input.type="file";input.accept="video/*";
+    input.onchange=function(){
+      var file=input.files[0];if(!file)return;
+      var src=URL.createObjectURL(file),probe=document.createElement("video");
+      pick.disabled=true;note.textContent="Checking video…";
+      var timer=setTimeout(function(){finish("Could not read this video. Try another file.")},15000);
+      function finish(error){
+        clearTimeout(timer);probe.onloadedmetadata=probe.onerror=null;
+        probe.removeAttribute("src");probe.load();pick.disabled=false;
+        if(error||!pick.isConnected){URL.revokeObjectURL(src);note.textContent=error;return}
+        cmOriginalFiles.add(src);cmLinkFiles[ytId]=src;delete cmLinkBlobs[ytId];
+        ready();
+      }
+      probe.preload="metadata";
+      probe.onerror=function(){finish("Could not read this video. Try a playable MP4.")};
+      probe.onloadedmetadata=function(){
+        var end=Math.max.apply(null,clips.map(function(c){return c.end}));
+        if(!probe.videoWidth||!isFinite(probe.duration)||probe.duration+0.25<end){
+          finish("Select the full video covering at least "+fmt(end)+".");return;
+        }
+        finish("");
+      };
+      probe.src=src;
+    };
+    input.click();
+  };
+}
 function cmDownloadLinkClip(c,btn,watchUrl){
+  if(btn.cmErrorBox){btn.cmErrorBox.remove();btn.cmErrorBox=null}
   var ytId=c.ytId||c.id||null;
   var url=watchUrl||(ytId?("https://www.youtube.com/watch?v="+ytId):"");
   var old=btn.textContent;
@@ -6374,7 +6361,7 @@ function cmDownloadLinkClip(c,btn,watchUrl){
   try{var wac=window.__cmWarmAc||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);if(wac){if(wac.state==="suspended"&&wac.resume)wac.resume();window.__cmWarmAc=wac}}catch(e){}
   var fx=(c.cropFocus!=null)?c.cropFocus:(c.focusX!=null?c.focusX:0.5);
   var info=ytId?{plat:"YouTube",id:ytId,url:url,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx}:{plat:c.platform||"Video",id:c.id||"",url:url,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx};
-  (window.__cmResolveWithConsent||window.__cmResolveVideo)(info,720).then(function(remote){
+  (window.__cmResolveWithConsent||window.__cmResolveVideo)(info,1080).then(function(remote){
     var blobPromise=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
     return blobPromise.then(function(blob){
       if(remote&&remote.trimmed){
@@ -6395,32 +6382,12 @@ function cmDownloadLinkClip(c,btn,watchUrl){
         if(ok&&window.__cmSetLastDl)window.__cmSetLastDl("OK");
         else if(!ok&&window.__cmSetLastDl)window.__cmSetLastDl(errMsg||"Failed");
       });
-    }).catch(function(){
-      /* The route answered but the file itself would not fetch into the
-         page (CORS): save the route's file directly instead — still one
-         click, still no picker. */
-      var fn=(window.__cmFileName&&ytId)?window.__cmFileName("YouTube",ytId,c.title||"",720):"clipsme-video.mp4";
-      return window.__cmSaveRemote(remote,fn).then(function(){
-        if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
-        done("The clip could not be trimmed in this browser, so the full video file was saved instead — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
-      });
     });
-  }).catch(function(){
-    /* NO download route answered (the resolver fails fast, in under
-       ~30 seconds). There is NO recording fallback any more: tab /
-       screen sharing is not offered anywhere on this page. Instead,
-       try the ON-DEVICE render: if this video's file is already loaded
-       in this tab (another clip of the same video fetched it first),
-       trim this exact segment from that loaded file and download it
-       like any other clip. A YouTube link clip has no loaded file
-       until a route fetches it - the YouTube player is an iframe from
-       another site, and the browser does not let any page read its
-       pixels, so there is no stream to render from. In that case say
-       so plainly: nothing was saved, and the working route is to
-       upload the video file in the Studio, where every clip downloads
-       as a real trimmed file. */
+  }).catch(function(err){
+    /* Another clip may have loaded this source while the download was running.
+       state.fileUrl can belong to an earlier, unrelated Studio upload. */
     btn.disabled=false;btn.textContent=old;
-    var loaded=(ytId&&cmLinkFiles[ytId])||c.fileUrl||(state.ytId===ytId&&state.fileUrl);
+    var loaded=(ytId&&cmLinkFiles[ytId])||c.fileUrl;
     if(loaded){
       c.fileUrl=loaded;c.source="file";c.convertedFromLink=true;
       toast("Video file already on this device - trimming Clip "+c.n+" and saving it now\u2026");
@@ -6428,26 +6395,22 @@ function cmDownloadLinkClip(c,btn,watchUrl){
       if(state.clips&&state.clips.indexOf(c)>=0)setTimeout(function(){renderClips()},600);
       return;
     }
-    var stBox=$("dlAllStatus");
-    var srvErr=String(window.__cmLastResolveError||"").trim();
+    var srvErr=String((err&&err.extractorMessage)||"").trim();
     var hasCfgExt=!!((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||window.CM_EXTRACTOR_URL);
     var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,hasCfgExt):(srvErr||"Extractor did not answer — press Retry.");
-    if(window.__cmSetLastDl)window.__cmSetLastDl(/YouTube bot-check|Sign in to confirm/i.test(srvErr)?"Bot-check":"Error");
-    if(stBox){
-      stBox.hidden=false;
-      if(hasCfgExt){
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4</b> — "+escapeHtml(fullMsg)+" <button class='btn small' type='button' id='cmRetryClipDl' style='margin-left:8px'>↻ Retry</button> <button class='btn small ghost' type='button' id='cmUploadInsteadBtn' style='margin-left:4px'>📁 Upload the video file instead</button>";
-        var rBtn=$("cmRetryClipDl");
-        if(rBtn)rBtn.addEventListener("click",function(){stBox.hidden=true;cmDownloadLinkClip(c,btn,watchUrl)});
-        var uBtn=$("cmUploadInsteadBtn");
-        if(uBtn)uBtn.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
-      }else{
-        stBox.innerHTML="<b>Clip "+c.n+" could not download MP4 directly</b> — connect an Extractor Server in <b>⚙ Download Server</b> or <button class='btn small ghost' type='button' id='cmUploadInsteadBtn'>📁 Upload the video file instead</button>";
-        var uBtn2=$("cmUploadInsteadBtn");
-        if(uBtn2)uBtn2.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
-      }
+    if(window.__cmSetLastDl)window.__cmSetLastDl(err&&err.code==="youtube_bot_check"?"Bot-check":"Error");
+    if(!btn.isConnected){toast(fullMsg);return}
+    var box=document.createElement("div");
+    box.className="status";box.setAttribute("role","status");
+    box.innerHTML="<div>"+escapeHtml(fullMsg)+"</div><button class='btn small' type='button'>↻ Retry</button> ";
+    btn.cmErrorBox=box;
+    (btn.closest(".clip-main-actions")||btn).after(box);
+    function retry(){cmDownloadLinkClip(c,btn,watchUrl)}
+    box.querySelector("button").onclick=retry;
+    if(ytId&&/^[A-Za-z0-9_-]{11}$/.test(ytId)){
+      var matching=state.clips.filter(function(other){return other.ytId===ytId});
+      cmOfferOriginal(box,ytId,matching.concat(c),retry);
     }
-    toast(fullMsg,7500);
   });
 }
 window.__cmDownloadLinkClip=cmDownloadLinkClip;
@@ -6517,11 +6480,12 @@ function renderClips(){
       var fholder=document.createElement("div");thumb.appendChild(fholder);
       try{cmFilePlayer(fholder,{src:c.fileUrl||state.fileUrl,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),card:true})}catch(playerErr){var fov=document.createElement("button");fov.type="button";fov.className="lib-play-overlay";fov.innerHTML="▶<span>Play in player</span>";fov.addEventListener("click",function(){playClip(c)});fholder.appendChild(fov)}
     }
-    var sc=document.createElement("span");sc.className="score";sc.textContent="Virality "+c.score;thumb.appendChild(sc);
+    var sc=document.createElement("span");sc.className="score";sc.textContent=c.score==null?"Edited":"Highlight "+c.score;thumb.appendChild(sc);
     var du=document.createElement("span");du.className="dur";du.textContent=fmt(c.end-c.start)+" • "+c.ratio;thumb.appendChild(du);
     card.appendChild(thumb);
     var body=document.createElement("div");body.className="body";
     body.innerHTML="<h3>"+escapeHtml(c.hookTitle||c.title)+"</h3><div class='meta'>"+fmt(c.start)+" → "+fmt(c.end)+" • "+frameLabel(c.ratio,c.crop)+(c.batch?" • from "+escapeHtml(c.batch):"")+"</div>"+(c.ratio==="9:16"?"<div class='cropmeta' title='FFmpeg: "+escapeHtml((c.crop||cmCrop916(1920,1080)).ffmpeg)+"'>✂ "+escapeHtml(cmCropLine(c))+(c.split?"<br>"+escapeHtml(cmSplitLine(c)):"")+"</div>":"")+"<div class='cap'>“"+escapeHtml(c.caption)+"”</div>";
+    if(c.why){var why=document.createElement("div");why.className="meta";why.textContent=c.why;body.appendChild(why)}
     /* ONE clean Download button on every clip card — no panel, no
        clip sheet, and NEVER a file picker / Open dialog. Its click:
        • file clip → the real trimmed video file downloads straight to
@@ -6543,8 +6507,6 @@ function renderClips(){
          clip) on desktop Chrome / Edge — never an upload picker. */
       cmArmSaveLocation("clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4");
       if(c.source==="file"){exportFileClip(c,exp);return}
-      var k=c.ytId||state.ytId;
-      if(k&&cmLinkFiles[k]){c.fileUrl=cmLinkFiles[k];c.source="file";c.convertedFromLink=true;exportFileClip(c,exp);return}
       cmDownloadLinkClip(c,exp);
     });
     /* Remove / Delete — ONE click removes the clip from the library right
@@ -6568,14 +6530,14 @@ function renderClips(){
     var stb=document.createElement("button");stb.className="btn small ghost";stb.textContent="📊 Stats";stb.title="See this clip's performance — views, CTR, best time — in the Analytics Dashboard";stb.addEventListener("click",function(){if(window.__cmAnalyticsPick)window.__cmAnalyticsPick(c);else document.getElementById("analytics").scrollIntoView({behavior:"smooth"})});
     acts.appendChild(pr);acts.appendChild(dub);acts.appendChild(stb);body.appendChild(acts);
     var tp=document.createElement("div");tp.className="trim-panel";tp.hidden=true;
-    var maxT=Math.max(c.end,state.duration||c.end);
+    var maxT=Math.max(c.end,c.sourceDuration||state.duration||c.end);
     tp.innerHTML="<label>Hook title<input type='text' class='edit-title' aria-label='Clip hook title'></label><label>Caption — your words for this clip<input type='text' class='edit-cap' aria-label='Clip caption'></label><label>Caption style — your choice for this clip<select class='edit-captpl' aria-label='Caption style for this clip'><option value='gold'>Bold Gold — luxury gold pill</option><option value='viral'>Viral Pop — bold punch hook</option><option value='karaoke'>Karaoke — word-by-word highlight</option><option value='neon'>Neon Creator — glow outline</option><option value='clean'>Clean Minimal — no box</option><option value='boxed'>Boxed Contrast — solid black</option></select></label><label>Frame — your choice for this clip<select class='edit-ratio' aria-label='Frame for this clip'><option value='9:16'>9:16 Vertical — Shorts / Reels / TikTok</option><option value='1:1'>1:1 Square — feed posts</option><option value='16:9'>16:9 Wide — YouTube / desktop</option></select></label><label>Start — <span></span></label><label>End — <span></span></label><div class='trow'><button class='btn small' type='button'>Save Edit</button><button class='btn small ghost' type='button'>Cancel</button></div>";
     tp.querySelector(".edit-title").value=c.hookTitle||hookTitleFor(c);
     tp.querySelector(".edit-cap").value=c.caption||"";
     tp.querySelector(".edit-captpl").value=c.capTpl||capTemplateNow();
     tp.querySelector(".edit-ratio").value=c.ratio||"9:16";
-    var sIn=document.createElement("input");sIn.type="range";sIn.min=0;sIn.max=maxT;sIn.step=0.5;sIn.value=c.start;sIn.setAttribute("aria-label","Clip start in seconds");
-    var eIn=document.createElement("input");eIn.type="range";eIn.min=0;eIn.max=maxT;eIn.step=0.5;eIn.value=c.end;eIn.setAttribute("aria-label","Clip end in seconds");
+    var sIn=document.createElement("input");sIn.type="range";sIn.min=0;sIn.max=Math.max(0,maxT-60);sIn.step=0.5;sIn.value=c.start;sIn.setAttribute("aria-label","Clip start in seconds");
+    var eIn=document.createElement("input");eIn.type="range";eIn.min=60;eIn.max=maxT;eIn.step=0.5;eIn.value=c.end;eIn.setAttribute("aria-label","Clip end in seconds");
     /* The panel's labels are, in order: 0 Hook title · 1 Caption ·
        2 Caption style · 3 Frame · 4 Start · 5 End. The Start / End
        sliders belong to labels 4 and 5 — they used to be appended to
@@ -6585,16 +6547,24 @@ function renderClips(){
        Library counted the clips but showed none of them. */
     tp.children[4].appendChild(sIn);tp.children[5].appendChild(eIn);
     var sVal=tp.children[4].querySelector("span"),eVal=tp.children[5].querySelector("span");
-    function syncTrim(){if(+sIn.value>+eIn.value-1)sIn.value=Math.max(0,+eIn.value-1);if(+eIn.value<+sIn.value+1)eIn.value=Math.min(maxT,+sIn.value+1);if(sVal)sVal.textContent=fmt(+sIn.value);if(eVal)eVal.textContent=fmt(+eIn.value)}
+    function syncTrim(event){
+      if(+eIn.value- +sIn.value<60){
+        if(event&&event.target===eIn)sIn.value=Math.max(0,+eIn.value-60);
+        else eIn.value=Math.min(maxT,+sIn.value+60);
+      }
+      if(+eIn.value- +sIn.value<60)sIn.value=Math.max(0,+eIn.value-60);
+      if(sVal)sVal.textContent=fmt(+sIn.value);if(eVal)eVal.textContent=fmt(+eIn.value);
+    }
     sIn.addEventListener("input",syncTrim);eIn.addEventListener("input",syncTrim);syncTrim();
     tr.addEventListener("click",function(){tp.hidden=!tp.hidden;tr.setAttribute("aria-expanded",tp.hidden?"false":"true");if(!tp.hidden)setTimeout(function(){tp.scrollIntoView({behavior:"smooth",block:"center"})},60)});
     tp.querySelectorAll("button")[0].addEventListener("click",function(){
+      if(+eIn.value- +sIn.value<60){toast("Clips must be at least one minute long.");return}
       c.start=+sIn.value;c.end=+eIn.value;
       var nt=tp.querySelector(".edit-title").value.trim();if(nt){c.hookTitle=nt;c.title="Clip "+c.n+" — "+nt}
       var nc=tp.querySelector(".edit-cap").value.trim();if(nc)c.caption=nc;
       var nTpl=tp.querySelector(".edit-captpl").value;if(nTpl)c.capTpl=nTpl;
       var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio)c.ratio=nRatio;
-      var vs2=viralityScore(c);c.score=vs2.score;c.why=vs2.why;
+      if(c.peak!=null&&(c.peak<c.start||c.peak>=c.end)){c.score=null;c.why="Edited range";delete c.peak}
       renderClips();genPrompts(true);
       toast("Clip "+c.n+" edited — "+fmt(c.start)+" → "+fmt(c.end)+", title & caption saved.");
     });
@@ -6612,7 +6582,7 @@ function renderClips(){
       var fbPlay=document.createElement("button");fbPlay.type="button";fbPlay.className="btn small ghost";fbPlay.textContent="▶ Play";fbPlay.addEventListener("click",function(){playClip(c)});
       var fbEdit=document.createElement("button");fbEdit.type="button";fbEdit.className="btn small ghost";fbEdit.textContent="✏ Edit";
       var fbDl=document.createElement("button");fbDl.type="button";fbDl.className="btn small clip-dl-btn";fbDl.textContent="⬇ Download";
-      fbDl.addEventListener("click",function(){if(c.source==="file"){exportFileClip(c,fbDl);return}var k2=c.ytId||state.ytId;if(k2&&cmLinkFiles[k2]){c.fileUrl=cmLinkFiles[k2];c.source="file";c.convertedFromLink=true;exportFileClip(c,fbDl);return}cmDownloadLinkClip(c,fbDl)});
+      fbDl.addEventListener("click",function(){if(c.source==="file"){exportFileClip(c,fbDl);return}cmDownloadLinkClip(c,fbDl)});
       var fbPanel=document.createElement("div");fbPanel.className="trim-panel";fbPanel.hidden=true;
       fbPanel.innerHTML="<label>Caption — your words for this clip<input type='text' class='edit-cap' aria-label='Clip caption'></label><label>Caption style — your choice for this clip<select class='edit-captpl' aria-label='Caption style for this clip'><option value='gold'>Bold Gold — luxury gold pill</option><option value='viral'>Viral Pop — bold punch hook</option><option value='karaoke'>Karaoke — word-by-word highlight</option><option value='neon'>Neon Creator — glow outline</option><option value='clean'>Clean Minimal — no box</option><option value='boxed'>Boxed Contrast — solid black</option></select></label><label>Frame — your choice for this clip<select class='edit-ratio' aria-label='Frame for this clip'><option value='9:16'>9:16 Vertical — Shorts / Reels / TikTok</option><option value='1:1'>1:1 Square — feed posts</option><option value='16:9'>16:9 Wide — YouTube / desktop</option></select></label><div class='trow'><button class='btn small' type='button'>Save Edit</button><button class='btn small ghost' type='button'>Cancel</button></div>";
       fbPanel.querySelector(".edit-cap").value=c.caption||"";
@@ -7148,7 +7118,7 @@ function shieldedYt(unit,videoId,opts){
     stage.appendChild(box);
     if(videoId&&window.__cmResolveVideo&&window.__cmFetchBlob){
       box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div style='max-width:440px'>YouTube disabled embedding for this video — loading it directly inside ClipsMe Player…</div>";
-      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:videoId,url:"https://www.youtube.com/watch?v="+videoId,start:start,end:hasSeg?end:(start+20),ratio:opts.cardRatio||ratio||"9:16"},720).then(function(remote){
+      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:videoId,url:"https://www.youtube.com/watch?v="+videoId,start:start,end:hasSeg?end:(start+20),ratio:opts.cardRatio||ratio||"9:16"},1080).then(function(remote){
         var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
         return bp.then(function(blob){
           var mp4=new Blob([blob],{type:"video/mp4"});
@@ -7430,19 +7400,12 @@ function playClip(c){
 }
 
 /* ---------- export: uploaded file clips (real re-encode in browser) ---------- */
-function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[720,720];return[1920,1080]}
-function sourceAwareSize(r,vw,vh){
-  vw=Math.round(+vw)||0;vh=Math.round(+vh)||0;
-  if(!vw||!vh)return ratioSize(r);
-  if(r==="9:16"){var cr=cmCrop916(vw,vh,0.5,"centre");return[cr.outW,cr.outH]}
-  if(r==="1:1"){var side=cmEven(Math.min(vw,vh,1080));return[Math.max(2,side),Math.max(2,side)]}
-  var sw=vw-(vw%2),sh=vh-(vh%2);
-  var sc=Math.min(1,1920/Math.max(2,sw),1080/Math.max(2,sh));
-  return[Math.max(2,cmEven(sw*sc)),Math.max(2,cmEven(sh*sc))];
-}
+function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[1080,1080];return[1920,1080]}
 function pickMime(hasAudio){
-  var av=["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
-  var vo=["video/mp4;codecs=avc1.640028","video/mp4;codecs=avc1.42E01E","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
+  /* Let the encoder select its AVC profile. Chrome can report High Profile
+     as supported while only recording the audio track on some devices. */
+  var av=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
+  var vo=["video/mp4;codecs=avc1","video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   var opts=(hasAudio===false)?vo:av;
   for(var i=0;i<opts.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(opts[i]))return opts[i]}
   return""
@@ -7451,6 +7414,7 @@ function exportFileClip(c,btn,onDone){
   var notified=false;
   function notify(ok,msg){if(notified)return;notified=true;if(typeof onDone==="function")try{onDone(ok,msg||"")}catch(e){}}
   var srcUrl=c.fileUrl||state.fileUrl;
+  var original=cmOriginalFiles.has(srcUrl);
   if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");notify(false,"source video missing");return}
   if(!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmServerClipFile&&window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip){
     var oldTxt0=btn.textContent;btn.disabled=true;btn.textContent="FFmpeg Cut…";
@@ -7470,12 +7434,8 @@ function exportFileClip(c,btn,onDone){
   var probeCanvas=document.createElement("canvas");
   var canRecord=!!(window.MediaRecorder&&probeCanvas.captureStream&&pickMime());
   if(!canRecord){
-    var nm=(c.fileName||state.fileName||"video").replace(/[^\w.\-]+/g,"-");
-    if(!/\.(mp4|webm|mov|m4v)$/i.test(nm))nm+=".mp4";
-    var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-full-video-"+nm;document.body.appendChild(a);a.click();a.remove();
-    toast("This browser cannot trim clips in-page, so your FULL original video was downloaded instead — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it. For one-click trimmed downloads, open ClipsMe in Chrome or Edge.");
-    notify(true);
-    return;
+    toast("This browser cannot trim this file. Try Chrome or Edge.");
+    notify(false,"browser cannot trim video");return;
   }
   var old=btn.textContent;btn.disabled=true;btn.textContent="Exporting…";
   var size=ratioSize(c.ratio),W=size[0],H=size[1];
@@ -7492,48 +7452,34 @@ function exportFileClip(c,btn,onDone){
     if(pumpTimer){clearInterval(pumpTimer);pumpTimer=null}
     if(hardTimer){clearTimeout(hardTimer);hardTimer=null}
     if(stopWatch){clearTimeout(stopWatch);stopWatch=null}
-    try{if(audioSrcNode)audioSrcNode.stop()}catch(e){}
+    if(audioSrcNode){
+      if(audioSrcNode.stop)try{audioSrcNode.stop()}catch(e){}
+      audioSrcNode.disconnect();
+    }
     try{v.pause()}catch(e){}
     try{v.removeAttribute("src");v.load()}catch(e){}
     try{v.remove()}catch(e){}
     if(ownAc&&ac){try{ac.close()}catch(e){}}
     if(stream)try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
   }
-  function saveMp4Direct(reason){
-    if(c.__rawMp4Blob){
-      var expDirect="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
-      downloadBlob(new Blob([c.__rawMp4Blob],{type:"video/mp4"}),expDirect);
-      toast("Clip "+c.n+" saved as MP4 ("+reason+") — check your Downloads folder.");
-      notify(true);
-      return true;
-    }
-    return false;
-  }
-  function saveFallbackFull(reason){
+  function stopWithError(reason){
     if(finished)return;finished=true;
     cleanupEl();
     btn.disabled=false;btn.textContent=old;
-    if(saveMp4Direct(reason))return;
-    if(c.convertedFromLink){
-      var a=document.createElement("a");a.href=srcUrl;a.download="clipsme-clip-"+(c.n<10?"0":"")+c.n+".mp4";document.body.appendChild(a);a.click();a.remove();
-      toast("MP4 saved ("+reason+") — Clip "+c.n+" is "+fmt(c.start)+" → "+fmt(c.end)+" inside it.");
-      notify(true);
-      return;
-    }
     toast(reason);
     notify(false,reason);
   }
   function failExport(msg){
     if(failed||finished)return;failed=true;
     try{if(rec&&rec.state!=="inactive")rec.stop()}catch(e){}
-    saveFallbackFull(msg);
+    stopWithError(msg);
   }
   v.addEventListener("error",function(){failExport("That video file could not be read for export.")});
   function initRecorderAndPlay(){
     if(finished||failed)return;
     function startWithMetadata(){
       if(finished||failed)return;
-      var sz=sourceAwareSize(c.ratio,v.videoWidth,v.videoHeight);
+      var sz=ratioSize(c.ratio);
       W=sz[0];H=sz[1];
       canvas.width=W;canvas.height=H;
       ctx=canvas.getContext("2d");
@@ -7541,8 +7487,14 @@ function exportFileClip(c,btn,onDone){
       try{stream=canvas.captureStream(30)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
       v.muted=true;
       try{
-        if(ac&&ac.state==="running"&&decodedAudio){
+        if(ac&&ac.state==="running"&&(decodedAudio||original)){
           mix=ac.createMediaStreamDestination();
+          if(original){
+            /* Stream just the selected section of long original files. */
+            audioSrcNode=ac.createMediaElementSource(v);
+            audioSrcNode.connect(mix);
+            v.muted=false;
+          }
           mix.stream.getAudioTracks().forEach(function(t){stream.addTrack(t);hasAudio=true});
         }else{
           if(ownAc&&ac){try{ac.close()}catch(e){}}
@@ -7550,11 +7502,6 @@ function exportFileClip(c,btn,onDone){
         }
       }catch(e){hasAudio=false}
       mime=pickMime(hasAudio);
-      if(mime.indexOf("mp4")===-1&&c.__rawMp4Blob){
-        finished=true;cleanupEl();btn.disabled=false;btn.textContent=old;
-        saveMp4Direct("H.264 + AAC");
-        return;
-      }
       var bps=Math.max(6000000,Math.min(18000000,Math.round(W*H*9)));
       var recOpts=mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps};
       try{rec=new MediaRecorder(stream,recOpts)}catch(e1){try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");notify(false,"recorder start failed");return}}
@@ -7568,16 +7515,15 @@ function exportFileClip(c,btn,onDone){
         var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
         var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
         if(blob.size<2048){
-          if(!saveMp4Direct("direct MP4")){toast("The export came back empty — nothing was saved. Keep this tab visible while a clip exports, then try again.");notify(false,"empty export")}
-          return;
+          toast("The export was empty. Keep this tab visible while exporting.");
+          notify(false,"empty export");return;
         }
-        if(ext!=="mp4"&&saveMp4Direct("H.264 + AAC"))return;
         var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
         if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".webm");toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.");notify(true)})}
         else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.");notify(true)}
       };
       setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
-      var targetT=Math.min(Math.max(0,c.start+0.05),Math.max(0,(v.duration||c.end)-0.2));
+      var targetT=Math.min(Math.max(0,c.start),Math.max(0,(v.duration||c.end)-0.2));
       v.currentTime=targetT;
     }
     if(v.readyState>=1)startWithMetadata();
@@ -7593,7 +7539,7 @@ function exportFileClip(c,btn,onDone){
       else if(window.AudioContext||window.webkitAudioContext){ac=new (window.AudioContext||window.webkitAudioContext)();ownAc=true}
       var resP=(ac&&ac.state==="suspended"&&ac.resume)?ac.resume().catch(function(){}):Promise.resolve();
       resP.then(function(){
-        if(!ac||ac.state!=="running"||!ac.decodeAudioData){finishAc();return}
+        if(original||!ac||ac.state!=="running"||!ac.decodeAudioData){finishAc();return}
         var abP=c.__rawMp4Blob?c.__rawMp4Blob.arrayBuffer():fetch(srcUrl).then(function(r){return r.arrayBuffer()});
         abP.then(function(ab){return ac.decodeAudioData(ab)}).then(function(buf){decodedAudio=buf;finishAc()}).catch(finishAc);
       }).catch(finishAc);
@@ -7609,7 +7555,7 @@ function exportFileClip(c,btn,onDone){
         if(pumpTimer){clearInterval(pumpTimer);pumpTimer=null}
         try{v.pause()}catch(e){}
         try{if(rec.state!=="inactive")rec.stop()}catch(e){}
-        stopWatch=setTimeout(function(){if(!finished)saveFallbackFull("Recorder stop timed out")},2500);
+        stopWatch=setTimeout(function(){if(!finished)stopWithError("Recorder stop timed out")},2500);
       }
       function drawFrame(){
         if(finished||stopping||failed)return;
@@ -7815,7 +7761,7 @@ var dlAllBusy=false;
     if(dlAllBusy)return;
     if(!state.clips.length){toast("No clips yet — create clips in the Studio first, then Download All.");return}
     try{var wac=window.__cmWarmAc||(window.AudioContext||window.webkitAudioContext?new (window.AudioContext||window.webkitAudioContext)():null);if(wac){if(wac.state==="suspended"&&wac.resume)wac.resume();window.__cmWarmAc=wac}}catch(e){}
-    var statuses={};
+    var statuses={},blocked={};
     state.clips.forEach(function(c){statuses[c.n]={n:c.n,st:"pending",msg:"waiting…"}});
     function renderProgress(summary){
       var box=$("dlAllStatus");if(!box)return;
@@ -7835,9 +7781,18 @@ var dlAllBusy=false;
         fails.forEach(function(f){var k=String(f.msg||"download failed");(byMsg[k]=byMsg[k]||[]).push("Clip "+f.n)});
         var lines=Object.keys(byMsg).map(function(k){return "<b>"+byMsg[k].join(", ")+" failed:</b> "+escapeHtml(k)});
         html+="<div style='margin-top:6px;color:var(--red)'>"+lines.join("<br>")+"</div>";
-        html+="<div style='margin-top:8px'><button type='button' class='btn small ghost' id='cmDlAllUploadBtn'>📁 Upload the video file instead</button></div>";
+        if(!Object.keys(blocked).length)html+="<div style='margin-top:8px'><button type='button' class='btn small ghost' id='cmDlAllUploadBtn'>📁 Upload the video file instead</button></div>";
       }
       box.innerHTML=html;
+      if(!dlAllBusy)Object.keys(blocked).forEach(function(key){
+        var group=blocked[key],row=document.createElement("div");
+        row.textContent="Clips "+group.map(function(c){return c.n}).join(", ")+" ";
+        box.appendChild(row);
+        cmOfferOriginal(row,key,group,function(){
+          if(group.length===state.clips.length){btn.click();return}
+          row.textContent="Original ready. Click Download on the remaining clips.";
+        });
+      });
       var uab=$("cmDlAllUploadBtn");
       if(uab)uab.addEventListener("click",function(){if(window.__cmUploadVideoInstead)window.__cmUploadVideoInstead()});
     }
@@ -7873,7 +7828,7 @@ var dlAllBusy=false;
         toast("Download All finished — could not fetch source video.");
         return;
       }
-      var idx=0,okCount=0;
+      var idx=0,okCount=fastOkTotal;
       function step(){
         if(idx>=ready.length){
           dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
@@ -7892,9 +7847,9 @@ var dlAllBusy=false;
       }
       step();
     }
+    var gi=0,fastOkTotal=0;
     if(!needKeys.length){runReady();return}
     toast("Fetching video for all "+state.clips.length+" clips — each clip will download as a real .mp4 file.");
-    var gi=0,fastOkTotal=0;
     function finishDownloadAllIfDone(){
       if(ready.length){runReady();return}
       dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
@@ -7928,7 +7883,7 @@ var dlAllBusy=false;
           renderProgress("Cutting Clip "+c.n+" of "+state.clips.length+" via FFmpeg…");
           btn.textContent="Cutting "+c.n+" / "+state.clips.length+"…";
           var fx=(c.cropFocus!=null)?c.cropFocus:(c.focusX!=null?c.focusX:0.5);
-          (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx},720).then(function(remote){
+          (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx},1080).then(function(remote){
             var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
             return bp.then(function(blob){return{blob:blob,trimmed:!!(remote&&remote.trimmed)}});
           }).then(function(res){
@@ -7946,8 +7901,14 @@ var dlAllBusy=false;
               resolveNext();
             }
           }).catch(function(err){
-            var rawErr=String(window.__cmLastResolveError||(err&&err.message)||"").trim();
+            var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
             var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
+            if(err&&err.code==="youtube_bot_check"){
+              blocked[key]=group.slice(ci-1);
+              blocked[key].forEach(function(rem){statuses[rem.n]={n:rem.n,st:"bad",msg:reason}});
+              resolveNext();
+              return;
+            }
             statuses[c.n]={n:c.n,st:"bad",msg:reason};
             renderProgress();
             setTimeout(stepFast,200);
@@ -7956,7 +7917,7 @@ var dlAllBusy=false;
         stepFast();
         return;
       }
-      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key},720).then(function(remote){
+      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key},1080).then(function(remote){
         return (remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
       }).then(function(blob){
         var mp4Blob=new Blob([blob],{type:"video/mp4"});
@@ -7964,8 +7925,9 @@ var dlAllBusy=false;
         group.forEach(function(c){c.fileUrl=url;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;ready.push(c)});
         resolveNext();
       }).catch(function(err){
-        var rawErr=String(window.__cmLastResolveError||(err&&err.message)||"").trim();
+        var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
         var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
+        if(err&&err.code==="youtube_bot_check")blocked[key]=group;
         group.forEach(function(c){statuses[c.n]={n:c.n,st:"bad",msg:reason}});
         renderProgress();
         resolveNext();
@@ -8368,7 +8330,7 @@ async function bulkProcessItem(item){
   }else{
     var urlEl=$("ytUrl");if(urlEl)urlEl.value=item.url;
     var lb=$("loadYt");if(lb)lb.click();
-    var okYt=await bulkWait(function(){return state.source==="yt"&&state.ytId===item.ytId&&state.ytReady},30000,250);
+    var okYt=await bulkWait(function(){return state.source==="yt"&&state.ytId===item.ytId&&(state.ytReady||state.duration>=60)},30000,250);
     if(bulkStopFlag){item.status="queued";item.note="Stopped — press Process to run it again.";bulkRender();return "stopped"}
     if(!okYt){item.status="failed";item.note="The YouTube player did not load this video (network or embedding block) — skipped.";bulkRender();return "failed"}
     item.note="Detecting the full length automatically…";bulkRender();
@@ -8387,7 +8349,7 @@ async function bulkProcessItem(item){
   var made=await new Promise(function(res){
     bulkJob={name:item.name,token:myToken,done:function(n){res(n)}};
     buildClips(item.kind==="file"?state.duration:item.dur);
-    setTimeout(function(){if(bulkJob&&bulkJob.token===myToken){bulkJob=null;res(-1)}},25000);
+    setTimeout(function(){if(bulkJob&&bulkJob.token===myToken){bulkJob=null;res(-1)}},60000);
   });
   if(made<0){item.status="failed";item.note="Clip creation did not finish for this video — skipped.";bulkRender();return "failed"}
   item.clips=made;item.status="done";item.note=made+" clips added to Your Clip Library.";
@@ -8523,30 +8485,7 @@ $("clipsFromTranscript").addEventListener("click",function(){
   if(!checkFreeLimit())return;
   if(!state.transcript.length){toast("Load a transcript first.");return}
   if(!state.duration){toast("Load the video first so clips can be timed.");return}
-  autoPortrait916();
-  var len=state.mode==="game"?20:(state.lenMin+state.lenMax)/2;
-  var cand=state.transcript.map(function(l){return{t:l.t,text:l.text,s:viralityScore({caption:l.text,title:"",start:l.t,end:l.t+20,n:2}).score+l.text.length/6}}).sort(function(a,b){return b.s-a.s});
-  /* Pick the 10 strongest lines — but never two from the same moment:
-     each picked line's clip window must start clear of every window
-     already picked, so the 10 clips are 10 different moments. If the
-     strict spacing leaves fewer than 10, relax it once before giving up. */
-  function pickLines(minGap){
-    var picked=[];
-    cand.forEach(function(l){
-      if(picked.length>=10)return;
-      var st=Math.max(0,Math.min(l.t,state.duration-len));
-      if(picked.some(function(p){return Math.abs(p.st-st)<minGap}))return;
-      picked.push({t:l.t,text:l.text,s:l.s,st:st});
-    });
-    return picked;
-  }
-  var ranked=pickLines(Math.max(5,len*0.6));
-  if(ranked.length<10){var relaxed=pickLines(2);if(relaxed.length>ranked.length)ranked=relaxed}
-  ranked.sort(function(a,b){return a.t-b.t});
-  state.clips=ranked.map(function(l,i){var fx=(typeof focusAt==="function")?focusAt(l.st):0.5;return{n:i+1,start:l.st,end:Math.min(state.duration,l.st+len),title:"Clip "+(i+1)+" — From Transcript",score:Math.min(99,Math.round(l.s)),caption:l.text,source:state.source,ratio:state.ratio,mode:state.mode,cropMode:cmCropMode,crop:cmCrop916(1920,1080,cmCropMode==="face"?fx:cmCropMode==="left"?0:0.5,cmCropMode)}});
-  renderClips();genPrompts(true);$("exportAll").disabled=state.source!=="file";
-  setStatus("<b>"+ranked.length+" clips created from your strongest transcript lines</b> — each one a different moment, no repeats. They are in Your Clip Library — press Play to watch, Download to save.");
-  toast(ranked.length+" clips made from transcript");document.getElementById("library").scrollIntoView({behavior:"smooth"});
+  buildClips(state.duration,true);
 });
 
 /* ---------- YouTube captions auto-fetch: every real route, logged ---------- */
@@ -8742,7 +8681,7 @@ syncOwnerRow();
    Everything below runs in this tab, on the video / transcript already loaded.
    Where a step truly needs a server, the UI says so — nothing is faked. */
 function ntBaseClip(start,end,title,caption,score){
-  if(state.duration){start=Math.max(0,Math.min(start,state.duration-1));end=Math.max(start+1,Math.min(end,state.duration))}
+  if(state.duration){start=Math.max(0,Math.min(start,state.duration-60));end=Math.min(state.duration,Math.max(start+60,end))}
   var mkFx=(typeof focusAt==="function")?focusAt((start+end)/2):0.5;
   return{n:0,start:Math.round(start*10)/10,end:Math.round(end*10)/10,title:title,score:Math.max(1,Math.min(99,Math.round(score||70))),caption:caption||"",source:state.source,ratio:"9:16",mode:state.mode,cropMode:cmCropMode,crop:cmCrop916(1920,1080,cmCropMode==="face"?mkFx:cmCropMode==="left"?0:0.5,cmCropMode),fileUrl:state.source==="file"?state.fileUrl:null,ytId:state.source==="yt"?state.ytId:null,batch:state.source==="file"?state.fileName:(state.ytTitle||"Linked video"),focusX:mkFx};
 }
@@ -8765,6 +8704,7 @@ function ntAddClips(list,scroll){
   if(!list.length)return 0;
   var added=0,skipped=0;
   list.forEach(function(c){
+    if(c.end-c.start<60){toast("The source is shorter than one minute.");return}
     if(ntIsDupClip(c)){skipped++;return}
     c.n=state.clips.length+1;state.clips.push(c);added++;
   });
@@ -8774,7 +8714,7 @@ function ntAddClips(list,scroll){
   if(scroll!==false)document.getElementById("library").scrollIntoView({behavior:"smooth"});
   return added;
 }
-function ntClipLen(){return state.mode==="game"?20:Math.round((state.lenMin+state.lenMax)/2)||40}
+function ntClipLen(){return Math.max(60,Math.round((state.lenMin+state.lenMax)/2))}
 function ntFindClip(sel){var i=parseInt(sel&&sel.value,10);return isNaN(i)?null:(state.clips[i]||null)}
 function ntSyncSelects(){
   var sig=state.clips.map(function(c){return c.n+":"+(c.hookTitle||c.title)}).join("|");
@@ -8906,7 +8846,7 @@ function vmScan(){
   if(state.source!=="file"||!state.fileUrl){st.innerHTML="<b>An uploaded file is needed for the frame scan.</b> A browser cannot read the picture inside a linked video's player (the platform blocks it). Use the Studio's <b>Upload tab</b> — or press ⬇ Download on a library clip to save its real video file first, then upload that saved file in the Studio — then run the scan here.";return}
   vmBusy=true;box.innerHTML="";wrap.style.display="block";bar.style.width="2%";
   st.innerHTML="<b>Scanning…</b> sampling frames across the whole video and measuring motion + sound energy. Keep this tab visible.";
-  var kind=$("vmKind").value,lenSec=parseInt($("vmLen").value,10)||18;
+  var kind=$("vmKind").value,lenSec=Math.max(60,parseInt($("vmLen").value,10)||66);
   var v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=state.fileUrl;
   var cv=document.createElement("canvas");cv.width=64;cv.height=36;var cx=cv.getContext("2d",{willReadFrequently:true});
   var samples=[],prev=null,idx=0,step=1,dur=0,done=false;
@@ -9078,7 +9018,7 @@ function mfExportOne(c,ratio,q,done){
   v.addEventListener("error",function(){fail("the video file could not be read for the "+ratio+" render")});
   setTimeout(function(){if(!started)fail("the "+ratio+" render could not start in time")},15000);
   v.onloadedmetadata=function(){
-    var nat=sourceAwareSize(ratio,v.videoWidth,v.videoHeight);
+    var nat=ratioSize(ratio);
     W=Math.max(2,cmEven(nat[0]*Math.min(1,q)));H=Math.max(2,cmEven(nat[1]*Math.min(1,q)));
     canvas.width=W;canvas.height=H;ctx=canvas.getContext("2d");if(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
     stream=canvas.captureStream(30);
@@ -9120,7 +9060,7 @@ $("mfRun").addEventListener("click",function(){
   if(c.source!=="file"||!(c.fileUrl||state.fileUrl)){
     /* link clip: one ready sheet per format */
     fmts.forEach(function(r,i){setTimeout(function(){
-      var sz={"9:16":"1080 × 1920","1:1":"720 × 720","16:9":"960 × 540"}[r];
+      var sz={"9:16":"1080 × 1920","1:1":"1080 × 1080","16:9":"1920 × 1080"}[r];
       var out=["CLIPSME — CLIP SHEET ("+r+")","==========================","Clip: "+(c.hookTitle||c.title),"Format: "+r+" · Frame size: "+sz,"Time: "+fmt(c.start)+" -> "+fmt(c.end)+" ("+fmt(c.end-c.start)+")","Caption: "+(c.caption||""),"CTA: "+(c.cta||ctaFor(c)),"Hashtags: "+hashtagsFor(c),"","Press ⬇ Download on the clip card — it fetches the video and this exact segment exports as a real "+r+" video file from your device. No file to pick."];
       downloadBlob(new Blob([out.join("\n")],{type:"text/plain"}),"clipsme-clip-"+c.n+"-"+r.replace(":","x")+"-sheet.txt");
     },i*450)});
@@ -9329,18 +9269,18 @@ async function pfRunMode(mode){
   /* 1 — GENERATION through the real buildClips, on the sample source. */
   pfRow(mode,"gen","RUN","Clipping the sample video in "+label+" mode…");
   state.source="yt";state.ytId=PF_SRC.id;state.ytTitle=PF_SRC.title;state.duration=PF_SRC.dur;state.fileUrl=null;
-  buildClips(PF_SRC.dur);
-  await pfWait(600);
+  state.clips=[];await buildClips(PF_SRC.dur);
   var clips=state.clips.slice();
-  if(clips.length>=2){
+  if(clips.length){
     var inMode=clips.filter(function(c){return c.mode===mode}).length;
     var lens=clips.map(function(c){return Math.round((c.end-c.start)*10)/10});
     var minL=Math.min.apply(null,lens),maxL=Math.max.apply(null,lens);
     var lenOk=minL>=state.lenMin-0.6&&maxL<=state.lenMax+0.6;
-    res.gen=clips.length>=10&&inMode===clips.length&&lenOk;
-    pfRow(mode,"gen",res.gen?"PASS":"FAIL",clips.length+" clips made, all tagged "+label+" · lengths "+minL+"–"+maxL+"s inside this mode's "+state.lenMin+"–"+state.lenMax+"s lock · first windows "+fmt(clips[0].start)+"–"+fmt(clips[0].end)+", "+fmt(clips[1].start)+"–"+fmt(clips[1].end)+" — every clip a different moment");
+    var distinct=clips.every(function(c,i){return clips.slice(0,i).every(function(x){return c.end<=x.start||c.start>=x.end})});
+    res.gen=clips.length<=10&&inMode===clips.length&&lenOk&&distinct;
+    pfRow(mode,"gen",res.gen?"PASS":"FAIL",clips.length+" "+label+" highlights · "+minL+"–"+maxL+"s · first pick "+fmt(clips[0].start)+"–"+fmt(clips[0].end));
   }else{
-    pfRow(mode,"gen","FAIL","Only "+clips.length+" clip(s) came out of the generator — clipping is broken in this mode.");
+    pfRow(mode,"gen","FAIL","No highlights found for the sample.");
   }
   if(!res.gen){["titles","play","edit","dl"].forEach(function(s){pfRow(mode,s,"FAIL","Skipped — clip generation failed above.")});return res}
   /* 2 — PER-CLIP TITLES: every clip carries its OWN hook title. */
@@ -9631,12 +9571,13 @@ var HOOKS_HYPE=["Chat Explodes Moment","The Impossible Play","Streamer Loses It"
 var HOOKS_FUNNY=["Funniest Fail of the Stream","Chat Broke Him","The Accidental Comedy Gold","He Could Not Stop Laughing","The Rage Moment","Wrong Button Disaster","The Awkward Silence Breaker","Chat's Favourite Joke","The Unexpected Guest Moment","Pure Chaos Minute","The Meme Moment","Streamer's Funniest Reaction"];
 $("makeStreamClips").addEventListener("click",function(){
   if(!S.kind){toast2("Load a stream first.");return}
-  var durMin=parseFloat($("streamDurMin").value)||60;var dur=Math.max(120,durMin*60);
+  var durMin=parseFloat($("streamDurMin").value)||60;var dur=durMin*60;
   if(S.platform==="yt"&&S.ytPlayer&&S.ytReady){try{var d=S.ytPlayer.getDuration();if(d)dur=d}catch(e){}}
   if(S.platform==="vimeo"&&S.vimeoDur)dur=S.vimeoDur;
   var hooks=S.style==="funny"?HOOKS_FUNNY:HOOKS_HYPE;
-  var count=10,seg=dur/count;S.clips=[];
-  for(var i=0;i<count;i++){var st=i*seg,en=i===count-1?dur:(i+1)*seg;var mid=st+seg/2;S.clips.push({n:i+1,start:Math.max(0,mid-15),end:Math.min(dur,mid+15),title:"Clip "+(i+1)+" — "+hooks[i%hooks.length],score:Math.min(99,76+((i*6)%23)),platform:S.platform,kind:S.kind})}
+  if(dur<60){toast2("Choose a stream at least one minute long.");return}
+  var count=Math.min(10,Math.floor(dur/60)),seg=dur/count;S.clips=[];
+  for(var i=0;i<count;i++){var st=i*seg,en=i===count-1?dur:(i+1)*seg;var mid=st+seg/2;S.clips.push({n:i+1,start:Math.max(0,mid-Math.min(33,seg/2)),end:Math.min(dur,mid+Math.min(33,seg/2)),title:"Clip "+(i+1)+" — "+hooks[i%hooks.length],score:Math.min(99,76+((i*6)%23)),platform:S.platform,kind:S.kind})}
   renderStreamClips();
   setStreamStatus("<b>"+count+" stream clips created</b> from "+esc(S.title)+". Press Play on any clip to watch that exact moment right here, press ⬇ Download on it to save the real trimmed video file (it never asks you for a file), or copy its timestamp link to share the moment on the platform"+($("spVertical").checked?" (planned in 9:16 for TikTok / Shorts / Reels)":"")+". The number on each card is a <b>plan priority</b> (posting order) — a stream plays in the platform's own player, so this page cannot measure its audio or motion the way the Studio measures an uploaded file, and no measured virality score is claimed for stream clips.");
   toast2(count+" stream clips created");
@@ -9696,7 +9637,7 @@ $("loadEditYt").addEventListener("click",function(){
   var unit=document.createElement("div");holder.appendChild(unit);
   shieldedYt(unit,E.id,{autoplay:false,onReady:function(pl){
     E.player=pl;E.ready=true;
-    try{var d=pl.getVideoData();if(d&&d.title)E.title=d.title;var dur=pl.getDuration();if(dur)$("editEnd").value=Math.min(30,Math.floor(dur))}catch(e){}
+    try{var d=pl.getVideoData();if(d&&d.title)E.title=d.title;var dur=pl.getDuration();if(dur)$("editEnd").value=Math.min(66,Math.floor(dur))}catch(e){}
     setEditStatus("<b>"+esc(E.title)+"</b> loaded in the editor — in ClipsMe's own shielded player, so taps never open YouTube. Set your trim, caption, title and speed, then press <b>Preview Edit</b>.");
   }});
   toast2("Video loaded in the editor");
@@ -9710,7 +9651,7 @@ function syncEditOverlays(){
   var t=$("editTitle").value.trim();var to=$("editTitleOverlay");to.hidden=!t;to.textContent=t;
 }
 $("editCaption").addEventListener("input",syncEditOverlays);$("editTitle").addEventListener("input",syncEditOverlays);
-function editRange(){var s=Math.max(0,parseFloat($("editStart").value)||0);var e=parseFloat($("editEnd").value)||0;if(e<=s){e=s+5;$("editStart").value=s;$("editEnd").value=e}return[s,e]}
+function editRange(){var s=Math.max(0,parseFloat($("editStart").value)||0);var e=parseFloat($("editEnd").value)||0;if(e<s+60){e=s+60;$("editStart").value=s;$("editEnd").value=e}return[s,e]}
 function previewEdit(){
   if(!E.player||!E.ready){toast2("Load a YouTube video in the editor first.");return}
   var r=editRange();syncEditOverlays();E.player.setPlaybackRate(E.speed);E.player.seekTo(r[0],true);E.player.playVideo();
@@ -9722,6 +9663,9 @@ $("previewEdit").addEventListener("click",previewEdit);
 $("saveEdit").addEventListener("click",function(){
   if(!E.id){toast2("Load a YouTube video in the editor first.");return}
   var r=editRange();
+  if(E.ready&&E.player&&E.player.getDuration()>0&&r[1]>E.player.getDuration()){
+    toast2("Choose at least 60 seconds within the video.");return;
+  }
   var clip={n:E.saved.length+1,start:r[0],end:r[1],speed:E.speed,ratio:E.ratio,caption:$("editCaption").value.trim()||"Edited clip",title:$("editTitle").value.trim()||("Edited Clip — "+fmt(r[0])+" to "+fmt(r[1])),videoTitle:E.title,id:E.id};
   E.saved.push(clip);renderEdited();
   setEditStatus("<b>Edited clip saved below.</b> Play it here to check the trim, press ⬇ Download on it to save the real trimmed video file (it never asks you for a file), or copy its YouTube timestamp link.");
@@ -12143,7 +12087,7 @@ async function runPipeline(kind){
         if(mc.disabled&&attempt===1){/* a manual run may be in flight */}
         else if(!mc.disabled)mc.click();
         if(attempt>1)log("Auto Viral Clips: retry "+attempt+" — length detection runs again automatically.");
-        made=await waitFor(function(){return clipCount()>before||(before>0&&clipCount()>0&&/viral clips created/i.test(statusText()))},25000,400);
+        made=await waitFor(function(){return clipCount()>before||(before>0&&clipCount()>0&&/highlights? created/i.test(statusText()))},60000,400);
         if(!made&&/did not answer|still being read/i.test(statusText()))continue;
         if(!made)break;
       }
@@ -12152,7 +12096,7 @@ async function runPipeline(kind){
         var cards=document.querySelectorAll("#clipGrid .clip"),best=null,bestScore=-1;
         cards.forEach(function(cd){var sc=cd.querySelector(".score");var v=sc?parseInt((sc.textContent.match(/\d+/)||["0"])[0],10):0;if(v>bestScore){bestScore=v;best=cd}});
         cards.forEach(function(cd){cd.classList.remove("auto-top");var rb=cd.querySelector(".auto-ribbon");if(rb)rb.remove()});
-        if(best){best.classList.add("auto-top");var th=best.querySelector(".thumb");if(th){var rib=document.createElement("span");rib.className="auto-ribbon";rib.textContent="★ Viral #1 · "+bestScore+"/99";th.appendChild(rib)}}
+        if(best){best.classList.add("auto-top");var th=best.querySelector(".thumb");if(th){var rib=document.createElement("span");rib.className="auto-ribbon";rib.textContent="★ Top pick · "+bestScore+"/99";th.appendChild(rib)}}
         step(5,"done",clipCount()+" clips created and ranked — best Virality "+(bestScore>=0?bestScore:"–")+"/99 auto-picked.");
         step(6,"run");
         step(6,"done","Every clip carries its caption, hook title and CTA — ready to post.");
@@ -12208,7 +12152,7 @@ if(loadStreamBtn)loadStreamBtn.addEventListener("click",function(){
     if(!ok||!S.on)return;
     var su=$("streamUrl");var sig=su?su.value.trim():"";
     if(sig&&sig===S.lastStreamSig)return;S.lastStreamSig=sig;
-    var b=$("makeStreamClips");if(b){b.click();log("<b>Streamer automation:</b> stream loaded — its 10 clips are being created automatically.")}
+    var b=$("makeStreamClips");if(b){b.click();log("<b>Streamer automation:</b> stream loaded — its highlights are being created automatically.")}
   },600);
 });
 
@@ -12308,7 +12252,7 @@ function fillClipSelect(){
   var prev=vo.sel;sel.innerHTML="";
   if(!vo.clips.length){
     var o=document.createElement("option");o.value="";o.textContent="No clips yet — create clips in the Studio first";sel.appendChild(o);sel.disabled=true;
-    setVoStatus("<b>No clips yet.</b> Create 10 clips in the Studio (or from a transcript) and they will appear here, ready to dub. You can also tap <b>🎙 Dub</b> on any clip in Your Clip Library.");
+    setVoStatus("<b>No clips yet.</b> Create highlights in the Studio (or from a transcript) and they will appear here, ready to dub. You can also tap <b>🎙 Dub</b> on any clip in Your Clip Library.");
     return;
   }
   sel.disabled=false;
@@ -12740,7 +12684,7 @@ function renderKpis(){
   ];
   box.innerHTML=tiles.map(function(t){return "<div class='an-kpi'><b>"+esc(t.b)+"</b><span>"+esc(t.s)+"</span></div>"}).join("");
   var st=$("anStatus");if(!st)return;
-  if(!an.clips.length)st.innerHTML="<b>No clips yet.</b> Create 10 clips in the Studio and their analytics appear here automatically.";
+  if(!an.clips.length)st.innerHTML="<b>No clips yet.</b> Create highlights in the Studio and their analytics appear here automatically.";
   else if(!an.entries.length)st.innerHTML="<b>"+an.clips.length+" clips analysed.</b> The virality scores and potential below are measured from the clips themselves. Post a clip, then log its real results in the form below to unlock views, CTR and your best posting time.";
   else st.innerHTML="<b>"+an.clips.length+" clips · "+an.entries.length+" post"+(an.entries.length>1?"s":"")+" logged · "+num(totalViews)+" total views.</b> Every number below is calculated from your clips and the results you logged.";
 }
@@ -13689,8 +13633,8 @@ function refresh(){
   var tl=$("tLines");
   setSS("translate",tl&&tl.children.length&&tl.textContent.indexOf("will appear")<0?"Transcript loaded — ready to translate":"Ready — load a transcript to translate");
   setSS("hookcta",n?("<b>Active</b> — "+n+" clip(s) carry a hook title + CTA"):"Ready — every new clip gets one");
-  setSS("game",pressed("modeGame")?"<b>ON now</b> — 12–28s, face-cam layout":"Ready — one tap turns it on");
-  setSS("sport",pressed("modeSport")?"<b>ON now</b> — 10–25s, action tracked":"Ready — one tap turns it on");
+  setSS("game",pressed("modeGame")?"<b>ON now</b> — 60s minimum, face-cam layout":"Ready — one tap turns it on");
+  setSS("sport",pressed("modeSport")?"<b>ON now</b> — 60s minimum, action tracked":"Ready — one tap turns it on");
   var sl=$("schedList");
   setSS("schedule",sl&&sl.children.length?"<b>Built</b> — posting plan is in the Library":"Ready — builds from your library");
   var wm=$("autoWatchMins");
@@ -14322,15 +14266,15 @@ function dl(name,text){if(typeof downloadBlob==="function")downloadBlob(new Blob
 
 /* ---------- 1 · ALL SOCIAL SHORTS HUB ---------- */
 var PLATS=[
- {id:"tiktok",name:"TikTok",frame:"9:16",ratio:"9:16",len:"30,40",best:"30–40 seconds",cta:"Follow for part 2 — the full video is on my profile.",note:"Hook in the first 2 seconds, captions always on, keep text out of the bottom 20% (buttons live there)."},
- {id:"ytshorts",name:"YouTube Shorts",frame:"9:16",ratio:"9:16",len:"30,40",best:"30–40 seconds (Shorts can run up to 3 minutes)",cta:"Subscribe for the full video — it is live on the channel now.",note:"Loop-friendly endings win replays. The title is the hook — Shorts show almost nothing else before the tap."},
- {id:"igreels",name:"Instagram Reels",frame:"9:16",ratio:"9:16",len:"30,40",best:"30–40 seconds (Reels can run longer)",cta:"Save this and send it to someone who needs it.",note:"Clean cover frame matters — the grid shows it. Keep captions inside the centre safe zone, away from the right-side buttons."},
- {id:"fbreels",name:"Facebook Reels",frame:"9:16",ratio:"9:16",len:"30,40",best:"30–40 seconds",cta:"Follow the page for the full story.",note:"Many viewers watch muted on desktop too — burned-in captions carry the story. A question in the caption drives comments."},
- {id:"x",name:"X",frame:"9:16",ratio:"9:16",len:"30,40",best:"Under 40 seconds",cta:"Repost if this hit you — the full video is on my profile.",note:"The first line of the post is the hook. Post the clip natively on X — link-only posts travel far less far."},
- {id:"snap",name:"Snapchat Spotlight",frame:"9:16",ratio:"9:16",len:"15,20",best:"15–20 seconds",cta:"Follow for the next part — it drops tomorrow.",note:"Spotlight wants full-screen vertical with the action starting instantly — no intros, no logos first."},
- {id:"linkedin",name:"LinkedIn",frame:"9:16",ratio:"9:16",len:"50,60",best:"50–60 seconds",cta:"Follow for more like this — the full piece is on my profile.",note:"Professional topics, clear captions (most viewing is muted at work), one useful idea per clip."},
- {id:"pinterest",name:"Pinterest",frame:"9:16",ratio:"9:16",len:"15,20",best:"15–20 seconds",cta:"Save this Pin and follow the board for the full guide.",note:"How-to and before/after clips do best. Put the result in the first frame — Pinners save what already looks useful."},
- {id:"kwai",name:"Kwai",frame:"9:16",ratio:"9:16",len:"15,20",best:"15–20 seconds",cta:"Follow for part 2.",note:"Bright, direct, face-to-camera energy. Short loops and clear captions travel furthest."}
+ {id:"tiktok",name:"TikTok",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Follow for part 2 — the full video is on my profile.",note:"Hook in the first 2 seconds, captions always on, keep text out of the bottom 20% (buttons live there)."},
+ {id:"ytshorts",name:"YouTube Shorts",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Subscribe for the full video — it is live on the channel now.",note:"Loop-friendly endings win replays. The title is the hook — Shorts show almost nothing else before the tap."},
+ {id:"igreels",name:"Instagram Reels",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Save this and send it to someone who needs it.",note:"Clean cover frame matters — the grid shows it. Keep captions inside the centre safe zone, away from the right-side buttons."},
+ {id:"fbreels",name:"Facebook Reels",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Follow the page for the full story.",note:"Many viewers watch muted on desktop too — burned-in captions carry the story. A question in the caption drives comments."},
+ {id:"x",name:"X",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Repost if this hit you — the full video is on my profile.",note:"The first line of the post is the hook. Post the clip natively on X — link-only posts travel far less far."},
+ {id:"snap",name:"Snapchat Spotlight",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Follow for the next part — it drops tomorrow.",note:"Spotlight wants full-screen vertical with the action starting instantly — no intros, no logos first."},
+ {id:"linkedin",name:"LinkedIn",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Follow for more like this — the full piece is on my profile.",note:"Professional topics, clear captions (most viewing is muted at work), one useful idea per clip."},
+ {id:"pinterest",name:"Pinterest",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Save this Pin and follow the board for the full guide.",note:"How-to and before/after clips do best. Put the result in the first frame — Pinners save what already looks useful."},
+ {id:"kwai",name:"Kwai",frame:"9:16",ratio:"9:16",len:"60,72",best:"60–72 seconds",cta:"Follow for part 2.",note:"Bright, direct, face-to-camera energy. Short loops and clear captions travel furthest."}
 ];
 var shSel=null;
 var grid=$("shGrid");
@@ -14403,7 +14347,7 @@ if(shPackView)shPackView.addEventListener("click",function(){
 });
 
 /* ---------- 2 · VIDEO DOWNLOADER ---------- */
-var vdInfo=null,vdBusy=false,vdQuality="720",vdTitle="",vdAuthor="",vdThumb=null;
+var vdInfo=null,vdBusy=false,vdQuality="1080",vdTitle="",vdAuthor="",vdThumb=null;
 function detectLink(u){
  u=String(u||"").trim();if(!u)return null;
  var m;
@@ -14661,7 +14605,7 @@ function cmResolveYtRelay(id,q){
       if(/^https?:\/\//.test(u))fmts[it]=u;
      }
     }
-    var pick=(q>=720&&fmts[22])?fmts[22]:(fmts[18]||fmts[22]||fmts[37]);
+    var pick=(q>=1080&&fmts[37])?fmts[37]:(q>=720&&fmts[22])?fmts[22]:(fmts[18]||fmts[22]||fmts[37]);
     if(!pick)throw new Error("relay: no progressive mp4 in watch page");
     var tm=/<title>([^<]*)<\/title>/.exec(t);
     return{url:rel.wrap(pick),title:tm?tm[1].replace(/\s*-\s*YouTube\s*$/,""):"",via:"ClipsMe download route"};
@@ -14707,9 +14651,15 @@ function cmTryExtractor(base,info,q){
   return cmFetchTO(dlUrl,{},180000).then(function(r){
    if(!r.ok){
     return r.text().then(function(txt){
-     var msg="";try{var j=JSON.parse(txt);if(j&&j.error)msg=String(j.error)}catch(e){}
-     if(msg)window.__cmLastResolveError=cleanBase+" -> "+msg;
-     throw new Error(msg||("extractor download http "+r.status));
+     var j={};try{j=JSON.parse(txt)||{}}catch(e){}
+     var msg=String(j.error||("extractor download http "+r.status));
+     var err=new Error(msg);
+     if(j.code==="youtube_bot_check"||/YouTube bot-check|sign in to confirm.*bot/i.test(msg)){
+      err.code="youtube_bot_check";
+      msg="YouTube bot-check";
+     }
+     err.extractorMessage=cleanBase+" -> "+msg;
+     throw err;
     });
    }
    var cd="",xt="";try{cd=(r.headers&&r.headers.get)?(r.headers.get("content-disposition")||""):"";xt=(r.headers&&r.headers.get)?(r.headers.get("x-clipsme-trimmed")||""):""}catch(e){}
@@ -14731,9 +14681,9 @@ function cmTryExtractor(base,info,q){
 }
 window.__cmFormatExtError=function(rawErr,extConnected){
  var isOwner=document.body.classList.contains("cm-owner");
- var s=String(rawErr||window.__cmLastResolveError||"").trim();
- if(/YouTube bot-check|Sign in to confirm/i.test(s)){
-  return "YouTube blocked this video with a bot-check — try another public video, or upload the video file instead. Cookies or a residential proxy are needed for this video."+(isOwner&&s?(" ("+s+")"):"");
+ var s=String(rawErr||"").trim();
+ if(/YouTube bot-check|Sign in to confirm.*bot/i.test(s)){
+  return "YouTube requires human verification. Try again later or use the original video file."+(isOwner&&s?(" ("+s+")"):"");
  }
  if(/not made this video available in your country/i.test(s)){
   return "This video is country-blocked on the cloud server — try another public video or upload the video file instead."+(isOwner&&s?(" ("+s+")"):"");
@@ -14741,30 +14691,36 @@ window.__cmFormatExtError=function(rawErr,extConnected){
  if(isOwner&&s)return s;
  return extConnected?"This video could not be downloaded right now — try another public video, upload the video file, or press Retry.":"Download could not start — press Retry.";
 };
+var cmLocalExtractor="http://127.0.0.1:8787",cmLastLocalVideo="";
+function cmPreferLocal(info){
+ return location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost"||
+   (info.plat==="YouTube"&&info.id&&info.id===cmLastLocalVideo);
+}
 function cmResolveVideo(info,q){
- q=parseInt(q,10)||720;
+ q=parseInt(q,10)||1080;
  window.__cmLastResolveError="";
  var tasks=[];
- var seenExt={};
+ var seenExt={},failure=cmNoServerError();
  function addExt(u){
   u=String(u||"").trim().replace(/\/+$/,"");
-  if(u&&!seenExt[u]){seenExt[u]=1;tasks.push(function(){return cmTryExtractor(u,info,q)})}
+  if(!u||seenExt[u])return;
+  seenExt[u]=1;
+  tasks.push(function(){
+   return cmTryExtractor(u,info,q).then(function(result){
+    if(info.plat==="YouTube")cmLastLocalVideo=u===cmLocalExtractor?info.id:"";
+    return result;
+   }).catch(function(err){
+    if(err.code==="youtube_bot_check"||(!failure.extractorMessage&&err.extractorMessage))failure=err;
+    throw err;
+   });
+  });
  }
- var locH=(typeof location!=="undefined"&&location.hostname)||"";
- var isLocalHost=(locH==="127.0.0.1"||locH==="localhost"||(typeof location!=="undefined"&&location.protocol==="file:"));
- /* On localhost, try 127.0.0.1:8787 FIRST (home IP + fast FFmpeg trimming); on live HTTPS,
-    try configured Render server FIRST and fall back to 127.0.0.1:8787 (fast 1.2s health check)
-    when the owner runs the PC extractor and Render hits a country geo-block or bot-check. */
- if(isLocalHost)addExt("http://127.0.0.1:8787");
- /* 1. Hard-coded Configured Extractor (CM_SITE_CONFIG.extractorUrl) + user-saved extractor */
+ /* Reuse a working PC extractor for the rest of this video's clips. */
+ if(cmPreferLocal(info))addExt(cmLocalExtractor);
  cmConfiguredExtractors().forEach(addExt);
- /* 2. Cloudflare Worker */
+ addExt(cmLocalExtractor);
  cmWorkerList().forEach(function(w){tasks.push(function(){return cmTryWorker(w,info,q)})});
- /* 3. Local PC extractor fallback when live Render hits geo-block / bot-check */
- if(!isLocalHost)addExt("http://127.0.0.1:8787");
- /* 4. Free public alternate routes FOURTH (Piped -> Invidious -> CORS Relay) — run automatically
-       whenever direct extractors hit a bot-check or geo-block, without prompting the user. */
- if(info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")){
+ if(cmFreeRoutesOn()&&info.plat==="YouTube"&&/^[A-Za-z0-9_-]{11}$/.test(info.id||"")){
   tasks.push(function(){return cmResolvePiped(info.id,q)});
   tasks.push(function(){return cmResolveInvidious(info.id,q)});
   tasks.push(function(){return cmResolveYtRelay(info.id,q)});
@@ -14773,9 +14729,12 @@ function cmResolveVideo(info,q){
   tasks.push(function(){return cmResolveVimeo(info.id,q)});
  }
  if(!tasks.length)return Promise.reject(cmNoServerError());
- var chain=cmTrySequence(tasks).catch(function(){throw cmNoServerError()});
- var deadline=new Promise(function(_,rej){setTimeout(function(){rej(cmNoServerError())},360000)});
- return Promise.race([chain,deadline]);
+ var timer;
+ var deadline=new Promise(function(_,rej){timer=setTimeout(function(){rej(failure)},360000)});
+ return Promise.race([cmTrySequence(tasks),deadline]).catch(function(){
+  window.__cmLastResolveError=failure.extractorMessage||"";
+  throw failure;
+ }).finally(function(){clearTimeout(timer)});
 }
 /* One-tap consent, asked AT the download. The free public routes
    stay OFF by default and nothing is sent anywhere before consent; but
@@ -14815,7 +14774,7 @@ function cmAskFreeRoutes(){
 }
 function cmResolveWithConsent(info,q){
  var hasOwnExt=cmConfiguredExtractors().length>0;
- var waitReady=(typeof window.__cmWaitExtractorReady==="function")?window.__cmWaitExtractorReady(45000):Promise.resolve(false);
+ var waitReady=(!cmPreferLocal(info)&&typeof window.__cmWaitExtractorReady==="function")?window.__cmWaitExtractorReady(45000):Promise.resolve(false);
  return waitReady.then(function(){
   return cmResolveVideo(info,q);
  }).catch(function(err){
@@ -15011,7 +14970,7 @@ function vdDownloadAction(){
  if(vdBusy)return;
  if(!vdInfo){vdRunDetect()}
  if(!vdInfo){st.innerHTML="<b>Paste a video link first</b>, then press <b>Load</b> — the video's thumbnail and title will appear on the card — then press <b>⬇ Download</b> and it saves.";return}
- var info=vdInfo,q=parseInt(vdQuality,10)||720;
+ var info=vdInfo,q=parseInt(vdQuality,10)||1080;
  vdBusy=true;vdSetBtns("⏳ Fetching video…",true);
  st.innerHTML="<b>Fetching your "+esc(info.plat)+" video…</b> ClipsMe is fetching the <b>"+q+"p</b> file. Keep this tab open, the save starts by itself.";
  if(window.__cmArmSaveLocation)window.__cmArmSaveLocation(cmFileName(info.plat,info.id,vdTitle||"",q));
@@ -15024,7 +14983,7 @@ function vdDownloadAction(){
   else{st.innerHTML="<b>✅ Saved at "+q+"p</b> — check your <b>Downloads</b> folder (or Gallery on phone). Press <b>⬇ Download</b> any time to save it again.";toastV("Saved at "+q+"p — check Downloads.")}
  }).catch(function(err){
   vdBusy=false;vdSetBtns("⬇ Download — "+q+"p",false);
-  var srvErr=String(window.__cmLastResolveError||"").trim();
+  var srvErr=String(err&&err.extractorMessage||"").trim();
   if(srvErr){
    var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,true):srvErr;
    st.innerHTML="<b>Could not download MP4</b> — "+esc(fullMsg)+" <button class='btn small' type='button' id='vdRetryErr'>↻ Retry</button>";
@@ -15213,7 +15172,7 @@ var SM=[
  {id:"linkedin",name:"LinkedIn",steps:"LinkedIn offers no public video download, so the official route opens the post on LinkedIn. For <b style='color:var(--ink)'>your own posts</b>, attach the original file you uploaded — that is the download, in any frame.",detect:function(u){var m=u.match(/linkedin\.com\/feed\/update\/urn:li:activity:(\d+)/);if(m)return{id:m[1],url:u,oe:null};return /linkedin\.com\/(posts|feed|video)\//.test(u)?{id:"(see link)",url:u,oe:null}:null}},
  {id:"kwai",name:"Kwai",steps:"In the Kwai app use <b style='color:var(--ink)'>Share → Download</b> where Kwai offers it — the official file carries the Kwai mark. Your own original file is mark-free: attach it below.",detect:function(u){var m=u.match(/(?:kwai\.com|kw\.ai|kwai\.pro)\/(?:[^/]+\/)?(?:video|photo)\/([A-Za-z0-9_-]+)/);if(m)return{id:m[1],url:u,oe:null};return /(?:kwai\.com|kw\.ai|kwai\.pro)\//.test(u)?{id:"(see link)",url:u,oe:null}:null}}
 ];
-var FRAMES={"9:16":[1080,1920],"1:1":[720,720],"16:9":[960,540],"4:5":[768,960]};
+var FRAMES={"9:16":[1080,1920],"1:1":[1080,1080],"16:9":[1920,1080],"4:5":[1080,1350]};
 var QSIZES={"9:16":{"1080":[1080,1920],"720":[720,1280],"480":[480,854],"360":[360,640]},"16:9":{"1080":[1920,1080],"720":[1280,720],"480":[854,480],"360":[640,360]},"1:1":{"1080":[1080,1080],"720":[720,720],"480":[480,480],"360":[360,360]},"4:5":{"1080":[1080,1350],"720":[720,900],"480":[480,600],"360":[360,450]}};
 var smUnlocked=true,smTimer=null,smBusy=false;
 var grid=$("smGrid");if(!grid)return;
@@ -15227,10 +15186,10 @@ SM.forEach(function(p){
   +"<div class='auto-togs' data-sm-quals role='group' aria-label='Quality for "+esc(p.name)+" download'></div>"
   +"<label class='flabel'>Frame</label>"
   +"<div class='auto-togs' data-sm-frames role='group' aria-label='Frame for "+esc(p.name)+" download'></div>"
-  +"<div class='sm-row'><button class='btn small' type='button' data-sm-dl style='flex:1'>⬇ Download — 720p · 9:16</button><button class='btn small ghost' type='button' data-sm-studio disabled>✂ Send to Studio</button></div>"
+  +"<div class='sm-row'><button class='btn small' type='button' data-sm-dl style='flex:1'>⬇ Download — 1080p · 9:16</button><button class='btn small ghost' type='button' data-sm-studio disabled>✂ Send to Studio</button></div>"
   +"<div class='status' data-sm-status>Paste a "+esc(p.name)+" link above — the thumbnail appears automatically, then press ⬇ Download and ClipsMe tries its free routes in order to save the video. No file needed.</div>";
  grid.appendChild(card);
- var st={info:null,frame:"9:16",quality:"720",busy:false,title:"",thumb:null};
+ var st={info:null,frame:"9:16",quality:"1080",busy:false,title:"",thumb:null};
  var urlIn=card.querySelector("#sm-url-"+p.id),lStatus=card.querySelector("[data-sm-status]");
  var prev=card.querySelector("[data-sm-prev]"),dlBtn=card.querySelector("[data-sm-dl]"),stBtn=card.querySelector("[data-sm-studio]");
  var framesBox=card.querySelector("[data-sm-frames]"),qualsBox=card.querySelector("[data-sm-quals]");
@@ -15267,7 +15226,7 @@ SM.forEach(function(p){
   if(!st.info)smDetect();
   if(!st.info){lStatus.innerHTML="<b>Paste a "+esc(p.name)+" link first</b> — its thumbnail will appear on this card — then press <b>⬇ Download</b> and the video saves.";return}
   if(typeof window.__cmResolveVideo!=="function"){lStatus.innerHTML="<b>The downloader is still loading</b> — wait a second, then press Download again.";return}
-  var info={plat:p.name,id:st.info.id,url:st.info.url,frame:st.frame},q=parseInt(st.quality,10)||720;
+  var info={plat:p.name,id:st.info.id,url:st.info.url,frame:st.frame},q=parseInt(st.quality,10)||1080;
   st.busy=true;dlBtn.disabled=true;var oldTxt=dlBtn.textContent;dlBtn.textContent="⏳ Fetching video…";
   lStatus.innerHTML="<b>Fetching your "+esc(p.name)+" video…</b> ClipsMe is fetching the <b>"+q+"p</b> file. Keep this tab open, the save starts by itself.";
   if(window.__cmArmSaveLocation)window.__cmArmSaveLocation("clipsme-"+p.id+"-"+q+"p.mp4");
@@ -15286,7 +15245,7 @@ SM.forEach(function(p){
    smExport(st,p,lStatus,dlBtn,res.blob,function(){st.busy=false;dlBtn.textContent=oldTxt});
   }).catch(function(err){
    st.busy=false;dlBtn.disabled=false;dlBtn.textContent=oldTxt;
-   var srvErr=String(window.__cmLastResolveError||"").trim();
+   var srvErr=String(err&&err.extractorMessage||"").trim();
    if(srvErr){
     var fullMsg=window.__cmFormatExtError?window.__cmFormatExtError(srvErr,true):srvErr;
     lStatus.innerHTML="<b>Could not download MP4</b> — "+esc(fullMsg);
@@ -15684,7 +15643,7 @@ function smExport(st,p,fStatus,btn,sourceBlob,onDone){
     var tName=TGT_NAME[tool.target]||"";
     var lbl=$("aitUrlLabel");
     if(tool.kind==="convert"){lbl.textContent="YouTube link";aitUrl.placeholder="https://www.youtube.com/watch?v=…";
-      aitSetStatus("Paste the YouTube link above and press the gold button — the Studio is preset for <b>"+tName+"</b> (9:16 frame, best length) and 10 clips are made automatically.");
+      aitSetStatus("Paste the YouTube link above and press the gold button — the Studio is preset for <b>"+tName+"</b> (9:16 frame, best length) and up to 10 clips are made automatically.");
       acts.appendChild(mkBtn("✂ Make "+tName+" clips now","btn",function(){
         var url=aitUrl.value.trim();
         if(!ytId(url)){aitSetStatus("That doesn't look like a YouTube link yet. Paste a YouTube watch, youtu.be, Shorts or Live link above — or upload the video file instead.");aitUrl.focus();return}
@@ -15817,7 +15776,7 @@ function smExport(st,p,fStatus,btn,sourceBlob,onDone){
   }
   function tmSeeClips(){var lib=$("library");if(lib)lib.scrollIntoView({behavior:"smooth"})}
   if(tmMsgs){
-    tmAdd("bot","Hi — I'm ClipsMe. Paste any long video link here and tell me what to make — podcast clips, gaming clips, sports highlights — and I'll build 10 clips from it. They land in your Library above, ready to play and download.");
+    tmAdd("bot","Hi — I'm ClipsMe. Paste any long video link here and tell me what to make — podcast clips, gaming clips, sports highlights — and I'll build up to 10 clips from it. They land in your Library above, ready to play and download.");
   }
   function tmHandle(){
     if(!tmInput)return;

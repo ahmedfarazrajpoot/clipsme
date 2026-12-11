@@ -1,4 +1,6 @@
 __pycache__/
+/extractor-server/.venv/
+/downloads/
 *.pyc
 *.pyo
 *.zip

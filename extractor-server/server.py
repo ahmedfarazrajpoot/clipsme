@@ -33,7 +33,6 @@ ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "120"))
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
-BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 LAST_DOWNLOAD_STATUS = "—"
 ALLOWED_YT_ENDPOINTS = {"videos", "channels", "playlistItems", "search"}
 
@@ -41,12 +40,10 @@ _rate_buckets = defaultdict(list)
 
 
 def _ytdlp_cmd_prefix():
-    exe = shutil.which("yt-dlp")
-    if exe:
-        return [exe]
+    # Use the same environment as the installed yt-dlp[default] dependencies.
     if importlib.util.find_spec("yt_dlp") is not None:
         return [sys.executable, "-m", "yt_dlp"]
-    return ["yt-dlp"]
+    return [shutil.which("yt-dlp") or "yt-dlp"]
 
 
 def _has_ytdlp() -> bool:
@@ -67,18 +64,29 @@ def _active_cookies_file():
 
 def _base_cmd():
     cmd = _ytdlp_cmd_prefix() + [
-        "--no-playlist", "--no-warnings",
-        "--user-agent", BROWSER_UA,
+        "--ignore-config", "--no-playlist", "--no-warnings", "--no-progress",
         "--sleep-requests", "1",
         "--retries", "3",
-        "--no-check-certificates",
     ]
+    if shutil.which("node"):
+        cmd.extend(["--js-runtimes", "node"])
     ck = _active_cookies_file()
     if ck:
         cmd.extend(["--cookies", ck])
     if PROXY_URL:
         cmd.extend(["--proxy", PROXY_URL])
     return cmd
+
+
+def _clip_filter(ratio, fx):
+    """Crop around the selected subject, then render an exact Full HD frame."""
+    width, height = {"9:16": (1080, 1920), "1:1": (1080, 1080)}.get(ratio, (1920, 1080))
+    return (
+        f"crop='max(2,trunc(min(iw,ih*{width}/{height})/2)*2)':"
+        f"'max(2,trunc(min(ih,iw*{height}/{width})/2)*2)':"
+        f"'max(0,min(iw-ow,round({fx:.3f}*iw-ow/2)))':(ih-oh)/2,"
+        f"scale={width}:{height}:flags=lanczos,setsar=1,format=yuv420p"
+    )
 
 
 def _valid_http_url(u: str) -> bool:
@@ -126,7 +134,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
     server_version = "ClipsMeExtractor/1.1"
 
     def _cors_headers(self):
-        self.send_header("Access-Control-Allow-Origin", ALLOWED_ORIGIN)
+        self.send_header("Access-Control-Allow-Origin", getattr(self, "allowed_origin", ALLOWED_ORIGIN))
+        self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
         self.send_header("Access-Control-Allow-Private-Network", "true")
@@ -312,14 +321,10 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             fx_v = min(0.95, max(0.05, float(fx_s))) if re.fullmatch(r"0(\.\d+)?|1(\.0+)?", fx_s) else 0.5
             with tempfile.TemporaryDirectory() as tmpdir:
                 out_p = os.path.join(tmpdir, "clip.mp4")
-                vf = "setsar=1"
-                if ratio == "9:16":
-                    vf = f"crop=if(gt(iw/ih\\,9/16)\\,trunc(ih*9/32)*2\\,trunc(iw/2)*2):if(gt(iw/ih\\,9/16)\\,trunc(ih/2)*2\\,trunc(iw*16/18)*2):max(0\\,min(iw-ow\\,round({fx_v:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,setsar=1"
-                elif ratio == "1:1":
-                    vf = f"crop=min(iw\\,ih):min(iw\\,ih):max(0\\,min(iw-ow\\,round({fx_v:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1080,ih)',setsar=1"
+                vf = _clip_filter(ratio, fx_v)
                 pre = max(0.0, start_v - 1.5)
                 fine = max(0.0, start_v - pre)
-                ff_cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{pre:.3f}", "-i", src_path, "-ss", f"{fine:.3f}", "-t", f"{end_v - start_v:.3f}", "-vf", vf, "-c:v", "libx264", "-preset", "ultrafast", "-crf", "20", "-c:a", "aac", "-movflags", "+faststart", out_p]
+                ff_cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{pre:.3f}", "-i", src_path, "-ss", f"{fine:.3f}", "-t", f"{end_v - start_v:.3f}", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-movflags", "+faststart", out_p]
                 ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
                 if ff_res.returncode == 0 and os.path.isfile(out_p):
                     self._send_mp4_file(out_p, "clipsme-clip.mp4")
@@ -338,8 +343,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             lang = re.sub(r"[^a-zA-Z0-9_-]", "", (qs.get("lang") or ["en"])[0]) or "en"
             self._handle_captions(target, lang)
         elif parsed.path == "/download":
-            q_str = (qs.get("quality") or ["720"])[0]
-            q = int(q_str) if q_str.isdigit() else 720
+            q_str = (qs.get("quality") or ["1080"])[0]
+            q = int(q_str) if q_str.isdigit() else 1080
             start_s = (qs.get("start") or [""])[0].strip()
             end_s = (qs.get("end") or [""])[0].strip()
             ratio = (qs.get("ratio") or [""])[0].strip()
@@ -366,6 +371,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "title": info.get("title", ""),
                 "duration": dur,
                 "lengthSeconds": dur,
+                "heatmap": info.get("heatmap") or [],
+                "sourceHeight": max((f.get("height") or 0 for f in info.get("formats") or []
+                                     if f.get("vcodec") != "none"), default=0),
                 "thumbnail": info.get("thumbnail", ""),
                 "uploader": info.get("uploader", "") or info.get("channel", ""),
                 "view_count": int(info.get("view_count") or 0),
@@ -412,9 +420,14 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             with tempfile.TemporaryDirectory() as tmpdir:
                 raw_out = os.path.join(tmpdir, "source.mp4")
                 final_out = os.path.join(tmpdir, "clip.mp4")
-                fmt = f"bestvideo[ext=mp4][height<={quality}]+bestaudio[ext=m4a]/best[ext=mp4][height<={quality}]/best"
+                fmt = (f"bestvideo[ext=mp4][vcodec^=avc1][height<={quality}]+bestaudio[ext=m4a]/"
+                       f"bestvideo[ext=mp4][height<={quality}]+bestaudio[ext=m4a]/best[ext=mp4][height<={quality}]/best")
                 cmd = _base_cmd() + ["--concurrent-fragments", "4", "-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
-                if start is not None and end is not None and end > start:
+                is_clip = start is not None and end is not None and end > start
+                if is_clip and not ffmpeg:
+                    self._json(503, {"error": "FFmpeg is required for clip export"})
+                    return
+                if is_clip:
                     cmd.extend(["--download-sections", f"*{start:.2f}-{end:.2f}"])
                 cmd.append(target)
                 try:
@@ -426,26 +439,31 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                         src_file = cands[0] if cands else None
                     if res.returncode != 0 or not src_file:
                         global LAST_DOWNLOAD_STATUS
-                        err_txt = (res.stderr or "").strip()[:300] or "yt-dlp download failed"
-                        LAST_DOWNLOAD_STATUS = "Bot-check" if "Sign in to confirm" in err_txt else "Error"
-                        self._json(502, {"error": err_txt})
+                        err_txt = (res.stderr or "").strip() or "yt-dlp download failed"
+                        if re.search(r"sign in to confirm.*bot", err_txt, re.I):
+                            LAST_DOWNLOAD_STATUS = "Bot-check"
+                            self._json(502, {"code": "youtube_bot_check", "error": "YouTube bot-check"})
+                        else:
+                            LAST_DOWNLOAD_STATUS = "Error"
+                            self._json(502, {"error": err_txt[-300:]})
                         return
-                    LAST_DOWNLOAD_STATUS = "OK"
-                    if ffmpeg and (ratio in ("9:16", "1:1") or not src_file.endswith(".mp4")):
-                        vf = []
-                        if ratio == "9:16":
-                            vf.append(f"crop=if(gt(iw/ih\\,9/16)\\,trunc(ih*9/32)*2\\,trunc(iw/2)*2):if(gt(iw/ih\\,9/16)\\,trunc(ih/2)*2\\,trunc(iw*16/18)*2):max(0\\,min(iw-ow\\,round({fx:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease,setsar=1")
-                        elif ratio == "1:1":
-                            vf.append(f"crop=min(iw\\,ih):min(iw\\,ih):max(0\\,min(iw-ow\\,round({fx:.3f}*iw-ow/2))):(ih-oh)/2,scale='min(1080,iw)':'min(1080,ih)',setsar=1")
-                        ff_cmd = [ffmpeg, "-y", "-i", src_file]
-                        if vf:
-                            ff_cmd.extend(["-vf", ",".join(vf)])
-                        ff_cmd.extend(["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-c:a", "aac", "-movflags", "+faststart", final_out])
+                    if is_clip:
+                        ff_cmd = [
+                            ffmpeg, "-y", "-v", "error", "-i", src_file, "-t", f"{end-start:.3f}",
+                            "-vf", _clip_filter(ratio or "9:16", fx), "-c:v", "libx264",
+                            "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-b:a", "160k",
+                            "-movflags", "+faststart", final_out,
+                        ]
                         ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
-                        if ff_res.returncode == 0 and os.path.isfile(final_out):
-                            self._send_mp4_file(final_out, "clipsme-clip.mp4")
+                        if ff_res.returncode != 0 or not os.path.isfile(final_out):
+                            LAST_DOWNLOAD_STATUS = "Error"
+                            self._json(502, {"error": "Full HD clip encoding failed"})
                             return
-                    self._send_mp4_file(src_file, "clipsme-clip.mp4")
+                    LAST_DOWNLOAD_STATUS = "OK"
+                    if is_clip:
+                        self._send_mp4_file(final_out, "clipsme-clip.mp4")
+                    else:
+                        self._send_mp4_file(src_file, "clipsme-video.mp4")
                     return
                 except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
                     return

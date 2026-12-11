@@ -2,7 +2,26 @@
 
 Self-hosted backend for YouTube / platform metadata (`/info`), captions (`/captions`), and real trimmed MP4 clip downloads (`/download`).
 
-## Quick Local Run
+## Run ClipsMe on Windows
+
+Install Python 3.10+, FFmpeg and Node.js 22+ on your PATH. Double-click
+`Start-ClipsMe.cmd` in the project root. The first run installs yt-dlp and
+its [JavaScript dependencies](https://github.com/yt-dlp/yt-dlp/wiki/EJS)
+in a project virtual environment. Keep the window open while using
+http://127.0.0.1:8787/ and press Ctrl+C to stop.
+
+The local page uses this PC for clip downloads. The published sites at
+`https://clipsme.vercel.app` and `https://ahmedfarazrajpoot.github.io`
+can request public YouTube metadata and downloads from the running helper
+if the browser allows local access.
+This fallback is disabled when cookies, a proxy or an API key are configured
+on the PC. Other sites cannot use the helper.
+
+If YouTube still asks for verification, **Use original file** on a clip
+lets you select the full source video and keep your existing clip times.
+This action processes the file in the browser for the current tab.
+
+## Run the standalone extractor
 ```bash
 pip install -r requirements.txt
 python server.py
