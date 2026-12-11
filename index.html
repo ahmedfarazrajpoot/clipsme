@@ -5491,6 +5491,15 @@ function cmSourceInfo(id,server){
   cmInfoRequests.set(key,{time:Date.now(),promise:job});
   return job;
 }
+async function cmPcSourceInfo(id){
+  var pc="http://127.0.0.1:8787";
+  if(window.CM_EXTRACTOR_URL===pc||
+     (location.origin!=="https://clipsme.vercel.app"&&location.origin!=="https://ahmedfarazrajpoot.github.io"))return {};
+  var local=await cmSourceInfo(id,pc);
+  // Reuse the helper only for the public video it could actually read.
+  if(local.duration>0&&local.sourceHeight>0&&window.__cmLocalSourceReady)window.__cmLocalSourceReady(id);
+  return local;
+}
 function localInfoServer(){
   return location.origin==="http://127.0.0.1:8787"&&window.CM_EXTRACTOR_URL===location.origin;
 }
@@ -5519,7 +5528,9 @@ function relayLength(id,cb){
     var ctrl=("AbortController" in window)?new AbortController():null;
     if(ctrl)ctrls.push(ctrl);
     var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},localInfoServer()?27000:6000):null;
-    var result=extBase&&url.indexOf(extBase+"/info?")===0?cmSourceInfo(id).then(JSON.stringify):
+    var result=extBase&&url.indexOf(extBase+"/info?")===0?cmSourceInfo(id).then(function(info){
+      return answered||info.duration>0||info.lengthSeconds>0?info:cmPcSourceInfo(id);
+    }).then(JSON.stringify):
       fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){return r.text()});
     result.then(function(t){
       if(to)clearTimeout(to);
@@ -6219,12 +6230,8 @@ async function buildClips(dur,transcriptOnly){
     info=await cmSourceInfo(ytId);
     if(!active())return;
     lines=state.transcript.length?state.transcript:(info.lines||[]);
-    // Older hosted extractors return duration only. Use the PC helper for
-    // replay peaks on the same sites it allows for public YouTube downloads.
-    var pc="http://127.0.0.1:8787";
-    if(!lines.length&&!(info.heatmap||[]).length&&window.CM_EXTRACTOR_URL!==pc&&
-       (location.origin==="https://clipsme.vercel.app"||location.origin==="https://ahmedfarazrajpoot.github.io")){
-      var local=await cmSourceInfo(ytId,pc);
+    if(!lines.length&&!(info.heatmap||[]).length){
+      var local=await cmPcSourceInfo(ytId);
       if(!active())return;
       if((local.heatmap||[]).length)info=local;
     }
@@ -14692,6 +14699,7 @@ window.__cmFormatExtError=function(rawErr,extConnected){
  return extConnected?"This video could not be downloaded right now — try another public video, upload the video file, or press Retry.":"Download could not start — press Retry.";
 };
 var cmLocalExtractor="http://127.0.0.1:8787",cmLastLocalVideo="";
+window.__cmLocalSourceReady=function(id){cmLastLocalVideo=id};
 function cmPreferLocal(info){
  return location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost"||
    (info.plat==="YouTube"&&info.id&&info.id===cmLastLocalVideo);

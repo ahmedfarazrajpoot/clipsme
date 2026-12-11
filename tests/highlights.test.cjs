@@ -68,3 +68,32 @@ test("Full HD geometry is independent of input size", () => {
   assert.deepEqual([...context.ratioSize("16:9")], [1920, 1080]);
   assert.deepEqual([...context.ratioSize("1:1")], [1080, 1080]);
 });
+
+test("reuse a working local source only on the published sites and only for the same video", async () => {
+  let calls = 0;
+  const sandbox = vm.createContext({
+    window: {},
+    location: new URL("https://example.com/"),
+    cmSourceInfo: async (id, server) => {
+      calls++;
+      assert.equal(server, "http://127.0.0.1:8787");
+      return {duration: 1248, sourceHeight: id === "first" ? 720 : 0};
+    }
+  });
+  vm.runInContext(html.slice(html.indexOf("async function cmPcSourceInfo("),
+    html.indexOf("function localInfoServer(")), sandbox);
+  vm.runInContext(html.slice(html.indexOf("var cmLocalExtractor="),
+    html.indexOf("function cmResolveVideo(")), sandbox);
+  const prefer = id => sandbox.cmPreferLocal({plat: "YouTube", id});
+  await sandbox.cmPcSourceInfo("first");
+  assert.equal(calls, 0);
+  for (const site of ["https://clipsme.vercel.app", "https://ahmedfarazrajpoot.github.io/clipsme/"]) {
+    sandbox.location = new URL(site);
+    await sandbox.cmPcSourceInfo("first");
+    assert.equal(prefer("first"), true);
+    await sandbox.cmPcSourceInfo("other");
+    assert.equal(prefer("other"), false);
+    assert.equal(sandbox.cmPreferLocal({plat: "Vimeo", id: "first"}), false);
+  }
+  assert.equal(calls, 4);
+});
