@@ -80,7 +80,7 @@ test("reuse a working local source only on the published sites and only for the 
       return {duration: 1248, sourceHeight: id === "first" ? 720 : 0};
     }
   });
-  vm.runInContext(html.slice(html.indexOf("async function cmPcSourceInfo("),
+  vm.runInContext(html.slice(html.indexOf("function cmCanTryPc("),
     html.indexOf("function localInfoServer(")), sandbox);
   vm.runInContext(html.slice(html.indexOf("var cmLocalExtractor="),
     html.indexOf("function cmResolveVideo(")), sandbox);
@@ -96,4 +96,159 @@ test("reuse a working local source only on the published sites and only for the 
     assert.equal(sandbox.cmPreferLocal({plat: "Vimeo", id: "first"}), false);
   }
   assert.equal(calls, 4);
+});
+
+const pc = "http://127.0.0.1:8787";
+const cloud = "https://cloud.example";
+function videoSandbox(fetchT, sessionStorage) {
+  const sandbox = vm.createContext({
+    window: {CM_EXTRACTOR_URL: cloud},
+    location: new URL("https://clipsme.vercel.app"),
+    document: {getElementById: () => null},
+    CM_DL_SERVER: cloud, cmWorkerList: () => [],
+    fetchT, setTimeout, clearTimeout, Blob, sessionStorage
+  });
+  vm.runInContext(html.slice(html.indexOf("var cmInfoRequests="),
+    html.indexOf("function localInfoServer(")), sandbox);
+  vm.runInContext(html.slice(html.indexOf("function cmNoServerError("),
+    html.indexOf("/* First-answer-wins race:")), sandbox);
+  vm.runInContext(html.slice(html.indexOf("function cmBuildExtUrl("),
+    html.indexOf("/* One-tap consent,")), sandbox);
+  vm.runInContext(html.slice(html.indexOf("function cmResolveWithConsent("),
+    html.indexOf("function cmFetchBlob(")), sandbox);
+  sandbox.window.__cmResolveVideo = sandbox.cmResolveVideo;
+  return sandbox;
+}
+
+const active = () => true;
+test("a refresh remembers the helper only in the current tab and forgets failed sources", () => {
+  const data = new Map();
+  const tab = {getItem: key => data.get(key), setItem: (key, value) => data.set(key, value)};
+  const info = {plat: "YouTube", id: "abcdefghijk"};
+  videoSandbox(null, tab).window.__cmLocalSourceReady(info.id);
+  const refreshed = videoSandbox(null, tab);
+  assert.equal(refreshed.cmPreferLocal(info), true);
+  assert.equal(videoSandbox().cmPreferLocal(info), false);
+  refreshed.cmRememberLocal(info.id, false);
+  assert.equal(videoSandbox(null, tab).cmPreferLocal(info), false);
+});
+const metadata = id => ({ok: true, json: async () => ({
+  id, duration: 1248, sourceHeight: 720, heatmap: [peak(542.88, 1)]
+})});
+
+test("a stalled cloud lookup leaves time for the PC and reuses its replay data", async () => {
+  const calls = [];
+  const app = videoSandbox(async url => {
+    const {origin} = new URL(url);
+    calls.push(origin);
+    if (origin === cloud) return new Promise(() => {});
+    return metadata("first");
+  });
+  let startFallback;
+  app.setTimeout = (fn, ms) => {
+    assert.ok(ms > 0 && ms + 25000 < 28000);
+    startFallback = fn;
+  };
+  const duration = app.cmVideoInfo("first", false, active);
+  assert.deepEqual(calls, [cloud]);
+  startFallback();
+  assert.equal((await duration).duration, 1248);
+  assert.equal((await app.cmVideoInfo("first", true, active)).heatmap.length, 1);
+  assert.deepEqual(calls, [cloud, pc]);
+});
+
+test("usable cloud metadata and cancelled lookups do not contact the PC", async () => {
+  const calls = [];
+  const app = videoSandbox(async url => {
+    calls.push(new URL(url).origin);
+    return metadata("first");
+  });
+  assert.equal((await app.cmVideoInfo("first", true, active)).duration, 1248);
+  await app.cmVideoInfo("other", false, () => false);
+  assert.deepEqual(calls, [cloud, cloud]);
+});
+
+test("a duration-only cloud response can still use PC replay peaks", async () => {
+  const calls = [];
+  const app = videoSandbox(async url => {
+    const {origin} = new URL(url);
+    calls.push(origin);
+    return origin === pc ? metadata("first") : Response.json({duration: 1248});
+  });
+  assert.equal((await app.cmVideoInfo("first", false, active)).duration, 1248);
+  assert.deepEqual(calls, [cloud]);
+  assert.equal((await app.cmVideoInfo("first", true, active)).heatmap.length, 1);
+  assert.deepEqual(calls, [cloud, pc]);
+});
+
+const videoResponse = () => new Response(new Uint8Array(24000), {
+  headers: {"Content-Type": "video/mp4", "X-ClipsMe-Trimmed": "1"}
+});
+
+test("losing one PC source falls back to cloud without forgetting the others", async () => {
+  const app = videoSandbox();
+  const origins = [];
+  app.cmFetchTO = async url => {
+    const {origin, pathname} = new URL(url);
+    if (pathname === "/health") return Response.json({ffmpegClip: true});
+    origins.push(origin);
+    if (origin === pc) throw new Error("PC stopped");
+    return videoResponse();
+  };
+  app.window.__cmLocalSourceReady("first");
+  app.window.__cmLocalSourceReady("second");
+  const info = {plat: "YouTube", id: "first", url: "https://www.youtube.com/watch?v=first", start: 5, end: 70};
+  assert.equal((await app.cmResolveVideo(info, 1080)).trimmed, true);
+  assert.deepEqual(origins, [pc, cloud]);
+  assert.equal(app.cmPreferLocal(info), false);
+  assert.equal(app.cmPreferLocal({...info, id: "second"}), true);
+});
+
+test("an extractor without FFmpeg returns a full source for browser trimming", async () => {
+  const app = videoSandbox();
+  let request;
+  app.cmFetchTO = async url => {
+    if (url.endsWith("/health")) return Response.json({ffmpegClip: false});
+    request = new URL(url).searchParams;
+    return videoResponse();
+  };
+  const info = {url: "https://www.youtube.com/watch?v=abcdefghijk", start: 510, end: 576, ratio: "9:16"};
+  assert.equal((await app.cmTryExtractor(pc, info, 1080)).trimmed, false);
+  assert.equal(request.get("url"), info.url);
+  assert.equal(request.has("start") || request.has("end"), false);
+});
+
+test("Download All sends exact ranges for every PC source while cloud health is offline", async () => {
+  const clips = ["abcdefghijk", "0123456789_", "abcdefghijk"].map((ytId, i) => ({
+    ytId, n: i + 1, source: "yt", start: i * 100, end: i * 100 + 66, ratio: "9:16", cropFocus: .4
+  }));
+  const app = videoSandbox(async url => {
+    const {origin, searchParams} = new URL(url);
+    if (origin === cloud) return {ok: false};
+    return metadata(new URL(searchParams.get("url")).searchParams.get("v"));
+  });
+  for (const {ytId} of clips) await app.cmVideoInfo(ytId, true, active);
+  const requests = [], saved = [];
+  const button = {addEventListener(event, run) { this.click = run; }};
+  const finished = new Promise(resolve => { app.renderClips = resolve; });
+  Object.assign(app, {
+    state: {clips}, cmLinkFiles: {}, toast() {}, $: id => id === "downloadAllClips" ? button : null,
+    downloadBlob: (_, name) => saved.push(name)
+  });
+  app.cmFetchTO = async url => {
+    const {origin, pathname, searchParams: params} = new URL(url);
+    if (pathname === "/health") return Response.json({ffmpegClip: true});
+    requests.push([origin, new URL(params.get("url")).searchParams.get("v"), params.get("start"),
+      params.get("end"), params.get("ratio"), params.get("fx"), params.get("quality")]);
+    return videoResponse();
+  };
+  app.window.__cmFetchBlob = () => assert.fail("should reuse the returned blob");
+  vm.runInContext(html.slice(html.indexOf("var dlAllBusy="),
+    html.indexOf("/* ---------- MY CLIPS: Extractor Server UI")), app);
+  button.click();
+  await finished;
+  assert.deepEqual(requests, [clips[0], clips[2], clips[1]].map(c =>
+    [pc, c.ytId, c.start.toFixed(2), c.end.toFixed(2), c.ratio, c.cropFocus.toFixed(3), "1080"]));
+  assert.equal(new Set(saved).size, 3);
+  assert.equal(button.disabled, false);
 });

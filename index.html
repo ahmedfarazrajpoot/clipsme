@@ -5491,14 +5491,37 @@ function cmSourceInfo(id,server){
   cmInfoRequests.set(key,{time:Date.now(),promise:job});
   return job;
 }
+function cmCanTryPc(){
+  return window.CM_EXTRACTOR_URL!=="http://127.0.0.1:8787"&&
+    (location.origin==="https://clipsme.vercel.app"||location.origin==="https://ahmedfarazrajpoot.github.io");
+}
 async function cmPcSourceInfo(id){
-  var pc="http://127.0.0.1:8787";
-  if(window.CM_EXTRACTOR_URL===pc||
-     (location.origin!=="https://clipsme.vercel.app"&&location.origin!=="https://ahmedfarazrajpoot.github.io"))return {};
-  var local=await cmSourceInfo(id,pc);
+  if(!cmCanTryPc())return {};
+  var local=await cmSourceInfo(id,"http://127.0.0.1:8787");
   // Reuse the helper only for the public video it could actually read.
   if(local.duration>0&&local.sourceHeight>0&&window.__cmLocalSourceReady)window.__cmLocalSourceReady(id);
   return local;
+}
+async function cmVideoInfo(id,needHighlights,active){
+  function usable(info){
+    if(needHighlights)return (info.heatmap||[]).length||(info.lines||[]).length;
+    return info.duration>0||info.lengthSeconds>0;
+  }
+  if(!cmCanTryPc())return cmSourceInfo(id);
+  // Leave room for the helper's 25-second lookup inside the 28-second
+  // duration deadline. A quick, usable cloud answer needs no PC request.
+  var pcFirst=window.__cmHasLocalSource&&window.__cmHasLocalSource(id);
+  var primary=pcFirst?cmPcSourceInfo(id):cmSourceInfo(id),timer;
+  var early=await Promise.race([primary,new Promise(function(resolve){
+    timer=setTimeout(function(){resolve(null)},1500);
+  })]);
+  clearTimeout(timer);
+  if(!active()||early&&usable(early))return early||{};
+  var backup=pcFirst?cmSourceInfo(id):cmPcSourceInfo(id);
+  var first=await Promise.race([primary,backup]);
+  if(usable(first))return first;
+  var other=await backup;
+  return usable(other)?other:primary;
 }
 function localInfoServer(){
   return location.origin==="http://127.0.0.1:8787"&&window.CM_EXTRACTOR_URL===location.origin;
@@ -5528,9 +5551,7 @@ function relayLength(id,cb){
     var ctrl=("AbortController" in window)?new AbortController():null;
     if(ctrl)ctrls.push(ctrl);
     var to=ctrl?setTimeout(function(){try{ctrl.abort()}catch(e){}},localInfoServer()?27000:6000):null;
-    var result=extBase&&url.indexOf(extBase+"/info?")===0?cmSourceInfo(id).then(function(info){
-      return answered||info.duration>0||info.lengthSeconds>0?info:cmPcSourceInfo(id);
-    }).then(JSON.stringify):
+    var result=extBase&&url.indexOf(extBase+"/info?")===0?cmVideoInfo(id,false,function(){return !answered}).then(JSON.stringify):
       fetch(url,ctrl?{signal:ctrl.signal}:undefined).then(function(r){return r.text()});
     result.then(function(t){
       if(to)clearTimeout(to);
@@ -6227,14 +6248,9 @@ async function buildClips(dur,transcriptOnly){
   setStatus("Checking viewer replays, transcript and video activity…");
   var info={},lines=state.transcript||[];
   if(source==="yt"&&!transcriptOnly){
-    info=await cmSourceInfo(ytId);
+    info=await cmVideoInfo(ytId,!lines.length,active);
     if(!active())return;
     lines=state.transcript.length?state.transcript:(info.lines||[]);
-    if(!lines.length&&!(info.heatmap||[]).length){
-      var local=await cmPcSourceInfo(ytId);
-      if(!active())return;
-      if((local.heatmap||[]).length)info=local;
-    }
     if(!lines.length&&!(info.heatmap||[]).length){
       var ext=window.CM_EXTRACTOR_URL;
       if(ext)try{
@@ -6257,6 +6273,10 @@ async function buildClips(dur,transcriptOnly){
   var picks=cmHighlights(dur,state.lenMin,state.lenMax,info.heatmap,lines,file?state.rmsMap:null,file&&state.sceneCuts||[],existing);
   if(!picks.length){
     finish(0,"No distinct highlights found. Add a timestamped transcript or select a video file with audio, then try again.");
+    if(!bulkNow&&source==="yt"&&!transcriptOnly&&!lines.length&&!(info.heatmap||[]).length){
+      setStatus("Replay data and captions were unavailable. Choose the original video to find highlights from its audio and scene changes. <button type='button' class='btn small'>Use original file</button>");
+      $("status").querySelector("button").onclick=function(){window.__cmUploadVideoInstead()};
+    }
     toast("No clear highlights found. Add a transcript or try another video.");return;
   }
   var pv=$("player"),h=file&&pv.videoHeight||info.sourceHeight||1080,w=file&&pv.videoWidth||info.sourceWidth||Math.round(h*16/9),opts=capOptionsNow();
@@ -7123,8 +7143,8 @@ function shieldedYt(unit,videoId,opts){
       return;
     }
     stage.appendChild(box);
-    if(videoId&&window.__cmResolveVideo&&window.__cmFetchBlob){
-      box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div style='max-width:440px'>YouTube disabled embedding for this video — loading it directly inside ClipsMe Player…</div>";
+    function loadDirectPreview(){
+      box.innerHTML="<div>▶ <b>ClipsMe Player</b></div><div>Loading the preview…</div>";
       (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:videoId,url:"https://www.youtube.com/watch?v="+videoId,start:start,end:hasSeg?end:(start+20),ratio:opts.cardRatio||ratio||"9:16"},1080).then(function(remote){
         var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
         return bp.then(function(blob){
@@ -7136,9 +7156,19 @@ function shieldedYt(unit,videoId,opts){
       }).catch(function(){
         if(document.body.contains(box))renderFallbackBox();
       });
-      return;
     }
+    // A blocked Studio embed should not start a separate 20-second
+    // download while the user is finding or saving highlights.
+    var canPreview=videoId&&window.__cmResolveVideo&&window.__cmFetchBlob;
+    if(canPreview&&(hasSeg||autoplay)){loadDirectPreview();return}
     renderFallbackBox();
+    if(canPreview){
+      var preview=document.createElement("button");
+      preview.type="button";preview.className="btn small";
+      preview.textContent="▶ Load 20-second preview";
+      preview.onclick=loadDirectPreview;
+      box.querySelector(".cmp-err-actions").prepend(preview);
+    }
   }
   var timer=setInterval(function(){
     if(!document.body.contains(unit)){cleanup();return}
@@ -7754,13 +7784,8 @@ $("exportAll").addEventListener("click",function(){
 });
 
 /* ---------- DOWNLOAD ALL CLIPS — one click in the Library ----------
-   One button, no panels, and NEVER a file picker: every clip in the
-   library downloads one by one to the Downloads folder. File clips
-   (and link clips whose video was already fetched in this tab) start
-   immediately. For the other link clips, each source video is fetched
-   once — then all of its clips download too, in the same run. A video
-   whose file cannot be reached is skipped with one plain line — no
-   file is ever requested. */
+   Group link clips by video so each source can use its own extractor.
+   Full sources and uploads share the browser export queue. */
 var dlAllBusy=false;
 (function(){
   var btn=$("downloadAllClips");if(!btn)return;
@@ -7879,66 +7904,50 @@ var dlAllBusy=false;
         resolveNext();
         return;
       }
-      btn.textContent="Fetching video "+gi+" / "+needKeys.length+"…";
-      var canFastFf=!!(window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip&&window.__cmExtractorConnected);
-      if(canFastFf){
-        var ci=0;
-        function stepFast(){
-          if(ci>=group.length){resolveNext();return}
-          var c=group[ci++];
-          statuses[c.n]={n:c.n,st:"run",msg:"FFmpeg cutting 9:16…"};
-          renderProgress("Cutting Clip "+c.n+" of "+state.clips.length+" via FFmpeg…");
-          btn.textContent="Cutting "+c.n+" / "+state.clips.length+"…";
-          var fx=(c.cropFocus!=null)?c.cropFocus:(c.focusX!=null?c.focusX:0.5);
-          (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx},1080).then(function(remote){
-            var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
-            return bp.then(function(blob){return{blob:blob,trimmed:!!(remote&&remote.trimmed)}});
-          }).then(function(res){
-            var mp4=new Blob([res.blob],{type:"video/mp4"});
-            if(res.trimmed){
-              var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
-              downloadBlob(mp4,expName);
-              statuses[c.n]={n:c.n,st:"ok",msg:"FFmpeg .mp4"};
-              fastOkTotal++;
-              renderProgress();
-              setTimeout(stepFast,300);
-            }else{
-              var burl=URL.createObjectURL(mp4);cmLinkFiles[key]=burl;
-              group.slice(ci-1).forEach(function(rem){rem.fileUrl=burl;rem.source="file";rem.convertedFromLink=true;rem.__rawMp4Blob=mp4;ready.push(rem)});
-              resolveNext();
-            }
-          }).catch(function(err){
-            var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
-            var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
-            if(err&&err.code==="youtube_bot_check"){
-              blocked[key]=group.slice(ci-1);
-              blocked[key].forEach(function(rem){statuses[rem.n]={n:rem.n,st:"bad",msg:reason}});
-              resolveNext();
-              return;
-            }
-            statuses[c.n]={n:c.n,st:"bad",msg:reason};
+      // The server that answers can differ from the one checked on page load.
+      // Request a clip first. If it returns a full video, reuse that file
+      // for all remaining clips from this source in the browser.
+      var ci=0;
+      function downloadNextClip(){
+        if(ci>=group.length){resolveNext();return}
+        var c=group[ci++];
+        statuses[c.n]={n:c.n,st:"run",msg:"requesting clip…"};
+        renderProgress("Requesting Clip "+c.n+" of "+state.clips.length+"…");
+        btn.textContent="Downloading "+c.n+" / "+state.clips.length+"…";
+        var fx=(c.cropFocus!=null)?c.cropFocus:(c.focusX!=null?c.focusX:0.5);
+        (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key,start:c.start,end:c.end,ratio:c.ratio||"9:16",fx:fx},1080).then(function(remote){
+          var bp=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
+          return bp.then(function(blob){return{blob:blob,trimmed:!!(remote&&remote.trimmed)}});
+        }).then(function(res){
+          var mp4=new Blob([res.blob],{type:"video/mp4"});
+          if(res.trimmed){
+            var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
+            downloadBlob(mp4,expName);
+            statuses[c.n]={n:c.n,st:"ok",msg:"FFmpeg .mp4"};
+            fastOkTotal++;
             renderProgress();
-            setTimeout(stepFast,200);
-          });
-        }
-        stepFast();
-        return;
+            setTimeout(downloadNextClip,300);
+          }else{
+            var burl=URL.createObjectURL(mp4);cmLinkFiles[key]=burl;cmLinkBlobs[key]=mp4;
+            group.slice(ci-1).forEach(function(rem){rem.fileUrl=burl;rem.source="file";rem.convertedFromLink=true;rem.__rawMp4Blob=mp4;ready.push(rem)});
+            resolveNext();
+          }
+        }).catch(function(err){
+          var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
+          var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
+          if(err&&(err.code==="youtube_bot_check"||err.code==="noserver")){
+            var remaining=group.slice(ci-1);
+            if(err.code==="youtube_bot_check")blocked[key]=remaining;
+            remaining.forEach(function(rem){statuses[rem.n]={n:rem.n,st:"bad",msg:reason}});
+            resolveNext();
+            return;
+          }
+          statuses[c.n]={n:c.n,st:"bad",msg:reason};
+          renderProgress();
+          setTimeout(downloadNextClip,200);
+        });
       }
-      (window.__cmResolveWithConsent||window.__cmResolveVideo)({plat:"YouTube",id:key,url:"https://www.youtube.com/watch?v="+key},1080).then(function(remote){
-        return (remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
-      }).then(function(blob){
-        var mp4Blob=new Blob([blob],{type:"video/mp4"});
-        var url=URL.createObjectURL(mp4Blob);cmLinkFiles[key]=url;
-        group.forEach(function(c){c.fileUrl=url;c.source="file";c.convertedFromLink=true;c.__rawMp4Blob=mp4Blob;ready.push(c)});
-        resolveNext();
-      }).catch(function(err){
-        var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
-        var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
-        if(err&&err.code==="youtube_bot_check")blocked[key]=group;
-        group.forEach(function(c){statuses[c.n]={n:c.n,st:"bad",msg:reason}});
-        renderProgress();
-        resolveNext();
-      });
+      downloadNextClip();
     }
     resolveNext();
   });
@@ -14645,7 +14654,7 @@ function cmTryExtractor(base,info,q){
  function checkHealth(retriesLeft){
   return cmFetchTO(cleanBase+"/health",{cache:"no-store"},healthMs).then(function(hr){
    if(!hr.ok)throw new Error("extractor health http "+hr.status);
-   return hr;
+   return hr.json().catch(function(){return {}});
   }).catch(function(err){
    if(retriesLeft>0&&!isLocal){
     return new Promise(function(res){setTimeout(res,3000)}).then(function(){return checkHealth(retriesLeft-1)});
@@ -14653,8 +14662,10 @@ function cmTryExtractor(base,info,q){
    throw err;
   });
  }
- return checkHealth(1).then(function(){
-  var dlUrl=cmBuildExtUrl(cleanBase,info,q);
+ return checkHealth(1).then(function(health){
+  // Only fall back to the whole file when this extractor cannot trim.
+  var request=health&&health.ffmpegClip===false&&info.end>info.start?{url:info.url}:info;
+  var dlUrl=cmBuildExtUrl(cleanBase,request,q);
   return cmFetchTO(dlUrl,{},180000).then(function(r){
    if(!r.ok){
     return r.text().then(function(txt){
@@ -14677,7 +14688,7 @@ function cmTryExtractor(base,info,q){
     return b.slice(0,16).arrayBuffer().then(function(ab){
      var u8=new Uint8Array(ab),head="";for(var k=0;k<u8.length;k++)head+=String.fromCharCode(u8[k]);
      if(/^\s*</.test(head)||/^\s*\{/.test(head))throw new Error("extractor returned text/html");
-     var hasRange=(typeof info.start==="number"&&typeof info.end==="number"&&info.end>info.start);
+     var hasRange=(typeof request.start==="number"&&typeof request.end==="number"&&request.end>request.start);
      var serverTrimmed=hasRange&&(xt==="1"||cd.indexOf("clipsme-clip.mp4")>-1);
      var mp4=new Blob([b],{type:"video/mp4"});
      return{url:finalUrl,blob:mp4,title:"",trimmed:serverTrimmed,via:"ClipsMe extractor server ("+cleanBase+")"};
@@ -14698,11 +14709,24 @@ window.__cmFormatExtError=function(rawErr,extConnected){
  if(isOwner&&s)return s;
  return extConnected?"This video could not be downloaded right now — try another public video, upload the video file, or press Retry.":"Download could not start — press Retry.";
 };
-var cmLocalExtractor="http://127.0.0.1:8787",cmLastLocalVideo="";
-window.__cmLocalSourceReady=function(id){cmLastLocalVideo=id};
+var cmLocalExtractor="http://127.0.0.1:8787",cmLocalVideos=new Set();
+// Keep routing scoped to this tab. A stopped helper loses its preference.
+try{
+ var savedLocalIds=JSON.parse(sessionStorage.getItem("cmLocalVideoIds")||"[]");
+ if(Array.isArray(savedLocalIds))savedLocalIds.slice(-50).forEach(function(id){
+  if(typeof id==="string"&&/^[a-zA-Z0-9_-]{11}$/.test(id))cmLocalVideos.add(id);
+ });
+}catch(e){}
+function cmRememberLocal(id,ready){
+ cmLocalVideos.delete(id);
+ if(ready)cmLocalVideos.add(id);
+ try{sessionStorage.setItem("cmLocalVideoIds",JSON.stringify(Array.from(cmLocalVideos).slice(-50)))}catch(e){}
+}
+window.__cmLocalSourceReady=function(id){cmRememberLocal(id,true)};
+window.__cmHasLocalSource=function(id){return cmLocalVideos.has(id)};
 function cmPreferLocal(info){
  return location.protocol==="file:"||location.hostname==="127.0.0.1"||location.hostname==="localhost"||
-   (info.plat==="YouTube"&&info.id&&info.id===cmLastLocalVideo);
+   (info.plat==="YouTube"&&info.id&&cmLocalVideos.has(info.id));
 }
 function cmResolveVideo(info,q){
  q=parseInt(q,10)||1080;
@@ -14715,9 +14739,10 @@ function cmResolveVideo(info,q){
   seenExt[u]=1;
   tasks.push(function(){
    return cmTryExtractor(u,info,q).then(function(result){
-    if(info.plat==="YouTube")cmLastLocalVideo=u===cmLocalExtractor?info.id:"";
+    if(info.plat==="YouTube"&&info.id&&u===cmLocalExtractor)cmRememberLocal(info.id,true);
     return result;
    }).catch(function(err){
+    if(info.plat==="YouTube"&&u===cmLocalExtractor)cmRememberLocal(info.id,false);
     if(err.code==="youtube_bot_check"||(!failure.extractorMessage&&err.extractorMessage))failure=err;
     throw err;
    });
