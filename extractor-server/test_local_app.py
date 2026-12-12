@@ -52,6 +52,23 @@ class LocalAppTest(unittest.TestCase):
         with patch.object(server, "_active_cookies_file", return_value="configured"):
             self.assertEqual(self.request(self.path).status, 403)
 
+    def test_retry_transient_clip_failure_but_stop_on_verification(self):
+        with patch.object(server.subprocess, "run", side_effect=[
+            subprocess.CompletedProcess([], 1, stderr="Connection timed out"),
+            subprocess.CompletedProcess([], 1, stderr="Sign in to confirm you're not a bot"),
+        ]) as run:
+            response = self.request(self.path + "&start=510&end=576&quality=1080")
+        self.assertEqual(response.status, 502)
+        self.assertEqual(json.load(response)["code"], "youtube_bot_check")
+        self.assertEqual(run.call_count, 2)
+        first, retry = run.call_args_list
+        for call in (first, retry):
+            self.assertIn("*510.00-576.00", call.args[0])
+            self.assertIn("ffmpeg_i:-rw_timeout 20000000", call.args[0])
+            self.assertLessEqual(call.kwargs["timeout"], 300)
+        self.assertIn("--no-continue", retry.args[0])
+        self.assertEqual(first.args[0][-1], retry.args[0][-1])
+
     def test_vercel_only_gets_public_video_access(self):
         site = local_app.VERCEL_SITE
         for path in ("/health", self.path, self.path.replace("/download", "/info")):

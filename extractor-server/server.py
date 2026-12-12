@@ -428,14 +428,25 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                     self._json(503, {"error": "FFmpeg is required for clip export"})
                     return
                 if is_clip:
-                    cmd.extend(["--download-sections", f"*{start:.2f}-{end:.2f}"])
+                    cmd.extend(["--download-sections", f"*{start:.2f}-{end:.2f}",
+                                "--downloader-args", "ffmpeg_i:-rw_timeout 20000000"])
                 cmd.append(target)
                 try:
-                    res = subprocess.run(cmd, capture_output=True, text=True, timeout=180)
+                    deadline = time.monotonic() + (300 if is_clip else 180)
+                    for attempt in range(2):
+                        res = subprocess.run(cmd, capture_output=True, text=True,
+                                             timeout=max(1, deadline - time.monotonic()))
+                        if res.returncode == 0 or not is_clip or attempt or time.monotonic() >= deadline:
+                            break
+                        if not re.search(r"timed out|connection reset|I/O error|temporarily unavailable", res.stderr or "", re.I):
+                            break
+                        # Retry the same range with fresh stream URLs, never a partial file.
+                        cmd = cmd[:-1] + ["--force-overwrites", "--no-continue", target]
                     src_file = raw_out if os.path.isfile(raw_out) else None
                     if not src_file:
                         # yt-dlp may write .webm/.mkv if merge wasn't needed
-                        cands = [os.path.join(tmpdir, f) for f in os.listdir(tmpdir)]
+                        cands = [os.path.join(tmpdir, f) for f in os.listdir(tmpdir)
+                                 if f.endswith((".mp4", ".mkv", ".webm"))]
                         src_file = cands[0] if cands else None
                     if res.returncode != 0 or not src_file:
                         global LAST_DOWNLOAD_STATUS
@@ -468,6 +479,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
                     return
                 except subprocess.TimeoutExpired:
+                    LAST_DOWNLOAD_STATUS = "Timed out"
                     self._json(504, {"error": "download timed out"})
                     return
                 except Exception as exc:

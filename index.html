@@ -14666,7 +14666,9 @@ function cmTryExtractor(base,info,q){
   // Only fall back to the whole file when this extractor cannot trim.
   var request=health&&health.ffmpegClip===false&&info.end>info.start?{url:info.url}:info;
   var dlUrl=cmBuildExtUrl(cleanBase,request,q);
-  return cmFetchTO(dlUrl,{},180000).then(function(r){
+  // The PC helper can spend 300s fetching a range, then 180s encoding it.
+  var timeout=isLocal&&request.end>request.start?495000:180000;
+  return cmFetchTO(dlUrl,{},timeout).then(function(r){
    if(!r.ok){
     return r.text().then(function(txt){
      var j={};try{j=JSON.parse(txt)||{}}catch(e){}
@@ -14763,7 +14765,7 @@ function cmResolveVideo(info,q){
  }
  if(!tasks.length)return Promise.reject(cmNoServerError());
  var timer;
- var deadline=new Promise(function(_,rej){timer=setTimeout(function(){rej(failure)},360000)});
+ var deadline=new Promise(function(_,rej){timer=setTimeout(function(){rej(failure)},info.end>info.start?760000:360000)});
  return Promise.race([cmTrySequence(tasks),deadline]).catch(function(){
   window.__cmLastResolveError=failure.extractorMessage||"";
   throw failure;
