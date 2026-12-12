@@ -1883,6 +1883,17 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <button class="btn small ghost" id="ownerProxyClear" type="button">Clear Proxy</button>
       <span id="ownerProxyMsg" style="color:var(--muted);font-size:.84rem"></span>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,175,55,.16)">
+      <select id="ownerAiProvider" style="min-width:165px;font-size:.82rem" aria-label="AI key provider">
+        <option value="GROQ_API_KEY">Groq (Whisper + LLM)</option>
+        <option value="GEMINI_API_KEY">Gemini (LLM Hooks)</option>
+        <option value="OPENAI_API_KEY">OpenAI (Whisper + LLM)</option>
+      </select>
+      <input type="password" id="ownerAiKeyInput" placeholder="Paste optional free Groq / Gemini API key (enables AI Whisper + LLM on Render)…" style="flex:1;min-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem" aria-label="Owner AI API key">
+      <button class="btn small" id="ownerAiKeySave" type="button">Save AI Key</button>
+      <button class="btn small ghost" id="ownerAiKeyClear" type="button">Clear AI Keys</button>
+      <span id="ownerAiKeyMsg" style="color:var(--muted);font-size:.84rem"></span>
+    </div>
   </div>
   <div class="status" id="dlAllStatus" hidden></div>
   <div id="libSuggest"></div>
@@ -7961,6 +7972,7 @@ var dlAllBusy=false;
   var oExtPill=$("ownerExtPill"),oCkPill=$("ownerCookiesPill"),oPxPill=$("ownerProxyPill"),oWpPill=$("ownerWarpPill"),oM1Pill=$("ownerMethod1Pill"),oPotPill=$("ownerPotPill"),oDlPill=$("ownerLastDlPill");
   var ckText=$("ownerCookiesText"),ckFile=$("ownerCookiesFile"),ckSave=$("ownerCookiesSave"),ckClear=$("ownerCookiesClear"),ckMsg=$("ownerCookiesMsg");
   var pxInput=$("ownerProxyInput"),pxSave=$("ownerProxySave"),pxClear=$("ownerProxyClear"),pxMsg=$("ownerProxyMsg");
+  var aiProv=$("ownerAiProvider"),aiInp=$("ownerAiKeyInput"),aiSave=$("ownerAiKeySave"),aiClr=$("ownerAiKeyClear"),aiMsg=$("ownerAiKeyMsg");
   var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
   window.__cmUploadVideoInstead=function(){
     var tu=$("tab-upload");if(tu)tu.click();
@@ -8259,6 +8271,31 @@ var dlAllBusy=false;
   });
   if(pxClear)pxClear.addEventListener("click",function(){
     postProxy({clear:true},"Proxy cleared from Extractor Server.");
+  });
+  function postAiKeys(payload,okMsg){
+    var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
+    if(aiMsg)aiMsg.textContent="Saving AI key to "+target+"…";
+    fetch(target+"/ai-keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+      .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
+      .then(function(res){
+        if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
+        if(aiInp)aiInp.value="";
+        syncOwnerServerHealth(res.j);
+        if(aiMsg)aiMsg.innerHTML="<b style='color:var(--green)'>"+escapeHtml(okMsg)+"</b>";
+        toast(okMsg);
+      }).catch(function(e){
+        if(aiMsg)aiMsg.innerHTML="<b style='color:var(--red)'>Could not update AI key:</b> "+escapeHtml(e&&e.message?e.message:"network error");
+      });
+  }
+  if(aiSave)aiSave.addEventListener("click",function(){
+    var k=aiProv?aiProv.value:"GROQ_API_KEY";
+    var v=(aiInp?aiInp.value:"").trim();
+    if(v.length<10){if(aiMsg)aiMsg.innerHTML="<b>Paste a valid API key first.</b>";return}
+    var p={};p[k]=v;
+    postAiKeys(p,"AI key saved — Method 1 Whisper/LLM updated ✓");
+  });
+  if(aiClr)aiClr.addEventListener("click",function(){
+    postAiKeys({clear:true},"AI keys cleared from Extractor Server.");
   });
 })();
 
