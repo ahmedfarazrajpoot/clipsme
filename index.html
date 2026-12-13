@@ -895,7 +895,7 @@ input[type=color]{width:100%;height:52px;background:#0a0805;border:1px solid var
 :root{color-scheme:dark}
 .theme-btn{background:transparent;border:1px solid var(--line2);color:var(--gold2);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.82rem;letter-spacing:.03em;min-height:44px;cursor:pointer;font-family:inherit;transition:all .25s}
 .theme-btn:hover{border-color:var(--gold);color:var(--gold-hi)}
-html[data-theme="light"]{--bg:#faf8f3;--bg2:#f3f1ea;--panel:#ffffff;--panel2:#f3f1ea;--ink:#1a1a1a;--muted:#383834;--faint:#45453f;--line:rgba(26,26,26,.14);--line2:rgba(156,118,52,.48);--panel-grad:linear-gradient(180deg,#ffffff 0%,#ffffff 100%);--gold-btn:linear-gradient(180deg,#c9a227 0%,#b9975b 100%);--shadow-card:0 4px 16px rgba(26,26,26,.05),0 1px 3px rgba(26,26,26,.04);color-scheme:light}
+html[data-theme="light"]{--bg:#faf8f3;--bg2:#f3f1ea;--panel:#ffffff;--panel2:#f3f1ea;--ink:#1a1a1a;--muted:#383834;--faint:#45453f;--green:#166534;--red:#991b1b;--line:rgba(26,26,26,.14);--line2:rgba(156,118,52,.48);--panel-grad:linear-gradient(180deg,#ffffff 0%,#ffffff 100%);--gold-btn:linear-gradient(180deg,#c9a227 0%,#b9975b 100%);--shadow-card:0 4px 16px rgba(26,26,26,.05),0 1px 3px rgba(26,26,26,.04);color-scheme:light}
 html[data-theme="light"] body{background:#faf8f3;color:#4a4a45;line-height:1.6}
 html[data-theme="light"] .topbar{background:#faf8f3;box-shadow:0 2px 12px rgba(26,26,26,.05)}
 html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#ffffff!important;color:#1a1a1a!important}
@@ -919,6 +919,11 @@ html[data-theme="light"] .dev-pick,html[data-theme="light"] .browser-row,html[da
 html[data-theme="light"] .ft-bar,html[data-theme="light"] #hookCtaPanel,html[data-theme="light"] .crop-calc,html[data-theme="light"] .auto-steps li,html[data-theme="light"] .bulk-row,html[data-theme="light"] .cm-step,html[data-theme="light"] .cm-adv,html[data-theme="light"] .sm-card,html[data-theme="light"] .dl-prev,html[data-theme="light"] .sm-prev,html[data-theme="light"] .pf-card,html[data-theme="light"] .nt-card,html[data-theme="light"] .nt-item,html[data-theme="light"] .te-line,html[data-theme="light"] .ss-card,html[data-theme="light"] .an-kpi,html[data-theme="light"] .an-row,html[data-theme="light"] .an-entry,html[data-theme="light"] .ag-acct,html[data-theme="light"] .ag-card,html[data-theme="light"] .vo-script-row,html[data-theme="light"] .au-row,html[data-theme="light"] .ait-card,html[data-theme="light"] .ait-cat-ic,html[data-theme="light"] .sh-card,html[data-theme="light"] .cg-step,html[data-theme="light"] .mw-mini,html[data-theme="light"] .tm-chip,html[data-theme="light"] .tm-msg.bot,html[data-theme="light"] .guide-step,html[data-theme="light"] .dl-status,html[data-theme="light"] .browser-status,html[data-theme="light"] .verdict,html[data-theme="light"] .bstat,html[data-theme="light"] .bup-row,html[data-theme="light"] .bchip,html[data-theme="light"] .blog-empty,html[data-theme="light"] .doc .tips-box,html[data-theme="light"] .ext-file,html[data-theme="light"] .gapi-stat,html[data-theme="light"] .gapi-ep,html[data-theme="light"] .vid-card,html[data-theme="light"] .search-item,html[data-theme="light"] .co-box,html[data-theme="light"] .trend-card,html[data-theme="light"] .idea-card,html[data-theme="light"] .pp-row,html[data-theme="light"] .trim-panel,html[data-theme="light"] .audit-row,html[data-theme="light"] .lib-undo,html[data-theme="light"] .auto-log,html[data-theme="light"] .vd-ad,html[data-theme="light"] .bsched,html[data-theme="light"] .mini-btn,html[data-theme="light"] .cs-table th,html[data-theme="light"] .dns-table th,html[data-theme="light"] .panel div[style*="rgba(0,0,0,.2"],html[data-theme="light"] .panel div[style*="rgba(0,0,0,.3"],html[data-theme="light"] .panel p[style*="rgba(0,0,0,.2"],html[data-theme="light"] .modal .box p[style*="rgba(0,0,0,.2"]{background:#f3f1ea!important;color:#1a1a1a;border-color:#e2dfd7}
 html[data-theme="light"] .auth-err{color:#991b1b;background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.35)}
 html[data-theme="light"] .auto-tog{background:#ffffff;color:#1a1a1a;border-color:#d8d2c5}
+html[data-theme="light"] .dl-card.hl{background:#faf8f3;border-color:#b9975b}
+html[data-theme="light"] .faq-item{background:#ffffff;box-shadow:0 4px 14px rgba(26,26,26,.05)}
+html[data-theme="light"] .mw-frame,html[data-theme="light"] .mw-mini .mw-ph{background:#f3f1ea}
+html[data-theme="light"] .mark.ok{background:rgba(22,101,52,.10);color:#166534;border-color:#166534}
+html[data-theme="light"] .mark.todo{background:rgba(153,27,27,.10);color:#991b1b;border-color:#991b1b}
 html[data-theme="light"] .cm-back{background:#ffffff;color:#1a1a1a;border-color:#e2dfd7}
 html[data-theme="light"] #cmPageBar{background:#f3f1ea}
 .grow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:8px}
@@ -962,6 +967,7 @@ body.mn-nav-hidden{padding-bottom:28px}
 .hero{padding:12px 0 26px}
 .hero h1{font-size:1.55rem;line-height:1.14;margin:0 0 8px}
 .hero .lead{font-size:.9rem;line-height:1.5;margin:0 0 12px}
+.topbar{position:static}
 .topbar-in{padding:6px 0;gap:6px 8px}
 .brand{font-size:1.1rem;letter-spacing:.14em}
 .header-actions{gap:5px;flex-wrap:wrap}
@@ -969,7 +975,7 @@ body.mn-nav-hidden{padding-bottom:28px}
 .menubar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px;gap:2px;border-radius:999px}
 .menubar::-webkit-scrollbar{display:none}
 .menu-btn,.menu-link{padding:8px 11px;font-size:.68rem;letter-spacing:.07em;min-height:44px;white-space:nowrap}
-main [id]{scroll-margin-top:138px}
+main [id]{scroll-margin-top:20px}
 .hero-clip{margin:0 0 16px}
 .hero-clip-note{font-size:.85rem;margin:8px 0 0}
 }
@@ -4479,7 +4485,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
     <p class="updated">Last updated: 28 November 2026 · Applies to the ClipsMe website and web app.</p>
     <p class="lead-p">The short version: ClipsMe was built so your videos never have to leave your device. This policy explains, in plain language, what that means, what little information is involved when you use the site, and the choices you have.</p>
     <h2>1. Your videos stay on your device</h2>
-    <p>When you upload a video file in the Studio, the file is opened and processed <b>inside your own browser</b>. It is not uploaded to ClipsMe, not sent to a server, and not stored anywhere by us. Clips, captions, transcripts, prompts and characters you create exist only in the memory of the open browser tab. When you close the tab, they are gone — we could not recover them even if you asked, because we never had them.</p>
+    <p>When you upload a video file in the Studio, the file is opened and analysed <b>inside your own browser</b> by default. Clips, captions, transcripts, prompts and characters you create exist only in the memory of the open browser tab — when you close the tab, they are gone. If the optional ClipsMe FFmpeg extractor is connected for faster 1080×1920 cutting, clips from an uploaded file under 150 MB are processed ephemerally solely to return your trimmed MP4.</p>
     <h2>2. Information we do not collect</h2>
     <ul>
       <li>We do not ask you to create an account to use this web version.</li>
@@ -4554,10 +4560,10 @@ Data collection: The extension does not collect, store, sell or transmit any use
       <li><b>Podcasters and talk creators</b> turning episodes into a week of Shorts and Reels.</li>
       <li><b>Streamers</b> on Twitch, Kick and YouTube who want the night's best moments clipped before the VOD goes cold.</li>
       <li><b>Gamers</b> who need short, hook-first clips — our Gaming mode is tuned for exactly that.</li>
-      <li><b>Small teams and solo creators</b> who cannot justify big-tool pricing yet. Our plans are deliberately priced below the big clipping apps.</li>
+      <li><b>Small teams and solo creators</b> looking for an unlimited, zero-subscription workflow — ClipsMe is <b>100% free and unlimited</b>, with no paid plans or checkout walls.</li>
     </ul>
     <h2>Where this is going</h2>
-    <p>ClipsMe is being prepared for its own domain and public launch. The checkout system and the Play Store package are built and ready on this site — what they wait on is the owner's own domain, payment-provider account and store accounts, and the Pricing and Download pages say exactly which step is whose. The <a href="#blog">Blog &amp; Help Center</a> is where we publish what we learn along the way — clipping technique, hooks, formats — written by us, from real testing.</p>
+    <p>ClipsMe runs live as an installable web app (PWA) across Chrome, Safari, Edge and Firefox, with optional local-PC and cloud FFmpeg extractor support, plus a Play Store Trusted Web Activity preparation guide on the Download page. The <a href="#blog">Blog &amp; Help Center</a> is where we publish what we learn along the way — clipping technique, hooks, formats — written by us, from real testing.</p>
     <p>If ClipsMe saves you an evening of editing, it has done its job. Questions, criticism and feature requests are genuinely welcome on the <a href="#contact">Contact page</a> — that is how most of the features above got built.</p>
     <p style="margin-top:22px"><a class="btn" href="#studio">Try the Studio — Free</a> <a class="btn ghost" href="#contact">Contact Us</a></p>
   </div>
