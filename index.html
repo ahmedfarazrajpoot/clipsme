@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <meta name="description" content="ClipsMe — AI video clipping in any browser. Upload a video or paste a YouTube link and get 10+ ready-to-post clips with captions, transcript and AI prompts.">
 <meta property="og:title" content="ClipsMe — AI Video Clipping for Every Browser">
 <meta property="og:description" content="Make 10+ ready-to-post clips from one video or YouTube link. Captions, transcript, AI prompts, custom characters. Works in Chrome, Safari, Edge and Firefox.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://clipsme.com/">
-<link rel="canonical" href="https://clipsme.com/">
+<meta property="og:url" content="https://ahmedfarazrajpoot.github.io/clipsme/">
+<meta property="og:image" content="https://ahmedfarazrajpoot.github.io/clipsme/assets/icon-512.png">
+<link rel="canonical" href="https://ahmedfarazrajpoot.github.io/clipsme/">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#070604">
 <meta name="mobile-web-app-capable" content="yes">
@@ -17,9 +18,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ClipsMe">
 <meta name="application-name" content="ClipsMe">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ClipsMe — AI Video Clipping for Every Browser">
 <meta name="twitter:description" content="Make 10+ ready-to-post clips from one video or YouTube link. Works in Chrome, Safari, Edge and Firefox — on iPhone, Android, Windows and Mac.">
+<meta name="twitter:image" content="https://ahmedfarazrajpoot.github.io/clipsme/assets/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/icon-192.png">
 <script>
@@ -39,7 +41,7 @@ window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();win
 window.addEventListener("appinstalled",function(){window.__cmInstalled=true;window.__cmBIP=null;if(typeof window.__cmBIPReady==="function")window.__cmBIPReady();});
 </script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"ClipsMe","applicationCategory":"MultimediaApplication","operatingSystem":"Any — Chrome, Safari, Microsoft Edge, Firefox on iOS, Android, Windows and macOS","browserRequirements":"Requires a modern web browser with JavaScript enabled","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"AI video clipping in any browser. Upload a video or paste a YouTube link and get up to 10 highlights with captions, transcript, AI prompts and a custom character."}</script>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"No. When you upload a video file, it is processed inside your own browser, on your own device — the file never leaves your phone or computer. YouTube, Twitch and Kick videos play through those platforms' official players. Closing the tab clears your session, so export the clips you want to keep."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Up to 10 distinct highlights per video. Each clip is at least one minute long."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"By default, uploaded video files are analysed and trimmed directly inside your own browser, and closing the tab clears your session. When the optional ClipsMe FFmpeg extractor is connected for faster 1080×1920 cutting, clips from an uploaded file under 150 MB can be sent to that extractor solely to return the trimmed MP4."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Up to 10 distinct highlights per video. Each clip is at least one minute long."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <title>ClipsMe — AI Video Clipping for Every Browser</title>
 <link rel="stylesheet" href="fonts/fonts.css">
@@ -464,7 +466,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .cmp.native .cmp-shield,.cmp.native .cmp-bigplay,.cmp.native .cmp-bar{display:none}
 .cmp-note{padding:9px 12px;font-size:.82rem;line-height:1.5;color:#d8cba0;background:linear-gradient(180deg,#1b1710,#0d0a05);border-top:1px solid rgba(212,175,55,.4)}
 .cmp-note.abs-note{position:absolute;left:0;right:0;bottom:0;z-index:9;max-height:46%;overflow:auto;background:linear-gradient(180deg,rgba(16,13,6,.92),rgba(7,6,4,.96))}
-.cmp-err{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:rgba(11,9,5,.98);color:#e8dcb2;font-size:.9rem;line-height:1.55}
+.cmp-err{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:20px;background:#0b0905;color:#e8dcb2;font-size:.9rem;line-height:1.55;overflow:auto}
 .cmp-err b{color:#f0d47a}
 .cmp-err .btn{pointer-events:auto}
 .cmp-err-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;pointer-events:auto}
@@ -893,7 +895,7 @@ input[type=color]{width:100%;height:52px;background:#0a0805;border:1px solid var
 :root{color-scheme:dark}
 .theme-btn{background:transparent;border:1px solid var(--line2);color:var(--gold2);border-radius:999px;padding:9px 16px;font-weight:800;font-size:.82rem;letter-spacing:.03em;min-height:44px;cursor:pointer;font-family:inherit;transition:all .25s}
 .theme-btn:hover{border-color:var(--gold);color:var(--gold-hi)}
-html[data-theme="light"]{--bg:#faf8f3;--bg2:#f3f1ea;--panel:#ffffff;--panel2:#f3f1ea;--ink:#1a1a1a;--muted:#4a4a45;--faint:#57564f;--line:rgba(26,26,26,.12);--line2:rgba(185,151,91,.45);--panel-grad:linear-gradient(180deg,#ffffff 0%,#ffffff 100%);--gold-btn:linear-gradient(180deg,#c9a227 0%,#b9975b 100%);--shadow-card:0 4px 16px rgba(26,26,26,.05),0 1px 3px rgba(26,26,26,.04);color-scheme:light}
+html[data-theme="light"]{--bg:#faf8f3;--bg2:#f3f1ea;--panel:#ffffff;--panel2:#f3f1ea;--ink:#1a1a1a;--muted:#383834;--faint:#45453f;--line:rgba(26,26,26,.14);--line2:rgba(156,118,52,.48);--panel-grad:linear-gradient(180deg,#ffffff 0%,#ffffff 100%);--gold-btn:linear-gradient(180deg,#c9a227 0%,#b9975b 100%);--shadow-card:0 4px 16px rgba(26,26,26,.05),0 1px 3px rgba(26,26,26,.04);color-scheme:light}
 html[data-theme="light"] body{background:#faf8f3;color:#4a4a45;line-height:1.6}
 html[data-theme="light"] .topbar{background:#faf8f3;box-shadow:0 2px 12px rgba(26,26,26,.05)}
 html[data-theme="light"] input,html[data-theme="light"] textarea,html[data-theme="light"] select{background:#ffffff!important;color:#1a1a1a!important}
@@ -914,6 +916,9 @@ html[data-theme="light"] .status{background:#f3f1ea;color:#4a4a45;border-color:#
 html[data-theme="light"] .hero-detect,html[data-theme="light"] .yt-detect{background:#ffffff}
 html[data-theme="light"] .auto-panel,html[data-theme="light"] .open-big-wrap,html[data-theme="light"] .dl-now-wrap{background:#f3f1ea;border-color:#e2dfd7}
 html[data-theme="light"] .dev-pick,html[data-theme="light"] .browser-row,html[data-theme="light"] .open-step-card{background:#ffffff;color:#1a1a1a}
+html[data-theme="light"] .ft-bar,html[data-theme="light"] #hookCtaPanel,html[data-theme="light"] .crop-calc,html[data-theme="light"] .auto-steps li,html[data-theme="light"] .bulk-row,html[data-theme="light"] .cm-step,html[data-theme="light"] .cm-adv,html[data-theme="light"] .sm-card,html[data-theme="light"] .dl-prev,html[data-theme="light"] .sm-prev,html[data-theme="light"] .pf-card,html[data-theme="light"] .nt-card,html[data-theme="light"] .nt-item,html[data-theme="light"] .te-line,html[data-theme="light"] .ss-card,html[data-theme="light"] .an-kpi,html[data-theme="light"] .an-row,html[data-theme="light"] .an-entry,html[data-theme="light"] .ag-acct,html[data-theme="light"] .ag-card,html[data-theme="light"] .vo-script-row,html[data-theme="light"] .au-row,html[data-theme="light"] .ait-card,html[data-theme="light"] .ait-cat-ic,html[data-theme="light"] .sh-card,html[data-theme="light"] .cg-step,html[data-theme="light"] .mw-mini,html[data-theme="light"] .tm-chip,html[data-theme="light"] .tm-msg.bot,html[data-theme="light"] .guide-step,html[data-theme="light"] .dl-status,html[data-theme="light"] .browser-status,html[data-theme="light"] .verdict,html[data-theme="light"] .bstat,html[data-theme="light"] .bup-row,html[data-theme="light"] .bchip,html[data-theme="light"] .blog-empty,html[data-theme="light"] .doc .tips-box,html[data-theme="light"] .ext-file,html[data-theme="light"] .gapi-stat,html[data-theme="light"] .gapi-ep,html[data-theme="light"] .vid-card,html[data-theme="light"] .search-item,html[data-theme="light"] .co-box,html[data-theme="light"] .trend-card,html[data-theme="light"] .idea-card,html[data-theme="light"] .pp-row,html[data-theme="light"] .trim-panel,html[data-theme="light"] .audit-row,html[data-theme="light"] .lib-undo,html[data-theme="light"] .auto-log,html[data-theme="light"] .vd-ad,html[data-theme="light"] .bsched,html[data-theme="light"] .mini-btn,html[data-theme="light"] .cs-table th,html[data-theme="light"] .dns-table th,html[data-theme="light"] .panel div[style*="rgba(0,0,0,.2"],html[data-theme="light"] .panel div[style*="rgba(0,0,0,.3"],html[data-theme="light"] .panel p[style*="rgba(0,0,0,.2"],html[data-theme="light"] .modal .box p[style*="rgba(0,0,0,.2"]{background:#f3f1ea!important;color:#1a1a1a;border-color:#e2dfd7}
+html[data-theme="light"] .auth-err{color:#991b1b;background:rgba(220,38,38,.08);border-color:rgba(220,38,38,.35)}
+html[data-theme="light"] .auto-tog{background:#ffffff;color:#1a1a1a;border-color:#d8d2c5}
 html[data-theme="light"] .cm-back{background:#ffffff;color:#1a1a1a;border-color:#e2dfd7}
 html[data-theme="light"] #cmPageBar{background:#f3f1ea}
 .grow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:8px}
@@ -949,7 +954,7 @@ html[data-theme="light"] .mobile-nav{background:linear-gradient(180deg,rgba(255,
 body{padding-bottom:96px}
 .mobile-nav{transition:transform .38s var(--cap-ease),opacity .3s ease}
 .mobile-nav.mn-hidden{transform:translateY(115%);opacity:0;pointer-events:none}
-.mn-close{position:static;flex:none;width:36px;height:36px;min-height:36px;margin-left:4px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.95rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25)}
+.mn-close{position:static;flex:none;width:44px;height:44px;min-height:44px;margin-left:4px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.95rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25)}
 .mn-close:hover{color:#fcf6ba;border-color:#f0d47a}
 .mn-close:active{transform:scale(.94)}
 body.mn-nav-hidden{padding-bottom:28px}
@@ -960,10 +965,10 @@ body.mn-nav-hidden{padding-bottom:28px}
 .topbar-in{padding:6px 0;gap:6px 8px}
 .brand{font-size:1.1rem;letter-spacing:.14em}
 .header-actions{gap:5px;flex-wrap:wrap}
-.open-browser-btn,.download-top-btn,.theme-btn,.user-logout{padding:6px 10px;font-size:.73rem;min-height:36px}
+.open-browser-btn,.download-top-btn,.theme-btn,.user-logout{padding:8px 11px;font-size:.73rem;min-height:44px}
 .menubar{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px;gap:2px;border-radius:999px}
 .menubar::-webkit-scrollbar{display:none}
-.menu-btn,.menu-link{padding:7px 10px;font-size:.68rem;letter-spacing:.07em;min-height:36px;white-space:nowrap}
+.menu-btn,.menu-link{padding:8px 11px;font-size:.68rem;letter-spacing:.07em;min-height:44px;white-space:nowrap}
 main [id]{scroll-margin-top:138px}
 .hero-clip{margin:0 0 16px}
 .hero-clip-note{font-size:.85rem;margin:8px 0 0}
@@ -1894,6 +1899,11 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <button class="btn small ghost" id="ownerAiKeyClear" type="button">Clear AI Keys</button>
       <span id="ownerAiKeyMsg" style="color:var(--muted);font-size:.84rem"></span>
     </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,175,55,.16)">
+      <input type="password" id="ownerAdminTokenInput" placeholder="Owner Server Token (optional — matches Render CLIPSME_OWNER_TOKEN)" style="flex:1;min-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem" aria-label="Owner server token" autocomplete="off">
+      <button class="btn small ghost" id="ownerAdminTokenClear" type="button">Clear Token</button>
+      <span id="ownerAdminTokenMsg" style="color:var(--muted);font-size:.84rem"></span>
+    </div>
   </div>
   <div class="status" id="dlAllStatus" hidden></div>
   <div id="libSuggest"></div>
@@ -1945,7 +1955,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 </div></section>
 
 <section id="post"><div class="wrap">
-  <div class="sec-head"><h2>Post Planner</h2><p>One click turns your Clip Library into a posting plan — a date and time for every clip, a calendar file, and a Post button on each row.</p></div>
+  <div class="sec-head"><h2>Post Planner</h2><p>One click turns your Clip Library into a posting plan — a date and time for every clip, a calendar file, and a Post button on each row. <span style="color:var(--faint)">(Local browser mode — exports an offline <code>.ics</code> calendar and opens each platform's upload page.)</span></p></div>
   <!-- POST PLANNER — clean & one-click: pick a date, one button builds the plan + calendar -->
   <div class="panel">
     <div class="pp-controls">
@@ -1965,7 +1975,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 </div></section>
 
 <section id="watch"><div class="wrap">
-  <div class="sec-head"><h2>Channel Watch — Never Miss a New Upload</h2><p>Check a channel for a new upload and load it straight into the Studio.</p></div>
+  <div class="sec-head"><h2>Channel Watch — Never Miss a New Upload</h2><p>Check a channel for a new upload and load it straight into the Studio. <span style="color:var(--faint)">(Requires optional YouTube Data API key.)</span></p></div>
   <!-- CHANNEL WATCH — automation check -->
   <div class="panel" style="margin-top:22px">
     <h3 style="margin:0 0 4px;color:var(--gold2)">Channel Watch — Never Miss a New Upload</h3>
@@ -3087,7 +3097,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 #voText[dir="rtl"]{text-align:right}
 </style>
 <section id="voiceover"><div class="wrap">
-  <div class="sec-head"><h2>AI Voiceover &amp; Dubbing — Give Every Clip a Voice</h2><p>Pick any clip from your library, write or translate its lines, and hear it dubbed in <b style="color:var(--gold2)">English, اردو Urdu, Roman Urdu or हिन्दी Hindi</b> — spoken live by your own device's real text-to-speech voices, the same voices your phone or computer already uses. For clips made from an uploaded file, the dub plays <b style="color:var(--gold2)">in sync over the muted clip</b> in the Studio player. Every clip also gets a downloadable dub script, so you can record the same lines in any editor.</p></div>
+  <div class="sec-head"><h2>AI Voiceover &amp; Dubbing — Give Every Clip a Voice</h2><p>Pick any clip from your library, write or translate its lines, and hear it dubbed in <b style="color:var(--gold2)">English, اردو Urdu, Roman Urdu or हिन्दी Hindi</b> — spoken live by your own device's real text-to-speech voices, the same voices your phone or computer already uses. For clips made from an uploaded file, the dub plays <b style="color:var(--gold2)">in sync over the muted clip</b> in the Studio player. Every clip also gets a downloadable dub script, so you can record the same lines in any editor. <span style="color:var(--faint)">(Local browser mode — uses your device's built-in SpeechSynthesis voices.)</span></p></div>
   <div class="panel">
     <label class="flabel" for="voClip" style="margin-top:0">1 · Choose a clip to dub</label>
     <select id="voClip" disabled><option value="">No clips yet — create clips in the Studio first</option></select>
@@ -3187,7 +3197,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <label class="flabel">Master prompt</label>
     <div class="promptbox" id="masterPrompt">Press “Generate Prompts” after loading a video. Your master prompt will appear here.</div>
     <div id="clipPrompts" style="margin-top:14px;display:grid;gap:12px"></div>
-    <div class="status" id="aiStatus"><b>ClipsMe AI Video</b> — prompts are generated right here in this page, ready to paste into the ClipsMe AI Video generator in your plan or any AI video tool you use. Prompts include your active character automatically when “Add my character” is on.</div>
+    <div class="status" id="aiStatus"><b>ClipsMe AI Video Prompts</b> — <span style="color:var(--faint)">(Local template + transcript engine; optional API key enables LLM clip picking in Studio.)</span> Prompts are generated right here in this page, ready to paste into any AI video tool you use, with your active character included automatically when “Add my character” is on.</div>
   </div>
 </div></section>
 
@@ -4921,7 +4931,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
   ClipsMe — AI video clipping for every browser. Clips are made on your device; exports download as video files to your gallery or Downloads folder. YouTube™ videos play through ClipsMe's shielded in-page player; clips from uploaded files export directly as your own video files.
 </div></footer>
 
-<div class="modal" id="playModal" role="dialog" aria-label="Clip player">
+<div class="modal" id="playModal" role="dialog" aria-modal="true" aria-label="Clip player">
   <div class="box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <b id="modalTitle" style="color:var(--gold2)">Clip</b>
@@ -4932,7 +4942,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
   </div>
 </div>
 
-<div class="modal" id="browserModal" role="dialog" aria-label="Open ClipsMe in your browser">
+<div class="modal" id="browserModal" role="dialog" aria-modal="true" aria-label="Open ClipsMe in your browser">
   <div class="box" style="width:min(560px,100%)">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
       <b style="color:var(--gold2)">Open ClipsMe in Your Browser</b>
@@ -4958,7 +4968,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
   </div>
 </div>
 
-<div class="modal" id="dlWizard" role="dialog" aria-label="Download ClipsMe — step by step">
+<div class="modal" id="dlWizard" role="dialog" aria-modal="true" aria-label="Download ClipsMe — step by step">
   <div class="box wiz-box">
     <div class="wiz-head">
       <b>Download ClipsMe</b>
@@ -5028,7 +5038,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
   </div>
 </div>
 
-<div class="modal" id="authModal" role="dialog" aria-label="Sign up or log in to ClipsMe">
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="Sign up or log in to ClipsMe">
   <div class="box auth-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
       <b style="color:var(--gold2)">Your ClipsMe Account</b>
@@ -5264,7 +5274,8 @@ function loadFile(f){
   /* Revoke the previous file's URL only when no library clip still points
      at it — bulk batches keep earlier videos' clips playable/exportable. */
   if(state.fileUrl&&!state.clips.some(function(c){return c.fileUrl===state.fileUrl}))URL.revokeObjectURL(state.fileUrl);
-  state.fileUrl=URL.createObjectURL(f);state.fileName=f.name;state.source="file";
+  state.fileUrl=URL.createObjectURL(f);state.fileName=f.name;state.source="file";state.fileSize=f.size||0;
+  if((f.size||0)>=80*1024*1024)cmLargeFiles.add(state.fileUrl);
   state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
   var v=$("player");var pw=v.closest?v.closest(".plyr"):null;if(pw)pw.style.display="";else v.style.display="block";$("ytHolder").style.display="none";v.src=state.fileUrl;var peF=$("playerEmpty");if(peF)peF.style.display="none";
   v.onloadedmetadata=function(){state.duration=v.duration;setStatus("<b>"+escapeHtml(f.name)+"</b> loaded — <b>new file detected fresh</b>: its own length is "+fmt(v.duration)+". Analysing it now (silence, scenes, faces) — press <b>Find Highlights</b> any time and a fresh set of clips is made from THIS file.");toast("Video loaded: "+fmt(v.duration));showCaptionPreview()};
@@ -6337,6 +6348,7 @@ function hashtagsFor(c){
 var cmLinkFiles={};
 var cmLinkBlobs={};
 var cmOriginalFiles=new Set();
+var cmLargeFiles=new Set();
 /* This separate action is only offered after a failed download. It keeps
    edits and timestamps in place, without opening a fresh Studio session. */
 function cmOfferOriginal(box,ytId,clips,ready){
@@ -6601,7 +6613,7 @@ function renderClips(){
       var nt=tp.querySelector(".edit-title").value.trim();if(nt){c.hookTitle=nt;c.title="Clip "+c.n+" — "+nt}
       var nc=tp.querySelector(".edit-cap").value.trim();if(nc)c.caption=nc;
       var nTpl=tp.querySelector(".edit-captpl").value;if(nTpl)c.capTpl=nTpl;
-      var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio)c.ratio=nRatio;
+      var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio){c.ratio=nRatio;var edMode=c.cropMode||cmCropMode||"centre";var edFx=edMode==="left"?0:(edMode==="face"||edMode==="motion")?(c.focusX!=null?c.focusX:0.5):0.5;c.crop=cmCrop916(cmLastSrc.w,cmLastSrc.h,edFx,edMode);if(c.split)c.splitCrop=cmSplit916(cmLastSrc.w,cmLastSrc.h,edFx,edMode)}
       if(c.peak!=null&&(c.peak<c.start||c.peak>=c.end)){c.score=null;c.why="Edited range";delete c.peak}
       renderClips();genPrompts(true);
       toast("Clip "+c.n+" edited — "+fmt(c.start)+" → "+fmt(c.end)+", title & caption saved.");
@@ -6785,7 +6797,7 @@ var trTranslated=[];
 
 /* ---------- play ---------- */
 var modalTimer=null;
-function openModal(title,note){$("modalTitle").textContent=title;$("modalNote").textContent=note||"";/* Every open starts from an EMPTY body — navigating Prev / Next used to append a fresh player + nav row on top of the previous clip's, stacking panels in the one dialog. */$("modalBody").innerHTML="";if(modalTimer){clearInterval(modalTimer);modalTimer=null}$("playModal").classList.add("open")}
+function openModal(title,note){window.__cmPlayPrevFocus=document.activeElement;$("modalTitle").textContent=title;$("modalNote").textContent=note||"";/* Every open starts from an EMPTY body — navigating Prev / Next used to append a fresh player + nav row on top of the previous clip's, stacking panels in the one dialog. */$("modalBody").innerHTML="";if(modalTimer){clearInterval(modalTimer);modalTimer=null}$("playModal").classList.add("open");setTimeout(function(){var mc=$("modalClose");if(mc)mc.focus()},40)}
 /* Portrait conversion for the in-page player: the crop frame is a true 9:16
    (or 1:1) box, and the video / YouTube iframe inside it is scaled to cover
    that box — so a landscape 16:9 video is center-cropped into portrait,
@@ -6800,9 +6812,10 @@ function cropIframe(ev,ratio,fx){
   if(ratio!=="9:16"&&ratio!=="1:1")return;
   try{var ifr=ev.target.getIframe();var A=ratio==="9:16"?(9/16):1;var Wp=Math.round((16/9)/A*100);var f=(typeof fx==="number"&&isFinite(fx))?fx:0.5;ifr.style.cssText="position:absolute;top:0;height:100%;width:"+Wp+"%;left:"+(50-f*Wp)+"%;border:0"}catch(e){}
 }
-function closeModal(){$("playModal").classList.remove("open");$("modalBody").innerHTML="";if(modalTimer){clearInterval(modalTimer);modalTimer=null}if(state.ytPlayer&&state.ytReady){try{state.ytPlayer.pauseVideo()}catch(e){}}}
+function closeModal(){$("playModal").classList.remove("open");$("modalBody").innerHTML="";if(modalTimer){clearInterval(modalTimer);modalTimer=null}if(state.ytPlayer&&state.ytReady){try{state.ytPlayer.pauseVideo()}catch(e){}}if(window.__cmPlayPrevFocus&&window.__cmPlayPrevFocus.focus)try{window.__cmPlayPrevFocus.focus()}catch(e){}window.__cmPlayPrevFocus=null}
 $("modalClose").addEventListener("click",closeModal);
 $("playModal").addEventListener("click",function(e){if(e.target===this)closeModal()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&$("playModal").classList.contains("open"))closeModal()});
 /* ---------- ClipsMe Player — YouTube via the OFFICIAL IFrame player ----------
    Why this transport (the black-screen fix): the previous player drove a
    plain embed iframe with hand-rolled postMessage strings. That channel
@@ -7462,7 +7475,7 @@ function exportFileClip(c,btn,onDone){
   var notified=false;
   function notify(ok,msg){if(notified)return;notified=true;if(typeof onDone==="function")try{onDone(ok,msg||"")}catch(e){}}
   var srcUrl=c.fileUrl||state.fileUrl;
-  var original=cmOriginalFiles.has(srcUrl);
+  var streamAudio=cmOriginalFiles.has(srcUrl)||cmLargeFiles.has(srcUrl);
   if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");notify(false,"source video missing");return}
   if(!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmServerClipFile&&window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip){
     var oldTxt0=btn.textContent;btn.disabled=true;btn.textContent="FFmpeg Cut…";
@@ -7535,10 +7548,10 @@ function exportFileClip(c,btn,onDone){
       try{stream=canvas.captureStream(30)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
       v.muted=true;
       try{
-        if(ac&&ac.state==="running"&&(decodedAudio||original)){
+        if(ac&&ac.state==="running"&&(decodedAudio||streamAudio)){
           mix=ac.createMediaStreamDestination();
-          if(original){
-            /* Stream just the selected section of long original files. */
+          if(streamAudio){
+            /* Stream just the selected section of large/original files without full-buffer decode. */
             audioSrcNode=ac.createMediaElementSource(v);
             audioSrcNode.connect(mix);
             v.muted=false;
@@ -7587,9 +7600,11 @@ function exportFileClip(c,btn,onDone){
       else if(window.AudioContext||window.webkitAudioContext){ac=new (window.AudioContext||window.webkitAudioContext)();ownAc=true}
       var resP=(ac&&ac.state==="suspended"&&ac.resume)?ac.resume().catch(function(){}):Promise.resolve();
       resP.then(function(){
-        if(original||!ac||ac.state!=="running"||!ac.decodeAudioData){finishAc();return}
+        if(streamAudio||!ac||ac.state!=="running"||!ac.decodeAudioData){finishAc();return}
+        window.__cmDecodedAudioCache=window.__cmDecodedAudioCache||{};
+        if(window.__cmDecodedAudioCache[srcUrl]){decodedAudio=window.__cmDecodedAudioCache[srcUrl];finishAc();return}
         var abP=c.__rawMp4Blob?c.__rawMp4Blob.arrayBuffer():fetch(srcUrl).then(function(r){return r.arrayBuffer()});
-        abP.then(function(ab){return ac.decodeAudioData(ab)}).then(function(buf){decodedAudio=buf;finishAc()}).catch(finishAc);
+        abP.then(function(ab){return ac.decodeAudioData(ab)}).then(function(buf){window.__cmDecodedAudioCache[srcUrl]=buf;decodedAudio=buf;finishAc()}).catch(finishAc);
       }).catch(finishAc);
     }catch(e){finishAc()}
   })();
@@ -7790,8 +7805,8 @@ window.__cmFixWebmDuration=fixWebmDuration;
    they tested the tab-sharing picker that no longer exists. */
 $("exportAll").addEventListener("click",function(){
   if(state.source!=="file"||!state.clips.length)return;
-  toast("Exporting all clips one by one — each file downloads to your device.");
-  var i=0;function next(){if(i>=state.clips.length){toast("All clips exported to your Gallery / Downloads.");return}var c=state.clips[i++];var dummy=document.createElement("button");exportFileClip(c,dummy);setTimeout(next,(c.end-c.start)*1000+1200)}next();
+  toast("Exporting all clips sequentially — each MP4 downloads to your device.");
+  var i=0;function next(){if(i>=state.clips.length){toast("All clips exported to your Gallery / Downloads.");return}var c=state.clips[i++];var dummy=document.createElement("button");exportFileClip(c,dummy,function(){setTimeout(next,350)})}next();
 });
 
 /* ---------- DOWNLOAD ALL CLIPS — one click in the Library ----------
@@ -7973,6 +7988,26 @@ var dlAllBusy=false;
   var ckText=$("ownerCookiesText"),ckFile=$("ownerCookiesFile"),ckSave=$("ownerCookiesSave"),ckClear=$("ownerCookiesClear"),ckMsg=$("ownerCookiesMsg");
   var pxInput=$("ownerProxyInput"),pxSave=$("ownerProxySave"),pxClear=$("ownerProxyClear"),pxMsg=$("ownerProxyMsg");
   var aiProv=$("ownerAiProvider"),aiInp=$("ownerAiKeyInput"),aiSave=$("ownerAiKeySave"),aiClr=$("ownerAiKeyClear"),aiMsg=$("ownerAiKeyMsg");
+  var owTok=$("ownerAdminTokenInput"),owTokClr=$("ownerAdminTokenClear"),owTokMsg=$("ownerAdminTokenMsg");
+  function ownerReqHeaders(){
+    var h={"Content-Type":"application/json"};
+    var t="";try{t=(owTok&&owTok.value?owTok.value:sessionStorage.getItem("cmOwnerToken")||"").trim()}catch(e){t=(owTok&&owTok.value||"").trim()}
+    if(t)h["X-ClipsMe-Owner-Token"]=t;
+    return h;
+  }
+  if(owTok){
+    try{var savedTok=sessionStorage.getItem("cmOwnerToken")||"";if(savedTok)owTok.value=savedTok}catch(e){}
+    owTok.addEventListener("input",function(){
+      var v=(owTok.value||"").trim();
+      try{if(v)sessionStorage.setItem("cmOwnerToken",v);else sessionStorage.removeItem("cmOwnerToken")}catch(e){}
+      if(owTokMsg)owTokMsg.textContent=v?"Token held for this session ✓":"";
+    });
+  }
+  if(owTokClr)owTokClr.addEventListener("click",function(){
+    if(owTok)owTok.value="";
+    try{sessionStorage.removeItem("cmOwnerToken")}catch(e){}
+    if(owTokMsg)owTokMsg.textContent="Session token cleared.";
+  });
   var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
   window.__cmUploadVideoInstead=function(){
     var tu=$("tab-upload");if(tu)tu.click();
@@ -7989,7 +8024,7 @@ var dlAllBusy=false;
       if(!window.__cmUploadPromises)window.__cmUploadPromises={};
       if(window.__cmUploadPromises[srcUrl])return window.__cmUploadPromises[srcUrl];
       window.__cmUploadPromises[srcUrl]=fetch(srcUrl).then(function(r){return r.blob()}).then(function(blob){
-        if(!blob||blob.size>50*1024*1024)throw new Error("file over 50MB");
+        if(!blob||blob.size>150*1024*1024)throw new Error("file over 150MB");
         return fetch(target+"/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:blob});
       }).then(function(r){return r.json()}).then(function(j){
         if(!j||!j.ok||!j.file)throw new Error((j&&j.error)||"upload failed");
@@ -8228,7 +8263,7 @@ var dlAllBusy=false;
   function postCookies(payload,okMsg){
     var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
     if(ckMsg)ckMsg.textContent="Saving to "+target+"…";
-    fetch(target+"/cookies",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    fetch(target+"/cookies",{method:"POST",headers:ownerReqHeaders(),body:JSON.stringify(payload)})
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
       .then(function(res){
         if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
@@ -8252,7 +8287,7 @@ var dlAllBusy=false;
   function postProxy(payload,okMsg){
     var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
     if(pxMsg)pxMsg.textContent="Saving proxy to "+target+"…";
-    fetch(target+"/proxy",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    fetch(target+"/proxy",{method:"POST",headers:ownerReqHeaders(),body:JSON.stringify(payload)})
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
       .then(function(res){
         if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
@@ -8275,7 +8310,7 @@ var dlAllBusy=false;
   function postAiKeys(payload,okMsg){
     var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
     if(aiMsg)aiMsg.textContent="Saving AI key to "+target+"…";
-    fetch(target+"/ai-keys",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)})
+    fetch(target+"/ai-keys",{method:"POST",headers:ownerReqHeaders(),body:JSON.stringify(payload)})
       .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
       .then(function(res){
         if(!res.ok||!res.j||!res.j.ok)throw new Error((res.j&&res.j.error)||"server error");
@@ -11718,8 +11753,8 @@ try{
 var EXT_VERSION="1.0.1";
 var LIVE_APP_URL=(typeof location!=="undefined"&&/^https?:$/i.test(location.protocol)&&!/^(127\.0\.0\.1|localhost)$/i.test(location.hostname))?(location.origin+location.pathname.replace(/[^/]*$/,"")):"https://ahmedfarazrajpoot.github.io/clipsme/";
 var POPUP_HTML="<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<style>\nbody{margin:0;width:320px;background:#0c0a06;color:#f7f1de;font-family:Arial,sans-serif;padding:16px}\nh1{font-size:17px;margin:0 0 4px;color:#f0d47a;letter-spacing:.14em}\np{font-size:12.5px;color:#c3b995;line-height:1.5;margin:6px 0}\n.url{background:#000;border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:8px 10px;font-size:11.5px;word-break:break-all;color:#f7f1de;min-height:16px}\nbutton{display:block;width:100%;margin-top:10px;padding:11px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13.5px;cursor:pointer}\nbutton.ghost{background:transparent;color:#f0d47a;border-color:rgba(212,175,55,.5)}\nbutton:disabled{opacity:.45;cursor:default}\n#msg{font-size:12px;color:#7fc97f;min-height:16px;margin-top:8px}\n</style>\n</head>\n<body>\n<h1>CLIPSME</h1>\n<p id=\"tabTitle\">Reading the current tab…</p>\n<div class=\"url\" id=\"tabUrl\"></div>\n<button id=\"clipBtn\" type=\"button\">✂ Clip this video in ClipsMe</button>\n<button id=\"openBtn\" type=\"button\" class=\"ghost\">Open ClipsMe</button>\n<p id=\"msg\"></p>\n<p>Works on YouTube, Twitch and Kick video pages. ClipsMe opens with the link already filled in — press Load there and your clips are made.</p>\n<script src=\"popup.js\"><\/script>\n</body>\n</html>\n";
-var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction isVideoPage(url) {\n  if (!url) return false;\n  return /youtube\\.com\\/(watch|shorts\\/|live\\/)/.test(url) ||\n         /twitch\\.tv\\/videos\\//.test(url) ||\n         /kick\\.com\\/(video\\/|.*\\/videos\\/)/.test(url);\n}\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!currentUrl) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
-var CONTENT_JS="\"use strict\";\n/* ClipsMe content script — adds a gold \"Clip with ClipsMe\" button under\n   the title on YouTube watch pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction clipsmeAddButton() {\n  var canon = document.querySelector(\"link[rel=canonical]\");\n  if (!canon || canon.href.indexOf(\"/watch?v=\") < 0) return;\n  if (document.getElementById(\"clipsme-clip-btn\")) return;\n  var host = document.querySelector(\"ytd-watch-metadata #title\") ||\n             document.querySelector(\"#above-the-fold #title\");\n  if (!host) return;\n  var b = document.createElement(\"button\");\n  b.id = \"clipsme-clip-btn\";\n  b.type = \"button\";\n  b.textContent = \"✂ Clip with ClipsMe\";\n  b.style.cssText = \"margin:10px 0;padding:9px 18px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit\";\n  b.addEventListener(\"click\", function () {\n    var cl = document.querySelector(\"link[rel=canonical]\");\n    if (!cl) return;\n    window.open(APP_URL + \"?clip=\" + encodeURIComponent(cl.href) + \"#studio\", \"_blank\");\n  });\n  host.appendChild(b);\n}\nclipsmeAddButton();\nsetInterval(clipsmeAddButton, 1500);\n";
+var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction isVideoPage(url) {\n  if (!url) return false;\n  return /youtube\\.com\\/(watch|shorts\\/|live\\/)/.test(url) ||\n         /twitch\\.tv\\/videos\\//.test(url) ||\n         /kick\\.com\\/(video\\/|.*\\/videos\\/)/.test(url);\n}\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!isVideoPage(currentUrl)) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
+var CONTENT_JS="\"use strict\";\n/* ClipsMe content script — adds a gold \"Clip with ClipsMe\" button under\n   the title on YouTube watch pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction clipsmeAddButton() {\n  var canon = document.querySelector(\"link[rel=canonical]\");\n  if (!canon || canon.href.indexOf(\"/watch?v=\") < 0) return;\n  if (document.getElementById(\"clipsme-clip-btn\")) return;\n  var host = document.querySelector(\"ytd-watch-metadata #title\") ||\n             document.querySelector(\"#above-the-fold #title\");\n  if (!host) return;\n  var b = document.createElement(\"button\");\n  b.id = \"clipsme-clip-btn\";\n  b.type = \"button\";\n  b.textContent = \"✂ Clip with ClipsMe\";\n  b.style.cssText = \"margin:10px 0;padding:9px 18px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit\";\n  b.addEventListener(\"click\", function () {\n    var cl = document.querySelector(\"link[rel=canonical]\");\n    if (!cl) return;\n    window.open(APP_URL + \"?clip=\" + encodeURIComponent(cl.href) + \"#studio\", \"_blank\", \"noopener\");\n  });\n  host.appendChild(b);\n}\nclipsmeAddButton();\nsetInterval(clipsmeAddButton, 1500);\n";
 var BG_JS="\"use strict\";\n/* ClipsMe background service worker — the right-click menu on video pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nchrome.runtime.onInstalled.addListener(function () {\n  chrome.contextMenus.create({\n    id: \"clipsme-clip\",\n    title: \"Clip this video with ClipsMe\",\n    contexts: [\"page\"],\n    documentUrlPatterns: [\"*://*.youtube.com/*\", \"*://*.twitch.tv/*\", \"*://*.kick.com/*\"]\n  });\n});\nchrome.contextMenus.onClicked.addListener(function (info, tab) {\n  if (info.menuItemId === \"clipsme-clip\" && tab && tab.url) {\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(tab.url) + \"#studio\" });\n  }\n});\n";
 var README_TXT="ClipsMe Chrome Extension — v"+EXT_VERSION+"\n================================================\n\nWHAT IT DOES\n- Adds a gold \"Clip with ClipsMe\" button under the title on YouTube watch pages.\n- Toolbar popup: shows the tab you are on and sends its link to ClipsMe in one click.\n- Right-click menu on YouTube, Twitch and Kick: \"Clip this video with ClipsMe\".\n- ClipsMe opens with the video link already filled in.\n\nINSTALL (one tap + Chrome's one confirmation, about 30 seconds)\n1. On the ClipsMe Extension page, tap INSTALL EXTENSION — a signed file named clipsme-extension.crx downloads. No unzip, no folder.\n2. Open chrome://extensions (Edge: edge://extensions), drag the downloaded file onto that page, and tap \"Add extension\" when Chrome asks.\nThat's all — no Developer mode, no folder picking, no pin required. The gold \"Clip with ClipsMe\" button appears on YouTube watch pages by itself; the popup lives in the puzzle-piece menu.\n\nPERMISSIONS (exactly these, nothing more)\n- tabs: read the current tab's address; open ClipsMe in a new tab.\n- contextMenus: the right-click item.\n- youtube.com / twitch.tv / kick.com pages: add the button and menu there.\nNo data is collected and nothing is tracked.\n\nSETTING — YOUR CLIPSME ADDRESS\nThe extension opens "+LIVE_APP_URL+"\nIf your ClipsMe site lives at another address, change the APP_URL line at the\ntop of popup.js, background.js and content.js, then press Reload on the\nextensions page.\n";
 function extManifest(withIcons){
@@ -13059,9 +13094,12 @@ function brandLine(){var b=window.__cmBrand;if(b&&(b.handle||b.name))return "\nB
 var BK={name:"",handle:"",tagline:"",cta:"",c1:"#d4af37",c2:"#f0d47a",bg:"#12100a",font:"manrope",cap:"goldbox",wm:"br",wmOn:true,logo:""};
 var BKFONTS={cinzel:"'Cinzel',serif",playfair:"'Playfair Display',serif",manrope:"'Manrope',sans-serif",georgia:"Georgia,'Times New Roman',serif",heavy:"'Arial Black','Manrope',sans-serif"};
 function bkInitials(n){var p=(n||"").trim().split(/\s+/).filter(Boolean);if(!p.length)return "?";return (p[0].charAt(0)+(p.length>1?p[1].charAt(0):"")).toUpperCase()}
+function bkSafeHex(v,fb){return /^#[0-9a-f]{3,8}$/i.test(String(v||"").trim())?String(v).trim():fb}
+function bkSafeLogo(v){return /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(String(v||"").trim())?String(v).trim():""}
 function bkRead(){
   BK.name=($("bkName").value||"").trim();BK.handle=($("bkHandle").value||"").trim();BK.tagline=($("bkTagline").value||"").trim();BK.cta=($("bkCta").value||"").trim();
-  BK.c1=$("bkColor1").value;BK.c2=$("bkColor2").value;BK.bg=$("bkColorBg").value;
+  BK.c1=bkSafeHex($("bkColor1").value,"#d4af37");BK.c2=bkSafeHex($("bkColor2").value,"#f0d47a");BK.bg=bkSafeHex($("bkColorBg").value,"#12100a");
+  BK.logo=bkSafeLogo(BK.logo);
   BK.font=$("bkFont").value;BK.cap=$("bkCapStyle").value;BK.wm=$("bkWmPos").value;BK.wmOn=$("bkWmOn").checked;
   window.__cmBrand={name:BK.name,handle:BK.handle,tagline:BK.tagline,cta:BK.cta,c1:BK.c1,c2:BK.c2,bg:BK.bg,font:BK.font,cap:BK.cap,wm:BK.wm,wmOn:BK.wmOn,logo:BK.logo};
 }
@@ -13100,7 +13138,11 @@ if($("bkName")){
   bkSyncPair("bkColor1","bkColor1Hex");bkSyncPair("bkColor2","bkColor2Hex");bkSyncPair("bkColorBg","bkColorBgHex");
   $("bkLogo").addEventListener("change",function(){
     var f=this.files&&this.files[0];if(!f)return;
-    var r=new FileReader();r.onload=function(){BK.logo=String(r.result||"");bkRender();$("bkStatus").innerHTML="<b>Logo loaded.</b> It is in the preview now and will be drawn into the Logo PNG download. The file never left your device."};r.readAsDataURL(f);
+    var r=new FileReader();r.onload=function(){
+      var safe=bkSafeLogo(r.result);
+      if(!safe){$("bkStatus").innerHTML="<b>Unsupported logo format.</b> Choose a PNG, JPG, WEBP or GIF image.";return}
+      BK.logo=safe;bkRender();$("bkStatus").innerHTML="<b>Logo loaded.</b> It is in the preview now and will be drawn into the Logo PNG download. The file never left your device.";
+    };r.readAsDataURL(f);
   });
   $("bkApply").addEventListener("click",function(){
     bkRender();
@@ -13112,7 +13154,10 @@ if($("bkName")){
     if(BK.wm==="tr"){chip.style.top="10px";chip.style.right="10px"}else if(BK.wm==="bl"){chip.style.bottom="10px";chip.style.left="10px"}else{chip.style.bottom="10px";chip.style.right="10px"}
     chip.style.background="linear-gradient(180deg,rgba(20,16,7,.92),rgba(8,6,3,.94))";
     chip.style.border="1px solid "+BK.c1;chip.style.color=BK.c2;
-    chip.innerHTML=(BK.logo?"<img src='"+BK.logo+"' alt=''>":"<span class='bc-mono' style='background:linear-gradient(135deg,"+BK.c2+","+BK.c1+");color:#171204'>"+E(bkInitials(BK.name))+"</span>")+"<span>"+E(BK.handle||BK.name||"Your Brand")+"</span>";
+    chip.textContent="";
+    if(BK.logo){var li=document.createElement("img");li.src=BK.logo;li.alt="";chip.appendChild(li)}
+    else{var ms=document.createElement("span");ms.className="bc-mono";ms.style.background="linear-gradient(135deg,"+BK.c2+","+BK.c1+")";ms.style.color="#171204";ms.textContent=bkInitials(BK.name);chip.appendChild(ms)}
+    var nm=document.createElement("span");nm.textContent=BK.handle||BK.name||"Your Brand";chip.appendChild(nm);
     chip.style.display=BK.wmOn?"flex":"none";
     st.innerHTML="<b>Brand applied.</b> Your watermark is now riding on the <a href='#studio'>Studio</a> preview player ("+(BK.wmOn?"visible":"hidden — watermark is switched off in your kit")+"), and your handle + CTA are being added to Trending idea packs and this section's downloads. Exported video files keep the Studio's caption templates — recreate the full look in any editor with the kit file below.";
     T("Brand applied to the Studio preview.");
@@ -13422,7 +13467,7 @@ renderAuth();
      ☰ Menu pill at the top-right brings the bar back. Session-only state. -->
 <style>
 .menubar.cap-hidden{display:none}
-.cap-close{position:relative;top:auto;left:auto;flex:none;align-self:center;width:34px;height:34px;min-height:34px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.92rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25);z-index:3}
+.cap-close{position:relative;top:auto;left:auto;flex:none;align-self:center;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.95rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25);z-index:3}
 .cap-close:hover{color:#fcf6ba;border-color:#f0d47a}
 .cap-close:active{transform:scale(.94)}
 .cap-open{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:90;align-items:center;gap:7px;background:var(--gold-btn);color:#1a1405;border:1px solid #f6e08a;border-radius:999px;padding:11px 19px;font-weight:800;font-size:.9rem;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(0,0,0,.5),0 8px 20px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.55)}

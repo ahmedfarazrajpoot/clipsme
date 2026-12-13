@@ -35,6 +35,14 @@ YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
 LAST_DOWNLOAD_STATUS = "—"
 ALLOWED_YT_ENDPOINTS = {"videos", "channels", "playlistItems", "search"}
+ALLOWED_HOSTS = {
+    "www.youtube.com", "youtube.com", "youtu.be", "m.youtube.com",
+    "www.tiktok.com", "tiktok.com", "vm.tiktok.com",
+    "www.instagram.com", "instagram.com",
+    "www.facebook.com", "facebook.com", "fb.watch",
+    "x.com", "twitter.com", "www.twitch.tv", "twitch.tv",
+    "vimeo.com", "www.vimeo.com",
+}
 
 _rate_buckets = defaultdict(list)
 
@@ -92,9 +100,72 @@ def _clip_filter(ratio, fx):
 def _valid_http_url(u: str) -> bool:
     try:
         parsed = urlparse(u)
-        return parsed.scheme in ("http", "https") and bool(parsed.netloc)
+        return parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in ALLOWED_HOSTS
     except Exception:
         return False
+
+
+def _safe_content_length(headers, max_bytes: int):
+    raw = str(headers.get("Content-Length") or "0").strip()
+    if not raw.isdigit():
+        return None
+    val = int(raw)
+    return val if 0 < val <= max_bytes else None
+
+
+def _looks_like_video_file(path: str) -> bool:
+    try:
+        with open(path, "rb") as f:
+            head = f.read(64)
+    except OSError:
+        return False
+    if len(head) < 12:
+        return False
+    if head[4:8] == b"ftyp" or head[:4] in (b"\x1a\x45\xdf\xa3", b"RIFF", b"OggS", b"\x30\x26\xb2\x75"):
+        return True
+    if head[:3] == b"FLV" or (head[0] == 0x47 and len(head) >= 188):
+        return True
+    ffmpeg = _ffmpeg_bin()
+    if ffmpeg:
+        try:
+            r = subprocess.run([ffmpeg, "-v", "error", "-i", path], capture_output=True, text=True, timeout=6)
+            if "Video:" in (r.stderr or "") or "Audio:" in (r.stderr or ""):
+                return True
+        except Exception:
+            pass
+    return False
+
+
+def _prune_upload_dir(up_dir: str, max_mb: int = 1024):
+    now = time.time()
+    try:
+        entries = []
+        for f in os.listdir(up_dir):
+            p = os.path.join(up_dir, f)
+            try:
+                st = os.stat(p)
+            except OSError:
+                continue
+            if os.path.isfile(p):
+                if f.endswith(".tmp") and now - st.st_mtime > 1800:
+                    try:
+                        os.remove(p)
+                    except OSError:
+                        pass
+                else:
+                    entries.append((p, st.st_mtime, st.st_size))
+    except FileNotFoundError:
+        return
+    total = sum(sz for _, _, sz in entries)
+    limit = max_mb * 1024 * 1024
+    for p, _, sz in sorted(entries, key=lambda x: x[1]):
+        if total <= limit:
+            break
+        try:
+            os.remove(p)
+            total -= sz
+        except OSError:
+            pass
 
 
 def _parse_vtt(vtt_text: str):
@@ -180,6 +251,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 return False
         ip = self.client_address[0]
         now = time.time()
+        if len(_rate_buckets) > 1000:
+            for stale_ip in [k for k, ts in list(_rate_buckets.items()) if not ts or now - ts[-1] >= 60]:
+                _rate_buckets.pop(stale_ip, None)
         bucket = [t for t in _rate_buckets[ip] if now - t < 60]
         if len(bucket) >= RATE_LIMIT_PER_MIN:
             _rate_buckets[ip] = bucket
@@ -194,33 +268,74 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         self._cors_headers()
         self.end_headers()
 
-    def do_POST(self):
+    def do_DELETE(self):
         parsed = urlparse(self.path)
-        if parsed.path == "/upload":
-            length = int(self.headers.get("Content-Length") or "0")
-            if length <= 0 or length > 52428800:
-                self._json(400, {"error": "invalid upload size"})
-                return
-            raw = self.rfile.read(length)
-            key = hashlib.sha256(raw).hexdigest()[:16]
-            up_dir = os.path.join(tempfile.gettempdir(), "clipsme_uploads")
-            os.makedirs(up_dir, exist_ok=True)
-            out = os.path.join(up_dir, f"{key}.mp4")
-            with open(out, "wb") as wf:
-                wf.write(raw)
-            self._json(200, {"ok": True, "file": f"{key}.mp4", "bytes": len(raw)})
+        if not self._check_auth_and_rate():
             return
         if parsed.path != "/cookies":
             self._json(404, {"error": "not found"})
             return
-        length = int(self.headers.get("Content-Length") or "0")
-        if length <= 0 or length > 524288:
+        try:
+            if os.path.exists(RUNTIME_COOKIES_FILE):
+                os.remove(RUNTIME_COOKIES_FILE)
+        except OSError:
+            pass
+        saved = bool(_active_cookies_file())
+        self._json(200, {"ok": True, "cookiesSaved": saved, "cookies_saved": saved})
+
+    def do_POST(self):
+        parsed = urlparse(self.path)
+        if not self._check_auth_and_rate():
+            return
+        if parsed.path == "/upload":
+            length = _safe_content_length(self.headers, 157286400)
+            if length is None:
+                self._json(400, {"error": "invalid upload size (max 150MB)"})
+                return
+            up_dir = os.path.join(tempfile.gettempdir(), "clipsme_uploads")
+            os.makedirs(up_dir, exist_ok=True)
+            hasher = hashlib.sha256()
+            remaining = length
+            fd, tmp_path = tempfile.mkstemp(prefix="up_", suffix=".tmp", dir=up_dir)
+            try:
+                with os.fdopen(fd, "wb") as wf:
+                    while remaining > 0:
+                        chunk = self.rfile.read(min(65536, remaining))
+                        if not chunk:
+                            self._json(400, {"error": "incomplete upload stream"})
+                            return
+                        hasher.update(chunk)
+                        wf.write(chunk)
+                        remaining -= len(chunk)
+                if not _looks_like_video_file(tmp_path):
+                    self._json(400, {"error": "valid video file required"})
+                    return
+                key = hasher.hexdigest()[:16]
+                out = os.path.join(up_dir, f"{key}.mp4")
+                os.replace(tmp_path, out)
+                _prune_upload_dir(up_dir)
+                self._json(200, {"ok": True, "file": f"{key}.mp4", "bytes": length})
+            finally:
+                if os.path.exists(tmp_path):
+                    try:
+                        os.remove(tmp_path)
+                    except OSError:
+                        pass
+            return
+        if parsed.path != "/cookies":
+            self._json(404, {"error": "not found"})
+            return
+        length = _safe_content_length(self.headers, 524288)
+        if length is None:
             self._json(400, {"error": "invalid payload size"})
             return
         try:
             body = self.rfile.read(length).decode("utf-8", "ignore")
             data = json.loads(body) if body.strip().startswith("{") else {"cookies": body}
         except Exception:
+            self._json(400, {"error": "invalid JSON body"})
+            return
+        if not isinstance(data, dict):
             self._json(400, {"error": "invalid JSON body"})
             return
         if data.get("clear"):
@@ -238,6 +353,10 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return
         with open(RUNTIME_COOKIES_FILE, "w", encoding="utf-8") as cf:
             cf.write(txt + "\n")
+        try:
+            os.chmod(RUNTIME_COOKIES_FILE, 0o600)
+        except OSError:
+            pass
         self._json(200, {"ok": True, "cookiesSaved": True, "cookies_saved": True})
 
     def do_GET(self):
@@ -262,6 +381,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/yt-api":
+            if not self._check_auth_and_rate():
+                return
             endpoint = (qs.get("endpoint") or [""])[0].strip()
             if endpoint not in ALLOWED_YT_ENDPOINTS:
                 self._json(400, {"error": {"message": "invalid YouTube endpoint"}})
@@ -280,10 +401,10 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             req = Request(target_yt, headers={"Referer": YOUTUBE_REFERER, "Accept": "application/json"})
             try:
                 with urlopen(req, timeout=15) as resp:
-                    raw = resp.read()
+                    raw = resp.read(5_000_000)
                     status = resp.status
             except HTTPError as he:
-                raw = he.read()
+                raw = he.read(1_000_000)
                 status = he.code
             except Exception as exc:
                 self._json(502, {"error": {"message": f"upstream YouTube API error: {exc}"}})

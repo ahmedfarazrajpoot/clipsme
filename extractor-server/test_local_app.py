@@ -79,6 +79,12 @@ class LocalAppTest(unittest.TestCase):
         self.assertEqual(self.request("/upload", site, "POST").status, 403)
         self.assertEqual(self.request("/info?url=https://example.invalid", site).status, 403)
 
+    def test_1b_ssrf_and_upload_validation(self):
+        self.assertFalse(server._valid_http_url("http://127.0.0.1:8787/health"))
+        self.assertFalse(server._valid_http_url("http://169.254.169.254/latest/meta-data/"))
+        self.assertTrue(server._valid_http_url("https://www.youtube.com/watch?v=abcdefghijk"))
+        self.assertIsNone(server._safe_content_length({"Content-Length": "bad"}, 1000))
+
 
 if __name__ == "__main__":
     unittest.main()
