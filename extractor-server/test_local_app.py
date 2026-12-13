@@ -71,13 +71,15 @@ class LocalAppTest(unittest.TestCase):
 
     def test_vercel_only_gets_public_video_access(self):
         site = local_app.VERCEL_SITE
-        for path in ("/health", self.path, self.path.replace("/download", "/info")):
+        for path in ("/health", self.path, self.path.replace("/download", "/info"),
+                     self.path.replace("/download", "/captions")):
             response = self.request(path, site, "OPTIONS")
             self.assertEqual(response.status, 204)
             self.assertEqual(response.getheader("Access-Control-Allow-Origin"), site)
         self.assertEqual(self.request(self.path, "https://other.vercel.app").status, 403)
         self.assertEqual(self.request("/upload", site, "POST").status, 403)
         self.assertEqual(self.request("/info?url=https://example.invalid", site).status, 403)
+        self.assertEqual(self.request("/captions?url=https://example.invalid", site).status, 403)
 
     def test_1b_ssrf_and_upload_validation(self):
         self.assertFalse(server._valid_http_url("http://127.0.0.1:8787/health"))

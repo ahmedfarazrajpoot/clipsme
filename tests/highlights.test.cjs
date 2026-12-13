@@ -138,6 +138,31 @@ function videoSandbox(fetchT, sessionStorage) {
 }
 
 const active = () => true;
+test("regional cloud limits still allow public PC captions and a trimmed clip", async () => {
+  const denied = () => Response.json({code:"youtube_region_unavailable"}, {status:403});
+  const lines = [{t:80,text:"Wait! What?"}];
+  const app = videoSandbox(async url => {
+    const u = new URL(url);
+    assert.equal(u.pathname, "/captions");
+    assert.equal(u.searchParams.get("lang"), "ur");
+    return u.origin === cloud ? denied() : Response.json({lines});
+  });
+  assert.deepEqual(await app.cmCaptionLines("abcdefghijk","ur"),lines);
+  const calls = [];
+  app.cmFetchTO = async url => {
+    const u = new URL(url);
+    if(u.pathname === "/health")return Response.json({ffmpegClip:true});
+    calls.push(u.origin);
+    return u.origin === cloud ? denied() : videoResponse();
+  };
+  const info = {plat:"YouTube", id:"abcdefghijk", url:"https://www.youtube.com/watch?v=abcdefghijk", start:10,end:76};
+  assert.equal((await app.cmResolveVideo(info,1080)).trimmed,true);
+  assert.deepEqual(calls,[cloud,pc]);
+  app.cmFetchTO = async url => url.endsWith("/health") ? Response.json({ffmpegClip:true}) :
+    Response.json({error:"The uploader has not made this video available in your country"},{status:502});
+  await assert.rejects(app.cmResolveVideo(info,1080),{code:"youtube_region_unavailable"});
+});
+
 test("a refresh remembers the helper only in the current tab and forgets failed sources", () => {
   const data = new Map();
   const tab = {getItem: key => data.get(key), setItem: (key, value) => data.set(key, value)};

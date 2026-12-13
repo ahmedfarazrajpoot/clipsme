@@ -5570,6 +5570,22 @@ async function cmVideoInfo(id,needHighlights,active){
   var other=await backup;
   return usable(other)?other:primary;
 }
+async function cmCaptionLines(id,lang){
+  var pc="http://127.0.0.1:8787";
+  var base=String(window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG||{}).extractorUrl||"").replace(/\/+$/,"");
+  var sources=new Set(base?[base]:[]);
+  if(cmCanTryPc())sources.add(pc);
+  var path="/captions?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&lang="+encodeURIComponent(lang||"en");
+  try{
+    return await Promise.any(Array.from(sources,async function(server){
+      var response=await fetchT(server+path,27000);
+      if(!response.ok)throw new Error("Captions not available");
+      var lines=(await response.json()).lines;
+      if(!Array.isArray(lines)||!lines.length)throw new Error("No captions");
+      return lines;
+    }));
+  }catch(e){return []}
+}
 function localInfoServer(){
   return location.origin==="http://127.0.0.1:8787"&&window.CM_EXTRACTOR_URL===location.origin;
 }
@@ -6172,8 +6188,9 @@ $("makeClips").addEventListener("click",function(){
         }
         var mr=$("manualDurRow");if(mr){mr.style.borderColor="#d4af37";mr.scrollIntoView({behavior:"smooth",block:"center"})}
         var mi=$("manualDur");if(mi)setTimeout(function(){mi.focus()},450);
-        setStatus("<b>Length detection was blocked on this connection</b> — the player, the relay routes and the live service all stayed silent, and ClipsMe does not guess a length. <b>Type the video's real length</b> (YouTube shows it under the video, e.g. 12:34) in the gold <b>Video length</b> box in the YouTube pane above, then press <b>Find Highlights</b> again — your clips are made immediately from that length. Or connect your connection key in Free Tools so the service's own data answers instantly.");
-        toast("Type the video length in the gold box above — then clips are made right away.");return}
+        setStatus("The video length was unavailable. Enter the duration shown on YouTube and press <b>Find Highlights</b>, or choose the source video. <button type='button' class='btn small'>Use original file</button>");
+        $("status").querySelector("button").onclick=function(){window.__cmUploadVideoInstead()};
+        toast("Enter the video length or use the original video file.");return}
       buildClips(dur);
     });
     return;
@@ -6299,11 +6316,7 @@ async function buildClips(dur,transcriptOnly){
     if(!active())return;
     lines=state.transcript.length?state.transcript:(info.lines||[]);
     if(!lines.length&&!(info.heatmap||[]).length){
-      var ext=window.CM_EXTRACTOR_URL;
-      if(ext)try{
-        var response=await fetchT(ext+"/captions?url="+encodeURIComponent("https://www.youtube.com/watch?v="+ytId),27000);
-        if(response.ok)lines=(await response.json()).lines||[];
-      }catch(e){}
+      lines=await cmCaptionLines(ytId,info.language||"en");
       if(!active())return;
     }
     if(info.title)state.ytTitle=info.title;
@@ -7986,9 +7999,9 @@ var dlAllBusy=false;
         }).catch(function(err){
           var rawErr=String(err&&(err.extractorMessage||err.message)||"").trim();
           var reason=window.__cmFormatExtError?window.__cmFormatExtError(rawErr,true):(rawErr||"extractor could not reach this video");
-          if(err&&(err.code==="youtube_bot_check"||err.code==="noserver")){
+          if(err&&(err.code==="youtube_bot_check"||err.code==="youtube_region_unavailable"||err.code==="noserver")){
             var remaining=group.slice(ci-1);
-            if(err.code==="youtube_bot_check")blocked[key]=remaining;
+            if(err.code!=="noserver")blocked[key]=remaining;
             remaining.forEach(function(rem){statuses[rem.n]={n:rem.n,st:"bad",msg:reason}});
             resolveNext();
             return;
@@ -8692,9 +8705,8 @@ function runCapFetch(){
     chain=chain.then(function(prev){
       if(prev)return prev;
       capLogLine("<b>Attempt — Extractor Server:</b> requesting captions via "+escapeHtml(extCapBase)+"…");
-      return fetchT(extCapBase+"/captions?url="+encodeURIComponent("https://www.youtube.com/watch?v="+id)+"&lang="+(want||"en"),12000)
-        .then(function(r){return r.ok?r.json():null})
-        .then(function(j){if(j&&Array.isArray(j.lines)&&j.lines.length){capLogLine("  <b>OK: "+j.lines.length+" caption lines received.</b>");return{lines:j.lines,route:"Extractor Server"}}return null})
+      return cmCaptionLines(id,want||"en")
+        .then(function(lines){if(lines.length){capLogLine("  <b>OK: "+lines.length+" caption lines received.</b>");return{lines:lines,route:"Extractor Server"}}return null})
         .catch(function(){capLogLine("  Extractor server did not return captions.");return null});
     });
   }
@@ -14781,7 +14793,10 @@ function cmTryExtractor(base,info,q){
      var j={};try{j=JSON.parse(txt)||{}}catch(e){}
      var msg=String(j.error||("extractor download http "+r.status));
      var err=new Error(msg);
-     if(j.code==="youtube_bot_check"||/YouTube bot-check|sign in to confirm.*bot/i.test(msg)){
+     if(j.code==="youtube_region_unavailable"||cmRegionError(msg)){
+      err.code="youtube_region_unavailable";
+      msg="Video unavailable in this region";
+     }else if(j.code==="youtube_bot_check"||/YouTube bot-check|sign in to confirm.*bot/i.test(msg)){
       err.code="youtube_bot_check";
       msg="YouTube bot-check";
      }
@@ -14806,14 +14821,17 @@ function cmTryExtractor(base,info,q){
   });
  });
 }
+function cmRegionError(msg){
+ return /(?:not (?:made (?:this |the )?video )?available|unavailable|blocked) in (?:your|this) (?:country|region)|geo[- ]restricted/i.test(msg);
+}
 window.__cmFormatExtError=function(rawErr,extConnected){
  var isOwner=document.body.classList.contains("cm-owner");
  var s=String(rawErr||"").trim();
  if(/YouTube bot-check|Sign in to confirm.*bot/i.test(s)){
   return "YouTube requires human verification. Try again later or use the original video file."+(isOwner&&s?(" ("+s+")"):"");
  }
- if(/not made this video available in your country/i.test(s)){
-  return "This video is country-blocked on the cloud server — try another public video or upload the video file instead."+(isOwner&&s?(" ("+s+")"):"");
+ if(cmRegionError(s)){
+  return "YouTube limits this video by region. Use the original file to keep your clip times, or try another available link.";
  }
  if(isOwner&&s)return s;
  return extConnected?"This video could not be downloaded right now — try another public video, upload the video file, or press Retry.":"Download could not start — press Retry.";
@@ -14852,7 +14870,7 @@ function cmResolveVideo(info,q){
     return result;
    }).catch(function(err){
     if(info.plat==="YouTube"&&u===cmLocalExtractor)cmRememberLocal(info.id,false);
-    if(err.code==="youtube_bot_check"||(!failure.extractorMessage&&err.extractorMessage))failure=err;
+    if(err.code==="youtube_region_unavailable"||(err.code==="youtube_bot_check"&&failure.code!=="youtube_region_unavailable")||!failure.extractorMessage)failure=err;
     throw err;
    });
   });

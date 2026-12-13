@@ -493,6 +493,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "duration": dur,
                 "lengthSeconds": dur,
                 "heatmap": info.get("heatmap") or [],
+                "language": info.get("language") or "",
                 "sourceHeight": max((f.get("height") or 0 for f in info.get("formats") or []
                                      if f.get("vcodec") != "none"), default=0),
                 "thumbnail": info.get("thumbnail", ""),

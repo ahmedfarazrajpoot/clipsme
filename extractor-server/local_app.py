@@ -43,7 +43,7 @@ class LocalApp(server.ExtractorHandler):
         target = (query.get("url") or [""])[0]
         if not re.fullmatch(r"https://www\.youtube\.com/watch\?v=[a-zA-Z0-9_-]{11}", target):
             return False
-        return url.path == "/info" or (url.path == "/download" and query.get("stream") == ["1"])
+        return url.path in ("/info", "/captions") or (url.path == "/download" and query.get("stream") == ["1"])
 
     def do_GET(self):
         path = urlparse(self.path).path
