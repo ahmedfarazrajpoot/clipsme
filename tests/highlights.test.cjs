@@ -10,7 +10,7 @@ const state = {};
 const context = vm.createContext({state, fmt: String});
 const functions = [
   "shortsFlowScoreSegment", "cmHighlights", "speechRatio", "energyPeakRatio",
-  "snapBoundaryToPause", "cmEven", "cmCrop916", "ratioSize"
+  "snapBoundaryToPause", "cmEven", "cmCrop916", "ratioSize", "focusAt"
 ];
 for (const name of functions) {
   const start = html.indexOf("function " + name + "(");
@@ -57,6 +57,23 @@ test("activity in the upload outranks silent portions", () => {
   state.speechMap = state.rmsMap.map(Boolean);
   const [clip] = context.cmHighlights(300, 60, 72, [], [], state.rmsMap, [], []);
   assert.ok(clip.start <= 200 && clip.end >= 245 && clip.end - clip.start >= 60);
+});
+
+test("auto framing uses nearby faces, then motion, then the frame center", () => {
+  const tracking = {trackStep: 4, faceMap: [{t: 0, x: .25}],
+    motionMap: [{t: 0, x: .75}, {t: 4, x: .75}]};
+  const focus = (t, mode) => context.focusAt(t, mode);
+  Object.assign(state, tracking);
+  try {
+    assert.equal(focus(1, "face"), .25);
+    assert.equal(focus(4, "face"), .75);
+    assert.equal(focus(0, "motion"), .75);
+    assert.equal(focus(0, "centre"), .5);
+    assert.equal(focus(8, "face"), .5);
+    assert.equal(context.cmCrop916(1920, 1080, focus(8, "face"), "face").x, 656);
+  } finally {
+    for (const key of Object.keys(tracking)) delete state[key];
+  }
 });
 
 test("Full HD geometry is independent of input size", () => {

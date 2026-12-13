@@ -273,6 +273,14 @@ main [id]{scroll-margin-top:118px}
 .tab[aria-selected="true"]{background:var(--gold-btn);color:#1a1405;border-color:#f6e08a;box-shadow:0 10px 22px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,64,8,.35);transform:scale(1.02)}
 .seg{display:inline-flex;gap:4px;flex-wrap:wrap;border-radius:999px;padding:6px;max-width:100%}
 .seg button{position:relative;border:1px solid transparent;background:transparent;color:#d8cba0;border-radius:999px;padding:10px 19px;font-weight:800;font-size:.92rem;transition:all .38s var(--cap-ease)}
+.seg.crop-modes{display:grid;grid-template-columns:1.5fr 1fr 1fr;border-radius:26px;width:100%}
+.seg.crop-modes button{padding:10px 4px;min-width:0;white-space:normal}
+.seg.crop-modes [data-cropmode="face"]{grid-column:1/-1}
+@media(max-width:460px){
+  .seg.crop-modes{grid-template-columns:1.7fr 1fr .8fr}
+  .seg.crop-modes button{font-size:.8rem;min-height:44px}
+  .crop-modes button span[aria-hidden]{display:none}
+}
 .seg button:hover{color:var(--gold-hi);background:linear-gradient(180deg,rgba(252,246,186,.13),rgba(212,175,55,.06));border-color:rgba(212,175,55,.24)}
 .seg button[aria-pressed="true"]{background:var(--gold-btn);color:#1a1405;border-color:#f6e08a;box-shadow:0 10px 22px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,64,8,.35);transform:scale(1.02)}
 @media(prefers-reduced-motion:reduce){.tabs,.seg{animation:none}.badge::before{animation:none}.tab,.seg button,.badge,.menu-btn,.menu-link{transition:none}.tab[aria-selected="true"],.seg button[aria-pressed="true"]{transform:none}.badge:hover{transform:none}}
@@ -1620,13 +1628,13 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <div class="grid2" style="gap:14px;align-items:start">
         <div>
           <label class="flabel" style="margin-top:0">1 · Subject Tracking &amp; 9:16 Framing</label>
-          <div class="seg" role="group" aria-label="Crop and tracking mode" style="width:100%">
-            <button type="button" data-cropmode="face" aria-pressed="false">👤 Auto Face + Motion</button>
-            <button type="button" data-cropmode="motion" aria-pressed="false">⚡ Motion Track</button>
-            <button type="button" data-cropmode="centre" aria-pressed="true">⬤ Centre</button>
-            <button type="button" data-cropmode="left" aria-pressed="false">⬅ Left</button>
+          <div class="seg crop-modes" role="group" aria-label="Crop and tracking mode" aria-describedby="cropModeNote">
+            <button type="button" data-cropmode="face" aria-pressed="false">👤 Auto Face + Motion + Center</button>
+            <button type="button" data-cropmode="motion" aria-pressed="false"><span aria-hidden="true">⚡ </span>Motion Track</button>
+            <button type="button" data-cropmode="centre" aria-pressed="true"><span aria-hidden="true">⬤ </span>Center</button>
+            <button type="button" data-cropmode="left" aria-pressed="false"><span aria-hidden="true">⬅ </span>Left</button>
           </div>
-          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">⬤ <b style='color:var(--gold2)'>Centre 9:16 crop ON</b> — exports at 1080 × 1920. Lower-resolution footage is upscaled.</p>
+          <p id="cropModeNote" style="color:var(--muted);font-size:.86rem;margin:8px 0 0;line-height:1.5">⬤ <b style='color:var(--gold2)'>Center 9:16 crop ON</b> — exports at 1080 × 1920. Lower-resolution footage is upscaled.</p>
         </div>
         <div>
           <label class="flabel" style="margin-top:0">2 · Auto-Captions &amp; Word Selection</label>
@@ -4100,7 +4108,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
   <h3 id="help-faqs" style="font-family:'Playfair Display',serif;color:var(--gold2);font-size:1.3rem;margin:36px 0 4px">Frequently Asked Questions — Quick Help</h3>
   <p style="color:var(--muted);margin:0 0 14px;font-size:.93rem">Direct answers about Auto Face &amp; Motion Tracking, Caption styles, Hindi dubbing, downloads, and plans.</p>
   <div class="faq-list">
-    <details class="faq-item"><summary>How does Auto Face &amp; Motion Tracking keep speakers centred in 9:16 clips?</summary><div class="faq-a"><p>When you pick <b>👤 Auto Face + Motion</b> or <b>⚡ Motion Track</b> in the Studio, ClipsMe scans your uploaded video with your browser's FaceDetector (when available) plus frame-by-frame motion centroid energy. Instead of a static centre crop, the 9:16 crop window smoothly follows the active speaker or main action across each frame and burns that tracked framing into your export.</p></div></details>
+    <details class="faq-item"><summary>How does Auto Face &amp; Motion Tracking keep speakers centred in 9:16 clips?</summary><div class="faq-a"><p><b>👤 Auto Face + Motion + Center</b> uses face detection when your browser supports it. If no face is detected nearby, ClipsMe uses motion from the uploaded video. Without tracking data, including for links without frame analysis, it uses the middle of the frame. Choose <b>Center</b> to keep a fixed crop throughout.</p></div></details>
     <details class="faq-item"><summary>Which caption styles and customization options are included?</summary><div class="faq-a"><p>Right in the Studio you can choose <b>Bold Gold</b>, <b>Viral Pop</b>, <b>Karaoke</b> (word-by-word active highlight), <b>Neon Creator</b>, <b>Clean Minimal</b>, or <b>Boxed Contrast</b>, plus choose <b>Position</b> (Bottom Safe-Zone, Middle, or Top), <b>Size</b> (Small, Medium, Large Bold), <b>Chunk length</b> (Auto, 2–3 words, 4–5 words), and <b>Highlight Colour</b>. Everything previews live and burns into exported video files.</p></div></details>
     <details class="faq-item"><summary>Can I convert English or any other language clip into a Hindi (हिन्दी) Dub?</summary><div class="faq-a"><p>Yes! Open <a href="#voiceover">AI Voiceover &amp; Dubbing</a>, select any source language (or leave it on <b>Auto-detect</b> for English, Urdu, Arabic, Spanish, etc.), and tap <b>🇮🇳 Convert &amp; Dub in Hindi</b>. ClipsMe translates your clip lines into हिन्दी Hindi, automatically switches to your device's Hindi voice, and plays the Hindi dub in sync over your muted video.</p></div></details>
     <details class="faq-item"><summary>Why do uploaded MP4/MOV/WebM videos support full face-tracking &amp; instant MP4 download?</summary><div class="faq-a"><p>Browser security locks pixel reading and frame cropping on cross-origin YouTube/platform embeds unless routed through an extractor server. For local uploaded files, ClipsMe runs audio silence removal, scene-cut detection, face/motion tracking, and burned-in caption rendering directly on your device with zero uploads. For YouTube links, configure the local/VPS Extractor Server in Your Clip Library.</p></div></details>
@@ -5208,7 +5216,7 @@ function beginFreshSource(key){
   state.sourceKey=key;state.clipRunNo=0;
   if(bulkActive)return;
   state.transcript=[];state.prompts=[];
-  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
+  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=state.faceMap=state.motionMap=null;state.trackStep=0;state.silenceSec=0;analysisNoted=false;
   var md=$("manualDur");
   if(md){
     /* A length typed for THIS video survives the fresh start — it was
@@ -5282,7 +5290,7 @@ function loadFile(f){
   if(state.fileUrl&&!state.clips.some(function(c){return c.fileUrl===state.fileUrl}))URL.revokeObjectURL(state.fileUrl);
   state.fileUrl=URL.createObjectURL(f);state.fileName=f.name;state.source="file";state.fileSize=f.size||0;
   if((f.size||0)>=80*1024*1024)cmLargeFiles.add(state.fileUrl);
-  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=null;state.silenceSec=0;analysisNoted=false;
+  state.speechMap=null;state.rmsMap=null;state.sceneCuts=null;state.focusMap=state.faceMap=state.motionMap=null;state.trackStep=0;state.silenceSec=0;analysisNoted=false;
   var v=$("player");var pw=v.closest?v.closest(".plyr"):null;if(pw)pw.style.display="";else v.style.display="block";$("ytHolder").style.display="none";v.src=state.fileUrl;var peF=$("playerEmpty");if(peF)peF.style.display="none";
   v.onloadedmetadata=function(){state.duration=v.duration;setStatus("<b>"+escapeHtml(f.name)+"</b> loaded — <b>new file detected fresh</b>: its own length is "+fmt(v.duration)+". Analysing it now (silence, scenes, faces) — press <b>Find Highlights</b> any time and a fresh set of clips is made from THIS file.");toast("Video loaded: "+fmt(v.duration));showCaptionPreview()};
   analyzeFileMedia(f);
@@ -5319,15 +5327,26 @@ function snapBoundaryToPause(sec,winMin,winMax,isEnd){
   return best;
 }
 function focusAt(t,mode){
-  var arr=(mode==="motion"&&state.motionMap&&state.motionMap.length)?state.motionMap:(mode==="face"&&state.faceMap&&state.faceMap.length)?state.faceMap:state.focusMap;
-  if(!arr||!arr.length)return 0.5;
-  var sumW=0,sumX=0,best=arr[0],bd=1e18;
-  arr.forEach(function(f){
-    var d=Math.abs(f.t-t);
-    if(d<bd){bd=d;best=f}
-    if(d<=0.85){var w=1/(0.25+d);sumW+=w;sumX+=f.x*w}
-  });
-  return sumW>0?Math.min(0.92,Math.max(0.08,sumX/sumW)):best.x;
+  if(mode==="centre")return 0.5;
+  if(mode==="left")return 0;
+  // Only use the nearest sampling interval. A face from another scene
+  // must not override current motion or leave the crop stuck at one edge.
+  var radius=Math.max(0.85,(state.trackStep||0)/2+0.05);
+  function nearby(points){
+    var sum=0,weight=0;
+    (points||[]).forEach(function(p){
+      var d=Math.abs(p.t-t);
+      if(d<=radius&&Number.isFinite(p.x)){
+        var w=1/(0.25+d);
+        sum+=p.x*w;weight+=w;
+      }
+    });
+    return weight?Math.min(0.92,Math.max(0.08,sum/weight)):null;
+  }
+  var x=mode==="motion"?null:nearby(state.faceMap);
+  if(x===null)x=nearby(state.motionMap);
+  if(x===null&&!state.motionMap&&!state.faceMap)x=nearby(state.focusMap);
+  return x===null?0.5:x;
 }
 function analysisDoneNote(){
   if(state.source!=="file"||analysisNoted)return;
@@ -5371,7 +5390,7 @@ function analyzeFileMedia(f){
       function sample(){
         if(state.source!=="file"||state.fileUrl!==fileSource){URL.revokeObjectURL(url);return}
         if(idx>=samples){
-          state.sceneCuts=cuts;state.motionMap=motionPts;state.faceMap=facePts;state.focusMap=facePts.length?facePts.concat(motionPts):motionPts;
+          state.sceneCuts=cuts;state.trackStep=step;state.motionMap=motionPts;state.faceMap=facePts;state.focusMap=facePts.length?facePts.concat(motionPts):motionPts;
           var eb=$("trackEngineBadge");
           if(eb)eb.textContent=facePts.length?("👤 "+facePts.length+" Faces + ⚡ "+motionPts.length+" Motion"):("⚡ "+motionPts.length+" Motion Points Mapped");
           URL.revokeObjectURL(url);analysisDoneNote();return;
@@ -5969,10 +5988,10 @@ document.querySelectorAll("[data-cropmode]").forEach(function(b){b.addEventListe
   document.querySelectorAll("[data-cropmode]").forEach(function(x){x.setAttribute("aria-pressed",x===b?"true":"false")});
   cmShowCropCalc(cmLastSrc.w,cmLastSrc.h);
   var n=$("cropModeNote");if(!n)return;
-  if(cmCropMode==="face")n.innerHTML="👤 <b style='color:var(--gold2)'>Auto Face + Motion Tracking ON</b> — follows speaker faces (FaceDetector) + active subject movement inside the 9:16 window, smoothed to avoid jitter.";
+  if(cmCropMode==="face")n.innerHTML="👤 <b style='color:var(--gold2)'>Auto Face + Motion + Center</b> — centers the 9:16 crop on a detected face, then on motion. With neither signal, the crop returns to the middle.";
   else if(cmCropMode==="motion")n.innerHTML="⚡ <b style='color:var(--gold2)'>Action / Motion Tracking ON</b> — follows peak motion energy across gameplay, sports or fast-moving scenes so action never leaves the 9:16 frame.";
   else if(cmCropMode==="left")n.innerHTML="⬅ <b style='color:var(--gold2)'>Left crop</b> — the 9:16 window is pinned to the left edge (x 0) of the source. Auto-tracking is off.";
-  else n.innerHTML="⬤ <b style='color:var(--gold2)'>Centre crop</b> — the 9:16 window is fixed at the centre of the source (x 656 on a 1920×1080 source). Auto-tracking is off.";
+  else n.innerHTML="⬤ <b style='color:var(--gold2)'>Fixed Center crop</b> — the 9:16 window is fixed at the centre of the source (x 656 on a 1920×1080 source). Auto-tracking is off.";
 })});
 
 /* ---------- captions / character preview ---------- */
@@ -6243,7 +6262,7 @@ function cmShowCropCalc(vw,vh){
   var W=cmLastSrc.w,H=cmLastSrc.h;
   var crC=cmCrop916(W,H,0.5,"centre");
   var isTracked=(cmCropMode==="face"||cmCropMode==="motion");
-  var head="<b>✂ 9:16 Crop Calculator — live for your source "+W+"×"+H+" · "+(cmCropMode==="face"?"👤 Face + Motion tracking ON":cmCropMode==="motion"?"⚡ Motion tracking ON":cmCropMode==="left"?"⬅ Left crop":"⬤ Centre crop")+"</b>";
+  var head="<b>✂ 9:16 Crop Calculator — live for your source "+W+"×"+H+" · "+(cmCropMode==="face"?"👤 Face + Motion + Center ON":cmCropMode==="motion"?"⚡ Motion tracking ON":cmCropMode==="left"?"⬅ Left crop":"⬤ Centre crop")+"</b>";
   var line1,ff1;
   if(isTracked){
     line1="<span>Crop <b>"+crC.w+"×"+crC.h+"</b> · <b>X follows the "+(cmCropMode==="motion"?"peak action":"face / main subject")+"</b> — X = subject centre − "+Math.round(crC.w/2)+", clamped <b>0–"+crC.right+"</b>, y "+crC.y+" (centre fallback x "+crC.x+") · Scale <b>"+crC.scaleTxt+"×</b> → <b>1080×1920</b></span>";
