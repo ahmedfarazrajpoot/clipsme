@@ -1638,7 +1638,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
         </div>
         <div>
           <label class="flabel" style="margin-top:0">2 · Auto-Captions &amp; Word Selection</label>
-          <label class="checkline" style="margin-top:2px"><input type="checkbox" id="optCaptions" checked> <span><b style="color:var(--ink)">Burn-in Auto-Captions</b> — word-timed captions on preview &amp; MP4/WebM export.</span></label>
+          <label class="checkline" style="margin-top:2px"><input type="checkbox" id="optCaptions" checked> <span><b style="color:var(--ink)">Burn-in Auto-Captions</b> — uses timed subtitles or your transcript. Keep this tab open during export.</span></label>
           <div class="grid2" style="gap:8px;margin-top:10px">
             <div>
               <label class="flabel" for="capTemplate" style="margin:0 0 5px">Caption Style</label>
@@ -6020,19 +6020,143 @@ function capOptionsNow(){
   var pos=$("capPosition"),sz=$("capSize"),wr=$("capWords"),ac=$("capAccent");
   return{tpl:capTemplateNow(),pos:pos?pos.value:"bottom",size:sz?sz.value:"md",words:wr?parseInt(wr.value,10)||0:0,accent:ac?ac.value:"#f0d47a"};
 }
+function cmCaptionCues(lines,start,end){
+  var sorted=(lines||[]).filter(function(l){return l&&Number.isFinite(+l.t)&&typeof l.text==="string"&&l.text.trim()})
+    .sort(function(a,b){return a.t-b.t});
+  var cues=[];
+  sorted.forEach(function(l,i){
+    var t=+l.t,next=sorted[i+1],limit=next?+next.t:Infinity;
+    var stop=Math.min(end,limit,+l.end>t?+l.end:t+6);
+    if(stop>Math.max(t,start))cues.push({t:t,end:Math.min(limit,+l.end>t?+l.end:t+6),text:l.text.trim()});
+  });
+  return cues;
+}
+function cmCaptionAt(cues,time,words){
+  var cue=cues.find(function(l){return l.t<=time&&time<l.end});
+  if(!cue)return null;
+  var all=cue.text.split(/\s+/),progress=(time-cue.t)/(cue.end-cue.t);
+  var active=Math.min(all.length-1,Math.floor(progress*all.length));
+  var count=words||10,first=Math.floor(active/count)*count;
+  return {words:all.slice(first,first+count),active:active-first};
+}
+function cmPaintCaption(ctx,W,H,c,opts,shown){
+  ctx.save();
+  var tpl=c.customTpl?c.capTpl:opts.tpl,cPos=opts.pos,cSize=opts.size,cAcc=opts.accent;
+  var fsMul=cSize==="sm"?0.042:cSize==="lg"?0.062:0.052;
+  ctx.font=(tpl==="viral"?"900 ":"800 ")+Math.round(W*fsMul)+"px Manrope,sans-serif";
+  var visWords=shown.words;
+  var lines=[],line="";
+  visWords.forEach(function(w){
+    var word=tpl==="viral"?w.toUpperCase():w;
+    var next=line?line+" "+word:word;
+    if(line&&ctx.measureText(next).width>W*.86){lines.push(line);line=word}else line=next;
+  });
+  if(line)lines.push(line);
+  var lh=W*(fsMul+0.016);
+  var blockH=lines.length*lh;
+  var y=(cPos==="top"?H*.09:cPos==="middle"?(H-blockH)/2:H*.91-blockH)+lh*.76;
+  if(tpl==="karaoke"){
+    var active=shown.active;
+    ctx.textAlign="left";
+    var flat=visWords.map(function(w,i){return{w:w,a:i===active}});
+    var rows2=[],cur=[],curW=0;
+    flat.forEach(function(o){var ww=ctx.measureText(o.w+" ").width;if(curW+ww>W*0.86&&cur.length){rows2.push(cur);cur=[];curW=0}cur.push(o);curW+=ww});
+    if(cur.length)rows2.push(cur);
+    var ky=(cPos==="top"?H*.09:cPos==="middle"?(H-rows2.length*lh)/2:H*.91-rows2.length*lh)+lh*.76;
+    rows2.forEach(function(row){
+      var total=0;row.forEach(function(o){total+=ctx.measureText(o.w+" ").width});
+      var kx=(W-total)/2;
+      row.forEach(function(o){
+        var ww=ctx.measureText(o.w+" ").width;
+        if(o.a){ctx.fillStyle=cAcc;roundRect(ctx,kx-4,ky-lh+14,ww+2,lh-6,6);ctx.fill();ctx.fillStyle="#171204"}
+        else{ctx.fillStyle="rgba(0,0,0,.8)";roundRect(ctx,kx-4,ky-lh+14,ww+2,lh-6,6);ctx.fill();ctx.fillStyle="#fff"}
+        ctx.fillText(o.w,kx,ky+8);kx+=ww;
+      });
+      ky+=lh;
+    });
+  }else{
+    ctx.textAlign="center";
+    lines.forEach(function(l){
+      var txtOut=tpl==="viral"?l.toUpperCase():l;
+      var w2=ctx.measureText(txtOut).width+28;
+      if(tpl==="clean"){ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=12;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
+      else if(tpl==="boxed"){ctx.fillStyle="#000";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,4);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(txtOut,W/2,y+8)}
+      else if(tpl==="viral"){ctx.fillStyle="rgba(0,0,0,.88)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,10);ctx.fill();ctx.fillStyle=cAcc;ctx.shadowColor="#000";ctx.shadowBlur=6;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
+      else if(tpl==="neon"){ctx.fillStyle="rgba(8,10,16,.78)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,8);ctx.fill();ctx.strokeStyle=cAcc;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=cAcc;ctx.shadowColor=cAcc;ctx.shadowBlur=14;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
+      else{ctx.fillStyle="rgba(0,0,0,.8)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,8);ctx.fill();ctx.fillStyle=cAcc;ctx.fillText(txtOut,W/2,y+8)}
+      y+=lh;
+    });
+  }
+  ctx.restore();
+}
+function cmPreviewCaption(stage,c,t){
+  var canvas=stage.querySelector("canvas.cm-cc");
+  var opts=capOptionsNow();
+  var cues=c.manualCaption&&c.caption?[{t:c.start,end:c.end,text:c.caption}]:c.captionCues;
+  var shown=cmCaptionsOn()&&cues&&cmCaptionAt(cues,t,opts.words);
+  if(!shown){if(canvas)canvas.hidden=true;return}
+  if(!canvas){
+    canvas=document.createElement("canvas");canvas.className="cm-cc";
+    canvas.width=1080;
+    canvas.height=Math.round(1080*(stage.clientHeight||1920)/(stage.clientWidth||1080));
+    canvas.style.cssText="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:7";
+    stage.appendChild(canvas);
+  }
+  canvas.hidden=false;
+  var ctx=canvas.getContext("2d");
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  cmPaintCaption(ctx,canvas.width,canvas.height,c,opts,shown);
+}
+function cmCaptionsOn(){return !!($("optCaptions")&&$("optCaptions").checked)}
+var cmCaptionCache=new Map();
+function cmGetCaptions(id,lang){
+  if(!cmCaptionCache.has(id)){
+    var request=cmCaptionLines(id,lang).then(function(lines){
+      if(!lines.length)cmCaptionCache.delete(id);
+      return lines;
+    });
+    if(cmCaptionCache.size>=10)cmCaptionCache.delete(cmCaptionCache.keys().next().value);
+    cmCaptionCache.set(id,request);
+  }
+  return cmCaptionCache.get(id);
+}
+async function cmExportCues(c){
+  if(!cmCaptionsOn())return [];
+  var cues=c.captionCues||[];
+  if(c.manualCaption&&c.caption)return [{t:c.start,end:c.end,text:c.caption}];
+  if(!cues.length&&((c.ytId&&c.ytId===state.ytId)||(!c.ytId&&c.fileUrl&&c.fileUrl===state.fileUrl))){
+    cues=cmCaptionCues(state.transcript,c.start,c.end);
+  }
+  if(!cues.length&&c.ytId)cues=cmCaptionCues(await cmGetCaptions(c.ytId,c.language),c.start,c.end);
+  if(!cues.length&&c.caption&&!c.why)return [{t:c.start,end:c.end,text:c.caption}];
+  if(!cues.length)throw new Error("No timed captions for this clip. Add a transcript, enter text in Edit, or turn off Burn-in Auto-Captions to save without text.");
+  c.captionCues=cues;
+  return cues;
+}
 function chunkCaptionWords(txt,maxW){
   var parts=String(txt||"").trim().split(/\s+/).filter(Boolean);
   if(maxW>0&&parts.length>maxW)return parts.slice(0,maxW).join(" ");
   return parts.join(" ");
 }
+var cmPreviewLines=null,cmPreviewCues=[];
 function showCaptionPreview(){
+  if(cmPreviewLines!==state.transcript){
+    cmPreviewLines=state.transcript;
+    cmPreviewCues=cmCaptionCues(cmPreviewLines,0,Infinity);
+  }
   var on=$("optCaptions").checked;$("capOverlay").hidden=!on;
   if(on){
     var o=capOptionsNow();
     var ov=$("capOverlay"),sp=$("capText");
-    var sample=chunkCaptionWords(captionFor(0,state.mode),o.words||0);
+    var t=$("player").currentTime||0;
+    if(state.source==="yt"){
+      try{t=state.ytPlayer?state.ytPlayer.getCurrentTime():0}catch(e){t=0}
+    }
+    var current=cmCaptionAt(cmPreviewCues,t,o.words);
+    var sample=current?current.words.join(" "):"";
+    ov.hidden=!sample;
     if(o.tpl==="karaoke"){
-      var w=sample.split(/\s+/),mid=Math.max(0,Math.floor(w.length/2)-1);
+      var w=current?current.words:[],mid=current?current.active:0;
       sp.innerHTML=w.map(function(word,idx){return idx===mid?("<mark style='background:"+o.accent+";color:#171204;padding:1px 6px;border-radius:4px'>"+escapeHtml(word)+"</mark>"):escapeHtml(word)}).join(" ");
     }else{
       sp.textContent=sample;
@@ -6052,6 +6176,7 @@ function showCaptionPreview(){
 }
 ["capTemplate","capPosition","capSize","capWords","capAccent"].forEach(function(id){var el=$(id);if(el)el.addEventListener("change",showCaptionPreview)});
 $("optCaptions").addEventListener("change",showCaptionPreview);
+$("player").addEventListener("timeupdate",function(){if(state.source==="file"&&state.transcript.length)showCaptionPreview()});
 $("optChar").addEventListener("change",updateCharChip);
 function updateCharChip(){var on=$("optChar").checked&&state.character;$("charChip").style.display=on?"flex":"none";if(on){$("charChipName").textContent=state.character.name;$("charChipFace").textContent=state.character.name.charAt(0).toUpperCase();$("charChipFace").style.background=state.character.color}}
 
@@ -6315,10 +6440,12 @@ async function buildClips(dur,transcriptOnly){
     info=await cmVideoInfo(ytId,!lines.length,active);
     if(!active())return;
     lines=state.transcript.length?state.transcript:(info.lines||[]);
-    if(!lines.length&&!(info.heatmap||[]).length){
-      lines=await cmCaptionLines(ytId,info.language||"en");
+    if(!lines.length&&(cmCaptionsOn()||!(info.heatmap||[]).length)){
+      if(cmCaptionsOn())setStatus("Loading timed captions for your video…");
+      lines=await cmGetCaptions(ytId,info.language||"en");
       if(!active())return;
     }
+    if(lines.length&&!state.transcript.length){state.transcript=lines;renderTranscript("");showCaptionPreview()}
     if(info.title)state.ytTitle=info.title;
     if(info.duration>0)dur=info.duration;
   }else if(source==="file"&&!lines.length){
@@ -6330,7 +6457,10 @@ async function buildClips(dur,transcriptOnly){
   var file=source==="file",baseN=bulkNow?state.clips.length:0;
   if(dur<60){finish(0,"Choose a video at least one minute long.");return}
   var existing=bulkNow?state.clips.filter(function(c){return file?c.fileUrl===state.fileUrl:c.ytId===ytId}):[];
-  var picks=cmHighlights(dur,state.lenMin,state.lenMax,info.heatmap,lines,file?state.rmsMap:null,file&&state.sceneCuts||[],existing);
+  // Caption availability must not reorder a video's replay peaks.
+  var replayValues=(Array.isArray(info.heatmap)?info.heatmap:[]).filter(function(p){return p&&p.value>0}).map(function(p){return p.value});
+  var rankingLines=new Set(replayValues).size>1?[]:lines;
+  var picks=cmHighlights(dur,state.lenMin,state.lenMax,info.heatmap,rankingLines,file?state.rmsMap:null,file&&state.sceneCuts||[],existing);
   if(!picks.length){
     finish(0,"No distinct highlights found. Add a timestamped transcript or select a video file with audio, then try again.");
     if(!bulkNow&&source==="yt"&&!transcriptOnly&&!lines.length&&!(info.heatmap||[]).length){
@@ -6349,6 +6479,7 @@ async function buildClips(dur,transcriptOnly){
     var c={n:n,start:p.start,end:p.end,peak:p.peak,sourceDuration:dur,score:p.score,why:p.why,
       title:"Clip "+n+" — "+label,caption:p.caption,source:source,ratio:state.ratio,mode:state.mode,
       split:!!($("optSplit")&&$("optSplit").checked),focusX:fx,cropMode:cmCropMode,crop:crop,cropFocus:(crop.x+crop.w/2)/w,
+      captionCues:cmCaptionCues(lines,p.start,p.end),language:info.language||"en",
       capTpl:opts.tpl,capPos:opts.pos,capSize:opts.size,capWords:opts.words,capAccent:opts.accent,
       fileUrl:file?state.fileUrl:null,ytId:file?null:ytId,sourceKey:key,
       batch:bulkNow?bulkNow.name:(file?state.fileName:state.ytTitle)};
@@ -6453,12 +6584,10 @@ function cmDownloadLinkClip(c,btn,watchUrl){
     var blobPromise=(remote&&remote.blob)?Promise.resolve(remote.blob):window.__cmFetchBlob(remote.url);
     return blobPromise.then(function(blob){
       if(remote&&remote.trimmed){
-        var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
-        downloadBlob(blob,expName);
-        btn.disabled=false;btn.textContent=old;
-        if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
-        toast("Clip "+c.n+" downloaded as a real trimmed MP4!");
-        return;
+        return cmSaveTrimmed(c,blob,btn).then(function(){
+          done("Clip "+c.n+" saved.");
+          if(window.__cmSetLastDl)window.__cmSetLastDl("OK");
+        },function(err){done(err.message)});
       }
       var mp4Blob=new Blob([blob],{type:"video/mp4"});
       var burl=URL.createObjectURL(mp4Blob);
@@ -6560,19 +6689,24 @@ function renderClips(){
         sc.style.display="none";du.style.display="none";
         var holder=document.createElement("div");holder.style.width="100%";
         wrap.appendChild(holder);
-        shieldedYt(holder,c.ytId||state.ytId,{card:true,cardRatio:c.ratio,start:c.start,end:c.end,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),duration:((c.ytId||state.ytId)===state.ytId&&state.duration)?state.duration:0,title:((c.ytId||state.ytId)===state.ytId)?state.ytTitle:"",onExpand:function(){playClip(c)}});
+        shieldedYt(holder,c.ytId||state.ytId,{captionClip:c,card:true,cardRatio:c.ratio,start:c.start,end:c.end,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),duration:((c.ytId||state.ytId)===state.ytId&&state.duration)?state.duration:0,title:((c.ytId||state.ytId)===state.ytId)?state.ytTitle:"",onExpand:function(){playClip(c)}});
       });
       wrap.appendChild(pov);thumb.appendChild(wrap);
     }
     else{
       var fholder=document.createElement("div");thumb.appendChild(fholder);
-      try{cmFilePlayer(fholder,{src:c.fileUrl||state.fileUrl,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),card:true})}catch(playerErr){var fov=document.createElement("button");fov.type="button";fov.className="lib-play-overlay";fov.innerHTML="▶<span>Play in player</span>";fov.addEventListener("click",function(){playClip(c)});fholder.appendChild(fov)}
+      try{cmFilePlayer(fholder,{captionClip:c,src:c.fileUrl||state.fileUrl,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),card:true})}catch(playerErr){var fov=document.createElement("button");fov.type="button";fov.className="lib-play-overlay";fov.innerHTML="▶<span>Play in player</span>";fov.addEventListener("click",function(){playClip(c)});fholder.appendChild(fov)}
     }
     var sc=document.createElement("span");sc.className="score";sc.textContent=c.score==null?"Edited":"Highlight "+c.score;thumb.appendChild(sc);
     var du=document.createElement("span");du.className="dur";du.textContent=fmt(c.end-c.start)+" • "+c.ratio;thumb.appendChild(du);
     card.appendChild(thumb);
     var body=document.createElement("div");body.className="body";
     body.innerHTML="<h3>"+escapeHtml(c.hookTitle||c.title)+"</h3><div class='meta'>"+fmt(c.start)+" → "+fmt(c.end)+" • "+frameLabel(c.ratio,c.crop)+(c.batch?" • from "+escapeHtml(c.batch):"")+"</div>"+(c.ratio==="9:16"?"<div class='cropmeta' title='FFmpeg: "+escapeHtml((c.crop||cmCrop916(1920,1080)).ffmpeg)+"'>✂ "+escapeHtml(cmCropLine(c))+(c.split?"<br>"+escapeHtml(cmSplitLine(c)):"")+"</div>":"")+"<div class='cap'>“"+escapeHtml(c.caption)+"”</div>";
+    if(cmCaptionsOn()){
+      var cc=document.createElement("div");cc.className="meta";
+      cc.textContent=c.manualCaption?"CC · Custom caption":c.captionCues&&c.captionCues.length?"CC · "+c.captionCues.length+" timed lines":"CC · No timed lines yet. Add a transcript or edit this clip.";
+      body.appendChild(cc);
+    }
     if(c.why){var why=document.createElement("div");why.className="meta";why.textContent=c.why;body.appendChild(why)}
     /* ONE clean Download button on every clip card — no panel, no
        clip sheet, and NEVER a file picker / Open dialog. Its click:
@@ -6647,10 +6781,11 @@ function renderClips(){
     tr.addEventListener("click",function(){tp.hidden=!tp.hidden;tr.setAttribute("aria-expanded",tp.hidden?"false":"true");if(!tp.hidden)setTimeout(function(){tp.scrollIntoView({behavior:"smooth",block:"center"})},60)});
     tp.querySelectorAll("button")[0].addEventListener("click",function(){
       if(+eIn.value- +sIn.value<60){toast("Clips must be at least one minute long.");return}
+      if(c.start!==+sIn.value||c.end!==+eIn.value)delete c.captionCues;
       c.start=+sIn.value;c.end=+eIn.value;
       var nt=tp.querySelector(".edit-title").value.trim();if(nt){c.hookTitle=nt;c.title="Clip "+c.n+" — "+nt}
-      var nc=tp.querySelector(".edit-cap").value.trim();if(nc)c.caption=nc;
-      var nTpl=tp.querySelector(".edit-captpl").value;if(nTpl)c.capTpl=nTpl;
+      var nc=tp.querySelector(".edit-cap").value.trim();if(nc!==c.caption){c.caption=nc;c.manualCaption=!!nc}
+      var nTpl=tp.querySelector(".edit-captpl").value;if(nTpl&&nTpl!==c.capTpl){c.capTpl=nTpl;c.customTpl=true}
       var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio){c.ratio=nRatio;var edMode=c.cropMode||cmCropMode||"centre";var edFx=edMode==="left"?0:(edMode==="face"||edMode==="motion")?(c.focusX!=null?c.focusX:0.5):0.5;c.crop=cmCrop916(cmLastSrc.w,cmLastSrc.h,edFx,edMode);if(c.split)c.splitCrop=cmSplit916(cmLastSrc.w,cmLastSrc.h,edFx,edMode)}
       if(c.peak!=null&&(c.peak<c.start||c.peak>=c.end)){c.score=null;c.why="Edited range";delete c.peak}
       renderClips();genPrompts(true);
@@ -6677,7 +6812,7 @@ function renderClips(){
       fbPanel.querySelector(".edit-captpl").value=c.capTpl||capTemplateNow();
       fbPanel.querySelector(".edit-ratio").value=c.ratio||"9:16";
       fbEdit.addEventListener("click",function(){fbPanel.hidden=!fbPanel.hidden});
-      fbPanel.querySelectorAll("button")[0].addEventListener("click",function(){var nc2=fbPanel.querySelector(".edit-cap").value.trim();if(nc2)c.caption=nc2;c.capTpl=fbPanel.querySelector(".edit-captpl").value;c.ratio=fbPanel.querySelector(".edit-ratio").value;renderClips();toast("Clip "+c.n+" edited — caption, style and frame saved.")});
+      fbPanel.querySelectorAll("button")[0].addEventListener("click",function(){var nc2=fbPanel.querySelector(".edit-cap").value.trim();if(nc2!==c.caption){c.caption=nc2;c.manualCaption=!!nc2}var ntpl=fbPanel.querySelector(".edit-captpl").value;if(ntpl!==c.capTpl){c.capTpl=ntpl;c.customTpl=true}c.ratio=fbPanel.querySelector(".edit-ratio").value;renderClips();toast("Clip "+c.n+" edited — caption, style and frame saved.")});
       fbPanel.querySelectorAll("button")[1].addEventListener("click",function(){fbPanel.hidden=true});
       fbActs.appendChild(fbPlay);fbActs.appendChild(fbEdit);fbActs.appendChild(fbDl);
       fbBody.appendChild(fbActs);fbBody.appendChild(fbPanel);fb.appendChild(fbBody);g.appendChild(fb);
@@ -7198,7 +7333,7 @@ function shieldedYt(unit,videoId,opts){
       unit.innerHTML="";
       if(opts.barMount)opts.barMount.innerHTML="";
       var fRatio=ratio||((opts.cardRatio==="9:16"||opts.cardRatio==="1:1")?opts.cardRatio:null);
-      cmFilePlayer(unit,{src:srcUrl,start:isTrimmed?0:start,end:isTrimmed?0:(hasSeg?end:0),ratio:fRatio,focusX:cropFx,card:isCard,speed:opts.speed,autoplay:autoplay,onPrev:opts.onPrev,onNext:opts.onNext,onEnded:opts.onEnded});
+      cmFilePlayer(unit,{captionClip:opts.captionClip,captionOffset:isTrimmed?start:0,src:srcUrl,start:isTrimmed?0:start,end:isTrimmed?0:(hasSeg?end:0),ratio:fRatio,focusX:cropFx,card:isCard,speed:opts.speed,autoplay:autoplay,onPrev:opts.onPrev,onNext:opts.onNext,onEnded:opts.onEnded});
     }
     if(videoId&&cmLinkFiles[videoId]){
       mountDirectFile(cmLinkFiles[videoId],false);
@@ -7274,6 +7409,8 @@ function shieldedYt(unit,videoId,opts){
         }
       }
     }
+    if(unit.parentElement===$("ytHolder")&&api.ready&&!api.native&&state.transcript.length)showCaptionPreview();
+    if(opts.captionClip&&api.ready&&!api.native)cmPreviewCaption(stage,opts.captionClip,api.t);
     upd();
   },250);
   function cleanup(){
@@ -7407,6 +7544,7 @@ function cmFilePlayer(unit,opts){
   function dur(){return (v.duration&&isFinite(v.duration))?v.duration:0}
   function upd(){
     var d=dur(),t=v.currentTime||0;
+    if(opts.captionClip)cmPreviewCaption(stage,opts.captionClip,t+(opts.captionOffset||0));
     curEl.textContent=fmt(t);
     durEl.textContent=hasSeg?fmt(end):(d>0?fmt(d):"–:––");
     var w0=0,w1=d;
@@ -7485,7 +7623,7 @@ function playClip(c){
   if(cachedSrc){
     openModal(c.title,"Playing "+fmt(c.start)+" → "+fmt(c.end)+" in the ClipsMe player. Export saves this exact clip as a file to your device.");
     var holder=document.createElement("div");$("modalBody").appendChild(holder);
-    cmFilePlayer(holder,{src:cachedSrc,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),autoplay:true,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
+    cmFilePlayer(holder,{captionClip:c,src:cachedSrc,start:c.start,end:c.end,ratio:(c.ratio==="9:16"||c.ratio==="1:1")?c.ratio:null,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),autoplay:true,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
     navRow();
   }else{
     openModal(c.title,"Playing in the ClipsMe player, "+fmt(c.start)+" → "+fmt(c.end)+(c.ratio==="9:16"?" — converted from landscape to portrait 9:16, ready as a YouTube Short.":c.ratio==="1:1"?" — framed 1:1 square.":".")+" Gold ClipsMe controls run the clip — it always plays here, never jumps to YouTube.");
@@ -7493,7 +7631,7 @@ function playClip(c){
     var holder=document.createElement("div");holder.id="modalYt";holder.style.width="100%";
     mwrap.appendChild(holder);
     $("modalBody").appendChild(mwrap);
-    shieldedYt(holder,c.ytId||state.ytId,{cardRatio:c.ratio,start:c.start,end:c.end,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),duration:((c.ytId||state.ytId)===state.ytId&&state.duration)?state.duration:0,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
+    shieldedYt(holder,c.ytId||state.ytId,{captionClip:c,cardRatio:c.ratio,start:c.start,end:c.end,focusX:(c.cropFocus!=null?c.cropFocus:c.focusX),duration:((c.ytId||state.ytId)===state.ytId&&state.duration)?state.duration:0,onPrev:nav.onPrev,onNext:nav.onNext,onEnded:nav.onEnded});
     navRow();
   }
 }
@@ -7509,13 +7647,42 @@ function pickMime(hasAudio){
   for(var i=0;i<opts.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(opts[i]))return opts[i]}
   return""
 }
-function exportFileClip(c,btn,onDone){
+async function exportFileClip(c,btn,onDone){
+  var label=btn.textContent;
+  btn.disabled=true;
+  try{
+    if(cmCaptionsOn())btn.textContent="Loading captions…";
+    var cues=await cmExportCues(c);
+    btn.textContent=label;btn.disabled=false;
+    cmRecordClip(c,btn,onDone,cues);
+  }catch(e){
+    btn.disabled=false;btn.textContent=label;toast(e.message);
+    if(onDone)onDone(false,e.message);
+  }
+}
+function cmSaveTrimmed(c,blob,btn){
+  if(!cmCaptionsOn()){
+    downloadBlob(blob,"clipsme-clip-"+String(c.n).padStart(2,"0")+"-"+(c.ratio||"9:16").replace(":","x")+".mp4");
+    return Promise.resolve();
+  }
+  return new Promise(function(resolve,reject){
+    var url=URL.createObjectURL(blob);
+    var clip=Object.assign({},c,{fileUrl:url,alreadyTrimmed:true,convertedFromLink:true});
+    exportFileClip(clip,btn,function(ok,reason){
+      URL.revokeObjectURL(url);
+      if(ok)resolve();else reject(new Error(reason||"Caption export failed"));
+    });
+  });
+}
+function cmRecordClip(c,btn,onDone,cues){
+  var offset=c.alreadyTrimmed?c.start:0,opts=capOptionsNow();
+  if(c.alreadyTrimmed)c=Object.assign({},c,{end:c.end-c.start,start:0});
   var notified=false;
   function notify(ok,msg){if(notified)return;notified=true;if(typeof onDone==="function")try{onDone(ok,msg||"")}catch(e){}}
   var srcUrl=c.fileUrl||state.fileUrl;
-  var streamAudio=cmOriginalFiles.has(srcUrl)||cmLargeFiles.has(srcUrl);
+  var streamAudio=c.alreadyTrimmed||cmOriginalFiles.has(srcUrl)||cmLargeFiles.has(srcUrl);
   if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");notify(false,"source video missing");return}
-  if(!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmServerClipFile&&window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip){
+  if(!cues.length&&!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmServerClipFile&&window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip){
     var oldTxt0=btn.textContent;btn.disabled=true;btn.textContent="FFmpeg Cut…";
     window.__cmServerClipFile(srcUrl,c).then(function(blob){
       var exp="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
@@ -7536,7 +7703,8 @@ function exportFileClip(c,btn,onDone){
     toast("This browser cannot trim this file. Try Chrome or Edge.");
     notify(false,"browser cannot trim video");return;
   }
-  var old=btn.textContent;btn.disabled=true;btn.textContent="Exporting…";
+  var old=btn.textContent;btn.disabled=true;btn.textContent=cues.length?"Burning captions…":"Exporting…";
+  if(cues.length)toast("Adding captions in real time. Keep this tab visible until the download starts.");
   var size=ratioSize(c.ratio),W=size[0],H=size[1];
   var canvas=document.createElement("canvas");var ctx=canvas.getContext("2d");
   var v=document.createElement("video");v.src=srcUrl;v.playsInline=true;v.preload="auto";v.crossOrigin="anonymous";
@@ -7648,9 +7816,9 @@ function exportFileClip(c,btn,onDone){
   })();
   v.onseeked=function(){
       v.onseeked=null;
-      var ocEl=$("optCaptions"),ochEl=$("optChar");
-      var withCap=ocEl?ocEl.checked:true,withChar=(ochEl?ochEl.checked:false)&&state.character;
-      var hasPlayed=false,stopping=false;
+      var ochEl=$("optChar");
+      var withCap=cues.length>0,withChar=(ochEl?ochEl.checked:false)&&state.character;
+      var hasPlayed=false,stopping=false,lastPercent=-1;
       function triggerStop(){
         if(stopping||finished)return;stopping=true;
         if(pumpTimer){clearInterval(pumpTimer);pumpTimer=null}
@@ -7661,6 +7829,10 @@ function exportFileClip(c,btn,onDone){
       function drawFrame(){
         if(finished||stopping||failed)return;
         if(v.ended||v.currentTime>=c.end||(hasPlayed&&v.paused)){triggerStop();return}
+        if(withCap){
+          var percent=Math.max(0,Math.floor(100*(v.currentTime-c.start)/(c.end-c.start)));
+          if(percent!==lastPercent){lastPercent=percent;btn.textContent="Adding captions "+percent+"%"}
+        }
         var vw=v.videoWidth,vh=v.videoHeight;
         ctx.fillStyle="#000";ctx.fillRect(0,0,W,H);
         function cover(sx,sy,sw,sh,dx,dy,dw2,dh2,fx){
@@ -7670,7 +7842,7 @@ function exportFileClip(c,btn,onDone){
           ctx.save();ctx.beginPath();ctx.rect(dx,dy,dw2,dh2);ctx.clip();
           ctx.drawImage(v,sx,sy,sw,sh,ox,oy,w3,h3);ctx.restore();
         }
-        if(c.split&&W<H){
+        if(c.alreadyTrimmed){ctx.drawImage(v,0,0,W,H)}else if(c.split&&W<H){
           /* Split view on the 9:16 formula — two 1080×960 halves stacked,
              each scaled to the full half frame (vstack). The TOP half
              follows the face cam: in Face-track mode its X is recomputed
@@ -7696,57 +7868,8 @@ function exportFileClip(c,btn,onDone){
         }
         if(withChar){ctx.fillStyle="rgba(10,9,5,.85)";ctx.strokeStyle="#d4af37";var txt=state.character.name;ctx.font="700 26px Manrope,sans-serif";var tw=ctx.measureText(txt).width+70;roundRect(ctx,W-tw-18,18,tw,52,26);ctx.fill();ctx.stroke();ctx.fillStyle=state.character.color;ctx.beginPath();ctx.arc(W-tw+8,44,17,0,7);ctx.fill();ctx.fillStyle="#f0d47a";ctx.fillText(txt,W-tw+34,53)}
         if(withCap){
-          var oCap=typeof capOptionsNow==="function"?capOptionsNow():{tpl:"gold",pos:"bottom",size:"md",words:0,accent:"#f0d47a"};
-          var tpl=c.capTpl||oCap.tpl,cPos=c.capPos||oCap.pos,cSize=c.capSize||oCap.size,cWords=c.capWords!=null?c.capWords:oCap.words,cAcc=c.capAccent||oCap.accent;
-          var fsMul=cSize==="sm"?0.042:cSize==="lg"?0.062:0.052;
-          ctx.font=(tpl==="viral"?"900 ":"800 ")+Math.round(W*fsMul)+"px Manrope,sans-serif";
-          var allWords=(c.caption||"").trim().split(/\s+/).filter(Boolean);
-          var prog=Math.min(1,Math.max(0,(v.currentTime-c.start)/Math.max(1,c.end-c.start)));
-          var visWords=allWords;
-          if(cWords>0&&allWords.length>cWords){
-            var grpCount=Math.ceil(allWords.length/cWords);
-            var gIdx=Math.min(grpCount-1,Math.floor(prog*grpCount));
-            visWords=allWords.slice(gIdx*cWords,(gIdx+1)*cWords);
-          }
-          var lines=[],line="",maxChars=cSize==="lg"?20:26;
-          visWords.forEach(function(w){if((line+" "+w).length>maxChars&&line){lines.push(line);line=w}else line=line?line+" "+w:w});
-          if(line)lines.push(line);
-          var lh=W*(fsMul+0.016);
-          var blockH=lines.length*lh;
-          var y=cPos==="top"?(90+lh):cPos==="middle"?(H/2-blockH/2+lh):(H-blockH-54);
-          if(tpl==="karaoke"){
-            var active=Math.floor(prog*visWords.length);
-            ctx.textAlign="left";
-            var flat=visWords.map(function(w,i){return{w:w,a:i===active}});
-            var rows2=[],cur=[],curW=0;
-            flat.forEach(function(o){var ww=ctx.measureText(o.w+" ").width;if(curW+ww>W*0.86&&cur.length){rows2.push(cur);cur=[];curW=0}cur.push(o);curW+=ww});
-            if(cur.length)rows2.push(cur);
-            var ky=cPos==="top"?(90+lh):cPos==="middle"?(H/2-(rows2.length*lh)/2+lh):(H-rows2.length*lh-54);
-            rows2.forEach(function(row){
-              var total=0;row.forEach(function(o){total+=ctx.measureText(o.w+" ").width});
-              var kx=(W-total)/2;
-              row.forEach(function(o){
-                var ww=ctx.measureText(o.w+" ").width;
-                if(o.a){ctx.fillStyle=cAcc;roundRect(ctx,kx-4,ky-lh+14,ww+2,lh-6,6);ctx.fill();ctx.fillStyle="#171204"}
-                else{ctx.fillStyle="rgba(0,0,0,.8)";roundRect(ctx,kx-4,ky-lh+14,ww+2,lh-6,6);ctx.fill();ctx.fillStyle="#fff"}
-                ctx.fillText(o.w,kx,ky+8);kx+=ww;
-              });
-              ky+=lh;
-            });
-          }else{
-            ctx.textAlign="center";
-            lines.forEach(function(l){
-              var txtOut=tpl==="viral"?l.toUpperCase():l;
-              var w2=ctx.measureText(txtOut).width+28;
-              if(tpl==="clean"){ctx.fillStyle="#fff";ctx.shadowColor="rgba(0,0,0,.95)";ctx.shadowBlur=12;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
-              else if(tpl==="boxed"){ctx.fillStyle="#000";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,4);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(txtOut,W/2,y+8)}
-              else if(tpl==="viral"){ctx.fillStyle="rgba(0,0,0,.88)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,10);ctx.fill();ctx.fillStyle=cAcc;ctx.shadowColor="#000";ctx.shadowBlur=6;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
-              else if(tpl==="neon"){ctx.fillStyle="rgba(8,10,16,.78)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,8);ctx.fill();ctx.strokeStyle=cAcc;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=cAcc;ctx.shadowColor=cAcc;ctx.shadowBlur=14;ctx.fillText(txtOut,W/2,y+8);ctx.shadowBlur=0}
-              else{ctx.fillStyle="rgba(0,0,0,.8)";roundRect(ctx,(W-w2)/2,y-lh+12,w2,lh,8);ctx.fill();ctx.fillStyle=cAcc;ctx.fillText(txtOut,W/2,y+8)}
-              y+=lh;
-            });
-          }
-          ctx.textAlign="left";
+          var shown=cmCaptionAt(cues,v.currentTime+offset,opts.words);
+          if(shown)cmPaintCaption(ctx,W,H,c,opts,shown);
         }
       }
       function draw(){
@@ -7911,7 +8034,7 @@ var dlAllBusy=false;
         btn.textContent="Downloading "+c.n+" / "+state.clips.length+"…";
         var dummy=document.createElement("button");
         exportFileClip(c,dummy,function(ok,errMsg){
-          statuses[c.n]=ok?{n:c.n,st:"ok",msg:"saved .mp4"}:{n:c.n,st:"bad",msg:errMsg||"export failed"};
+          statuses[c.n]=ok?{n:c.n,st:"ok",msg:"saved"}:{n:c.n,st:"bad",msg:errMsg||"export failed"};
           renderProgress();
           resolve(ok);
         });
@@ -7920,8 +8043,8 @@ var dlAllBusy=false;
     function runReady(){
       if(!ready.length){
         dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
-        renderProgress("<b>No clips could be fetched right now.</b>");
-        toast("Download All finished — could not fetch source video.");
+        renderProgress("<b>No clips were saved. Check each clip’s status below.</b>");
+        toast("No clips saved. Check the clip details.");
         return;
       }
       var idx=0,okCount=fastOkTotal;
@@ -7951,12 +8074,12 @@ var dlAllBusy=false;
       dlAllBusy=false;btn.disabled=false;btn.textContent=oldTxt;
       if(fastOkTotal>0){
         var failsN=state.clips.length-fastOkTotal;
-        renderProgress(failsN?("<b>Finished: "+fastOkTotal+" / "+state.clips.length+" FFmpeg MP4 clips saved ✓</b>"):"<b>All "+fastOkTotal+" FFmpeg 9:16 MP4 clips downloaded ✓</b> — check your Downloads folder.");
+        renderProgress(failsN?("<b>Finished: "+fastOkTotal+" / "+state.clips.length+" clips saved ✓</b>"):"<b>All "+fastOkTotal+" clips downloaded ✓</b> — check your Downloads folder.");
         toast(failsN?("Downloaded "+fastOkTotal+"/"+state.clips.length+" clips"):("All "+fastOkTotal+" FFmpeg 9:16 MP4 clips saved ✓"));
         renderClips();
       }else{
-        renderProgress("<b>No clips could be fetched right now.</b>");
-        toast("Download All finished — could not fetch source video.");
+        renderProgress("<b>No clips were saved. Check each clip’s status below.</b>");
+        toast("No clips saved. Check the clip details.");
       }
     }
     function resolveNext(){
@@ -7985,12 +8108,14 @@ var dlAllBusy=false;
         }).then(function(res){
           var mp4=new Blob([res.blob],{type:"video/mp4"});
           if(res.trimmed){
-            var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
-            downloadBlob(mp4,expName);
-            statuses[c.n]={n:c.n,st:"ok",msg:"FFmpeg .mp4"};
-            fastOkTotal++;
-            renderProgress();
-            setTimeout(downloadNextClip,300);
+            return cmSaveTrimmed(c,mp4,btn).then(function(){
+              statuses[c.n]={n:c.n,st:"ok",msg:"saved"};
+              fastOkTotal++;
+            },function(err){
+              statuses[c.n]={n:c.n,st:"bad",msg:err.message};
+            }).then(function(){
+              btn.disabled=true;renderProgress();setTimeout(downloadNextClip,300);
+            });
           }else{
             var burl=URL.createObjectURL(mp4);cmLinkFiles[key]=burl;cmLinkBlobs[key]=mp4;
             group.slice(ci-1).forEach(function(rem){rem.fileUrl=burl;rem.source="file";rem.convertedFromLink=true;rem.__rawMp4Blob=mp4;ready.push(rem)});
@@ -8594,8 +8719,16 @@ function seekTo(t){
   if(state.source==="file"){var v=$("player");v.currentTime=t;v.play().catch(function(){})}
   else if(state.ytPlayer&&state.ytReady){state.ytPlayer.seekTo(t,true);state.ytPlayer.playVideo()}
 }
+function cmRefreshCues(){
+  showCaptionPreview();
+  state.clips.forEach(function(c){
+    if((c.ytId&&c.ytId===state.ytId)||(!c.ytId&&c.fileUrl&&c.fileUrl===state.fileUrl))
+      c.captionCues=cmCaptionCues(state.transcript,c.start,c.end);
+  });
+  if(state.clips.length)renderClips();
+}
 function loadTranscriptFromText(raw){
-  state.transcript=parseTranscript(raw);renderTranscript("");
+  state.transcript=parseTranscript(raw);cmRefreshCues();renderTranscript("");
   $("tStatus").innerHTML="<b>"+state.transcript.length+" lines loaded.</b> Tap any line to play from that moment. Strong lines are used for clip captions and AI prompts.";
   toast("Transcript loaded: "+state.transcript.length+" lines");
 }
@@ -8647,7 +8780,7 @@ function parseTrackList(txt){
   return langs;
 }
 function capLoadLines(lines,routeName){
-  state.transcript=lines;renderTranscript("");
+  state.transcript=lines;cmRefreshCues();renderTranscript("");
   $("transcriptText").value=lines.map(function(l){return "["+fmt(l.t)+"] "+l.text}).join("\n");
   $("tStatus").innerHTML="<b>"+lines.length+" caption lines loaded by auto-fetch.</b> Tap any line to play from that moment.";
   $("capStatus").innerHTML="<b style='color:var(--green)'>Auto-fetch SUCCEEDED via "+routeName+"</b> — "+lines.length+" caption lines are loaded in the Transcript below, clickable as usual. You can also press “Make Clips from Strongest Lines”.";

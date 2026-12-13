@@ -10,7 +10,8 @@ const state = {};
 const context = vm.createContext({state, fmt: String});
 const functions = [
   "shortsFlowScoreSegment", "cmHighlights", "speechRatio", "energyPeakRatio",
-  "snapBoundaryToPause", "cmEven", "cmCrop916", "ratioSize", "focusAt"
+  "snapBoundaryToPause", "cmEven", "cmCrop916", "ratioSize", "focusAt",
+  "cmCaptionAt", "cmCaptionCues"
 ];
 for (const name of functions) {
   const start = html.indexOf("function " + name + "(");
@@ -20,6 +21,20 @@ for (const name of functions) {
   vm.runInContext(code.slice(0, code.lastIndexOf("}") + 1), context);
 }
 const peak = (mid, value) => ({start_time: mid - 3, end_time: mid + 3, value});
+test("captions at the original source offset change with the dialogue and clear during gaps", () => {
+  const cues = context.cmCaptionCues([
+    {t: 1779, text: "one two three four five", end: 1784},
+    {t: 1775, text: "पहली पंक्ति"},
+    {t: 1900, text: "outside the clip"}
+  ],1776,1842);
+  assert.equal(cues.length,2);
+  assert.equal(context.cmCaptionAt(cues,1776,0).words.join(" "),"पहली पंक्ति");
+  assert.equal(context.cmCaptionAt(cues,1779,3).words.join(" "),"one two three");
+  const later=context.cmCaptionAt(cues,1783,3);
+  assert.equal(later.words.join(" "),"four five");
+  assert.equal(later.active,1);
+  assert.equal(context.cmCaptionAt(cues,1784,3),null);
+});
 const rank = (duration, replay, lines = [], min = 60, max = 72) =>
   context.cmHighlights(duration, min, max, replay, lines, null, [], []);
 
@@ -260,6 +275,30 @@ test("an extractor without FFmpeg returns a full source for browser trimming", a
   assert.equal(request.has("start") || request.has("end"), false);
 });
 
+test("trimmed downloads use the caption renderer when enabled and release their temporary video", async () => {
+  let enabled=true, rendered=0, saved=0, revoked=0;
+  const clip={start:1776,end:1842,n:1,ratio:"9:16"};
+  const app=vm.createContext({
+    cmCaptionsOn:()=>enabled,
+    URL:{createObjectURL:()=>"blob:test",revokeObjectURL:()=>revoked++},
+    downloadBlob:()=>saved++,
+    exportFileClip(c,btn,done){
+      assert.equal(c.start,1776);
+      assert.equal(c.alreadyTrimmed,true);
+      assert.equal(c.fileUrl,"blob:test");
+      rendered++;
+      done(true);
+    }
+  });
+  vm.runInContext(html.slice(html.indexOf("function cmSaveTrimmed("),html.indexOf("function cmRecordClip(")),app);
+  await app.cmSaveTrimmed(clip,{}, {});
+  assert.deepEqual([rendered,saved,revoked],[1,0,1]);
+  assert.equal(clip.fileUrl,undefined);
+  enabled=false;
+  await app.cmSaveTrimmed(clip,{}, {});
+  assert.deepEqual([rendered,saved,revoked],[1,1,1]);
+});
+
 test("Download All sends exact ranges for every PC source while cloud health is offline", async () => {
   const clips = ["abcdefghijk", "0123456789_", "abcdefghijk"].map((ytId, i) => ({
     ytId, n: i + 1, source: "yt", start: i * 100, end: i * 100 + 66, ratio: "9:16", cropFocus: .4
@@ -285,6 +324,8 @@ test("Download All sends exact ranges for every PC source while cloud health is 
     return videoResponse();
   };
   app.window.__cmFetchBlob = () => assert.fail("should reuse the returned blob");
+  vm.runInContext(html.slice(html.indexOf("function cmCaptionsOn("),html.indexOf("var cmCaptionCache=")), app);
+  vm.runInContext(html.slice(html.indexOf("function cmSaveTrimmed("),html.indexOf("function cmRecordClip(")), app);
   vm.runInContext(html.slice(html.indexOf("var dlAllBusy="),
     html.indexOf("/* ---------- MY CLIPS: Extractor Server UI")), app);
   button.click();
