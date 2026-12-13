@@ -81,6 +81,21 @@ class LocalAppTest(unittest.TestCase):
         self.assertEqual(self.request("/info?url=https://example.invalid", site).status, 403)
         self.assertEqual(self.request("/captions?url=https://example.invalid", site).status, 403)
 
+    def test_invalid_range_never_fetches_whole_video(self):
+        with patch.object(server.subprocess, "run") as run:
+            for limits in ("&start=3&end=2","&start=0","&start=&end="):
+                self.assertEqual(self.request(self.path+limits).status,400)
+            run.assert_not_called()
+
+    def test_rate_table_is_bounded(self):
+        from collections import defaultdict
+        with patch.object(server,"_rate_buckets",defaultdict(list)):
+            for i in range(1000):
+                self.assertTrue(server._accept_request(i,1))
+            self.assertFalse(server._accept_request(1001,2))
+            self.assertTrue(server._accept_request(1001,62))
+            self.assertEqual(len(server._rate_buckets),1)
+
     def test_1b_ssrf_and_upload_validation(self):
         self.assertFalse(server._valid_http_url("http://127.0.0.1:8787/health"))
         self.assertFalse(server._valid_http_url("http://169.254.169.254/latest/meta-data/"))

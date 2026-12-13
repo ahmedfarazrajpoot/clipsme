@@ -12,6 +12,8 @@ from urllib.parse import urlparse, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
 import hashlib
+import math
+import threading
 import importlib.util
 import json
 import os
@@ -23,7 +25,7 @@ import tempfile
 import time
 from collections import defaultdict
 
-HOST = os.environ.get("HOST", "0.0.0.0")
+HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8787"))
 API_KEY = os.environ.get("EXTRACTOR_API_KEY", "").strip()
 COOKIES_FILE = os.environ.get("YTDLP_COOKIES_FILE", "").strip()
@@ -45,6 +47,22 @@ ALLOWED_HOSTS = {
 }
 
 _rate_buckets = defaultdict(list)
+_rate_lock = threading.Lock()
+
+
+def _accept_request(ip, now):
+    with _rate_lock:
+        if ip not in _rate_buckets and len(_rate_buckets) >= 1000:
+            for key, times in list(_rate_buckets.items()):
+                if not times or now-times[-1] >= 60:
+                    del _rate_buckets[key]
+            if len(_rate_buckets) >= 1000:
+                return False
+        bucket = [t for t in _rate_buckets[ip] if now-t < 60]
+        if len(bucket) >= RATE_LIMIT_PER_MIN:
+            return False
+        _rate_buckets[ip] = bucket + [now]
+        return True
 
 
 def _ytdlp_cmd_prefix():
@@ -80,7 +98,8 @@ def _base_cmd():
         cmd.extend(["--js-runtimes", "node"])
     ck = _active_cookies_file()
     if ck:
-        cmd.extend(["--cookies", ck])
+        cmd.extend(["--cookies", ck, "--match-filters", "availability=public",
+                    "--match-filters", "availability=unlisted"])
     if PROXY_URL:
         cmd.extend(["--proxy", PROXY_URL])
     return cmd
@@ -100,7 +119,7 @@ def _clip_filter(ratio, fx):
 def _valid_http_url(u: str) -> bool:
     try:
         parsed = urlparse(u)
-        return parsed.scheme in ("http", "https") and (parsed.hostname or "").lower() in ALLOWED_HOSTS
+        return parsed.scheme in ("http", "https") and parsed.username is None and parsed.port in (None,80,443) and parsed.hostname in ALLOWED_HOSTS
     except Exception:
         return False
 
@@ -249,19 +268,20 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             if got != API_KEY:
                 self._json(401, {"error": "unauthorized"})
                 return False
-        ip = self.client_address[0]
-        now = time.time()
-        if len(_rate_buckets) > 1000:
-            for stale_ip in [k for k, ts in list(_rate_buckets.items()) if not ts or now - ts[-1] >= 60]:
-                _rate_buckets.pop(stale_ip, None)
-        bucket = [t for t in _rate_buckets[ip] if now - t < 60]
-        if len(bucket) >= RATE_LIMIT_PER_MIN:
-            _rate_buckets[ip] = bucket
+        if not _accept_request(self.client_address[0], time.monotonic()):
             self._json(429, {"error": "rate limit exceeded"})
             return False
-        bucket.append(now)
-        _rate_buckets[ip] = bucket
         return True
+
+    def _can_change_cookies(self):
+        # Called only after the API key check. Local settings stay on this PC.
+        if API_KEY:
+            return True
+        origin = self.headers.get("Origin")
+        return (self.client_address[0] in ("127.0.0.1","::1")
+                and self.server.server_address[0] in ("127.0.0.1","::1")
+                and self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
+                and origin in (None,f"http://127.0.0.1:{PORT}",f"http://localhost:{PORT}"))
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -272,6 +292,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         if not self._check_auth_and_rate():
             return
+        if parsed.path == "/cookies" and not self._can_change_cookies():
+            return self._json(403, {"error":"Use local settings or an authenticated server"})
         if parsed.path != "/cookies":
             self._json(404, {"error": "not found"})
             return
@@ -322,6 +344,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                     except OSError:
                         pass
             return
+        if parsed.path == "/cookies" and not self._can_change_cookies():
+            return self._json(403, {"error":"Use local settings or an authenticated server"})
         if parsed.path != "/cookies":
             self._json(404, {"error": "not found"})
             return
@@ -361,7 +385,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urlparse(self.path)
-        qs = parse_qs(parsed.query)
+        qs = parse_qs(parsed.query, keep_blank_values=True)
 
         if parsed.path == "/health":
             saved = bool(_active_cookies_file())
@@ -407,7 +431,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 raw = he.read(1_000_000)
                 status = he.code
             except Exception as exc:
-                self._json(502, {"error": {"message": f"upstream YouTube API error: {exc}"}})
+                self._json(502, {"error": {"message": "YouTube API request failed"}})
                 return
             self.send_response(status)
             self._cors_headers()
@@ -435,7 +459,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             e_str = (qs.get("end") or [""])[0].strip()
             ratio = (qs.get("ratio") or ["9:16"])[0].strip()
             fx_s = (qs.get("fx") or ["0.5"])[0].strip()
-            if not (re.fullmatch(r"\d+(\.\d+)?", s_str) and re.fullmatch(r"\d+(\.\d+)?", e_str) and float(e_str) > float(s_str)):
+            if not (re.fullmatch(r"\d+(\.\d+)?", s_str) and re.fullmatch(r"\d+(\.\d+)?", e_str) and math.isfinite(float(e_str)) and float(e_str) > float(s_str)):
                 self._json(400, {"error": "valid start and end seconds required"})
                 return
             start_v, end_v = float(s_str), float(e_str)
@@ -465,7 +489,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             self._handle_captions(target, lang)
         elif parsed.path == "/download":
             q_str = (qs.get("quality") or ["1080"])[0]
-            q = int(q_str) if q_str.isdigit() else 1080
+            q = int(q_str) if re.fullmatch(r"[0-9]{3,4}", q_str) else 1080
             start_s = (qs.get("start") or [""])[0].strip()
             end_s = (qs.get("end") or [""])[0].strip()
             ratio = (qs.get("ratio") or [""])[0].strip()
@@ -474,6 +498,9 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             stream_mode = (qs.get("stream") or ["1"])[0] == "1"
             start = float(start_s) if re.match(r"^\d+(\.\d+)?$", start_s) else None
             end = float(end_s) if re.match(r"^\d+(\.\d+)?$", end_s) else None
+            if ("start" in qs or "end" in qs) and (start is None or end is None or
+                    not math.isfinite(start) or not math.isfinite(end) or end <= start):
+                return self._json(400, {"error":"valid start and end seconds required"})
             self._handle_download(target, max(144, min(2160, q)), start, end, ratio, stream_mode, fx_v)
         else:
             self._json(404, {"error": "not found"})
@@ -493,7 +520,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 "duration": dur,
                 "lengthSeconds": dur,
                 "heatmap": info.get("heatmap") or [],
-                "language": info.get("language") or "",
+                "language": info.get("language") or next(
+                    (k[:-5] for k in (info.get("automatic_captions") or {}) if k.endswith("-orig")), ""),
                 "sourceHeight": max((f.get("height") or 0 for f in info.get("formats") or []
                                      if f.get("vcodec") != "none"), default=0),
                 "thumbnail": info.get("thumbnail", ""),
@@ -526,6 +554,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 if not vtts:
                     self._json(404, {"error": "no captions found", "lines": []})
                     return
+                vtts.sort(key=lambda f: (f != f"sub.{lang}.vtt", f))
                 vtt_path = os.path.join(tmpdir, vtts[0])
                 vtt_text = open(vtt_path, "r", encoding="utf-8", errors="replace").read()
                 lines = _parse_vtt(vtt_text)

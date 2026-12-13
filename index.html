@@ -44,6 +44,9 @@ window.addEventListener("appinstalled",function(){window.__cmInstalled=true;wind
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is ClipsMe really free?","acceptedAnswer":{"@type":"Answer","text":"Yes — ClipsMe is 100% free and unlimited. Clip as many videos as you like with no video cap, no paid plans, and captions included on every clip."}},{"@type":"Question","name":"Are my videos uploaded to your server?","acceptedAnswer":{"@type":"Answer","text":"By default, uploaded video files are analysed and trimmed directly inside your own browser, and closing the tab clears your session. When the optional ClipsMe FFmpeg extractor is connected for faster 1080×1920 cutting, clips from an uploaded file under 150 MB can be sent to that extractor solely to return the trimmed MP4."}},{"@type":"Question","name":"How many clips do I get from one video?","acceptedAnswer":{"@type":"Answer","text":"Up to 10 distinct highlights per video. Each clip is at least one minute long."}},{"@type":"Question","name":"Can ClipsMe fetch YouTube captions automatically?","acceptedAnswer":{"@type":"Answer","text":"The Transcript section's Auto-Fetch button asks YouTube for the video's caption track and logs the real answer it gets. YouTube blocks caption files for most third-party pages, so on many connections the request is refused — the log shows exactly that. The fallback always works: open the video on YouTube, open the description, tap Open transcript, copy it, and paste it into the Transcript section. Timestamps are kept and lines are clickable."}},{"@type":"Question","name":"How do downloads work for YouTube, Twitch, Kick and Vimeo clips?","acceptedAnswer":{"@type":"Answer","text":"Clips made from a video file you upload export directly as real video files to your Gallery or Downloads folder. Clips from a YouTube, Twitch, Kick or Vimeo link play inside ClipsMe's own player, in the browser. To get the real trimmed video file of a linked clip, tap the clip's Download button — ClipsMe fetches the video, trims the exact segment on your device (9:16, captions burned in) and downloads a real playable video file straight to your Downloads folder; after that every clip of that video downloads in one click, and Download All Clips in the Library does them all at once. It never asks you to pick or attach the video file. If the video's file cannot be reached, the button says so plainly and nothing is saved."}},{"@type":"Question","name":"Which browser works best?","acceptedAnswer":{"@type":"Answer","text":"Chrome or Edge give the complete experience, including direct file exports and one-tap install. Safari on iPhone runs clipping, captions and exports, and installs via Share → Add to Home Screen. Firefox runs the full app inside the tab."}},{"@type":"Question","name":"Can I clip a live stream while it is still live?","acceptedAnswer":{"@type":"Answer","text":"Yes, in a practical way: load the live channel in the Streamer Clipper, set your session length, and create the clip plan. Live channels open live — timestamps apply to the recorded VOD of that session once it ends. For finished VODs on Twitch and YouTube, everything works immediately."}},{"@type":"Question","name":"Which size should I choose — 9:16, 1:1 or 16:9?","acceptedAnswer":{"@type":"Answer","text":"For TikTok, Shorts and Reels choose 9:16 — it fills the phone screen. 1:1 suits feed posts where vertical gets cropped by the app layout. 16:9 is for YouTube videos and desktop viewing."}},{"@type":"Question","name":"Can I post the clips commercially? Who owns them?","acceptedAnswer":{"@type":"Answer","text":"Your clips are yours. But the rights to the source video are your responsibility: only clip content you made, own, or have permission to reuse, and follow each platform's rules."}},{"@type":"Question","name":"Is there an APK I can download?","acceptedAnswer":{"@type":"Answer","text":"There is no signed .apk file yet, and this page will not fake one — a Play Store APK/AAB can only be signed for a domain the owner controls, so that step needs the owner's own domain, Google Play account and signing key. Everything preparable without those is ready on the Download page in the Play Store Pack: a live check of this page's real manifest and icons, an assetlinks.json generator, and the exact Bubblewrap and Play Console steps. What you can download right now is the complete ClipsMe app as one real file (clipsme-app.html), and the Download App button installs the app straight from your browser wherever the browser allows it; on iPhone that is Safari's Share → Add to Home Screen, because Apple gives web pages no install prompt."}},{"@type":"Question","name":"What do the live-data tools need to work?","acceptedAnswer":{"@type":"Answer","text":"The site owner's connection turns on ClipsMe's live-data tools — the Channel Comparison, the Video Analyzer and the Search Explorer — all reading real data. It is set up once by the owner in Owner Mode and kept in the owner's own browser."}}]}</script>
 <link rel="icon" type="image/png" sizes="192x192" href="assets/icon-192.png">
 <title>ClipsMe — AI Video Clipping for Every Browser</title>
+<link rel="preload" href="fonts/font-02.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/font-05.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/font-12.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="dns-prefetch" href="https://www.youtube.com">
 <link rel="dns-prefetch" href="https://player.twitch.tv">
@@ -133,6 +136,7 @@ input[type=email]:focus,input[type=password]:focus{border-color:var(--gold);box-
 .download-top-btn:hover{filter:brightness(1.06);transform:translateY(-2px);box-shadow:0 22px 44px rgba(255,215,0,.38),0 10px 20px rgba(0,0,0,.55),0 4px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.78)}
 .download-top-btn:active{transform:translateY(1px);box-shadow:0 8px 16px rgba(212,175,55,.26),0 3px 8px rgba(0,0,0,.5),0 1px 0 #6A4B08,inset 0 1px 0 rgba(255,255,255,.55)}
 .topbar{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#141008 0%,#080604 100%);border-bottom:1px solid rgba(212,175,55,.28);box-shadow:0 22px 44px rgba(0,0,0,.62),0 6px 18px rgba(212,175,55,.08),inset 0 -1px 0 rgba(252,246,186,.08)}
+.topbar-in .menubar{flex-basis:100%}
 .topbar-in{display:flex;align-items:center;gap:14px 16px;padding:13px 0;flex-wrap:wrap}
 .brand{font-family:"Cinzel",serif;font-weight:700;font-size:1.42rem;text-decoration:none;letter-spacing:.22em;background:var(--gold-grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand span{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink)}
@@ -917,6 +921,7 @@ html[data-theme="light"] .menubar .menu-link.cap-on{color:#1a1a1a}
 html[data-theme="light"] #playerEmpty{background:#f3f1ea!important;color:#4a4a45!important}
 html[data-theme="light"] #playerEmpty b{color:#1a1a1a!important}
 html[data-theme="light"] #playerEmpty>div:first-child{color:#8c6e37!important}
+html[data-theme="light"] .size-badge,html[data-theme="light"] .cap-log{background:#f3f1ea;color:#383834}
 html[data-theme="light"] .tabs,html[data-theme="light"] .seg{background:#f3f1ea;border-color:#e2dfd7;box-shadow:none}
 html[data-theme="light"] .tab,html[data-theme="light"] .seg button{color:#1a1a1a}
 html[data-theme="light"] .tab:hover,html[data-theme="light"] .seg button:hover{color:#1a1a1a;background:#eae6dc}
@@ -1246,7 +1251,7 @@ input[type=text],input[type=url],input[type=number],input[type=email],input[type
 /* --- Calm Quiet-Luxury Light Mode (#FAF8F3 page, #FFFFFF cards, #F3F1EA sections, #1A1A1A / #4A4A45 text, muted #B9975B/#C9A227 gold, soft shadows, line-height 1.6) --- */
 html[data-theme="light"] .topbar{background:#faf8f3;border-bottom:1px solid #e5e1d8;box-shadow:0 2px 12px rgba(26,26,26,.05)}
 html[data-theme="light"] .brand{background:none;-webkit-background-clip:initial;background-clip:initial;color:#1a1a1a}
-html[data-theme="light"] .brand span{color:#b9975b}
+html[data-theme="light"] .brand span{color:#795918}
 html[data-theme="light"] .hero{background:#faf8f3;border-bottom:1px solid #e5e1d8}
 html[data-theme="light"] #studio,html[data-theme="light"] #cmPageBar,html[data-theme="light"] footer{background:#f3f1ea;border-top:1px solid #e5e1d8;border-bottom:1px solid #e5e1d8}
 html[data-theme="light"] #library{background:#faf8f3}
@@ -1355,8 +1360,24 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
 @media(hover:none){.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.clip,.tool-card,.price,.blog-card,.cm-hub-card,.trend-card,.mw-card,.save-card,.hero-side,html[data-theme="light"] .soc-pill{transition:none}.clip:hover,.tool-card:hover,.price:hover,.blog-card:hover,.cm-hub-card:hover,.trend-card:hover,.mw-card:hover,.save-card:hover,.hero-side:hover,html[data-theme="light"] .clip:hover,html[data-theme="light"] .tool-card:hover,html[data-theme="light"] .price:hover,html[data-theme="light"] .blog-card:hover,html[data-theme="light"] .cm-hub-card:hover,html[data-theme="light"] .trend-card:hover,html[data-theme="light"] .mw-card:hover,html[data-theme="light"] .save-card:hover,html[data-theme="light"] .hero-side:hover,html[data-theme="light"] .soc-pill:hover,.btn:hover,.btn:active,.btn.ghost:hover,.btn.ghost:active{transform:none}}
 </style>
+<style>
+@media(max-width: 900px){
+  .topbar a.brand,.topbar #hdrExtStatus,.topbar #hdrApiStatus,.footer-links a{min-width:44px!important;min-height:44px!important}
+  .footer-links a{display:inline-flex;align-items:center;justify-content:center}
+}
+</style>
+<style>
+.menubar.cap-hidden{display:none}
+.cap-close{position:relative;top:auto;left:auto;flex:none;align-self:center;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.95rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25);z-index:3}
+.cap-close:hover{color:#fcf6ba;border-color:#f0d47a}
+.cap-close:active{transform:scale(.94)}
+.cap-open{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:90;align-items:center;gap:7px;background:var(--gold-btn);color:#1a1405;border:1px solid #f6e08a;border-radius:999px;padding:11px 19px;font-weight:800;font-size:.9rem;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(0,0,0,.5),0 8px 20px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.55)}
+.cap-open:active{transform:scale(.96)}
+body.cap-nav-hidden .cap-open{display:inline-flex}
+</style>
 </head>
 <body>
+<script>try{if(localStorage.getItem("cmOwnerModeV1")==="1")document.body.classList.add("cm-owner")}catch(e){}</script>
 
 
 
@@ -1891,7 +1912,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     <p style="color:var(--muted);font-size:.86rem;margin:8px 0 8px;line-height:1.55">Paste or upload your Netscape <code>youtube.com</code> <code>cookies.txt</code> once to save it on the Render server (<code>yt-dlp --cookies</code>). Never shown to normal visitors or saved in HTML. For persistence across Render container rebuilds, also set <code>YTDLP_COOKIES_FILE=/etc/secrets/cookies.txt</code> in Render Secret Files.</p>
     <textarea id="ownerCookiesText" rows="2" placeholder="Paste Netscape youtube.com cookies.txt here (optional) or choose a .txt file below…" style="width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem"></textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      <input type="file" id="ownerCookiesFile" accept=".txt,text/plain" style="max-width:250px">
+      <input type="file" id="ownerCookiesFile" aria-label="YouTube cookies file" accept=".txt,text/plain" style="max-width:250px">
       <button class="btn small" id="ownerCookiesSave" type="button">Save Cookies to Server</button>
       <button class="btn small ghost" id="ownerCookiesClear" type="button">Clear Cookies</button>
       <span id="ownerCookiesMsg" style="color:var(--muted);font-size:.84rem"></span>
@@ -1914,7 +1935,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <span id="ownerAiKeyMsg" style="color:var(--muted);font-size:.84rem"></span>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid rgba(212,175,55,.16)">
-      <input type="password" id="ownerAdminTokenInput" placeholder="Owner Server Token (optional — matches Render CLIPSME_OWNER_TOKEN)" style="flex:1;min-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem" aria-label="Owner server token" autocomplete="off">
+      <input type="password" id="ownerAdminTokenInput" placeholder="Owner Server Token (matches Render CLIPSME_OWNER_TOKEN)" style="flex:1;min-width:220px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem" aria-label="Owner server token" autocomplete="off">
       <button class="btn small ghost" id="ownerAdminTokenClear" type="button">Clear Token</button>
       <span id="ownerAdminTokenMsg" style="color:var(--muted);font-size:.84rem"></span>
     </div>
@@ -2955,7 +2976,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <label class="flabel">Stream preview</label>
     <div class="playerbox" id="streamBox">
-      <div id="streamHolder" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:20px;text-align:center">No stream loaded yet. Paste a Twitch, Kick or YouTube link above and press Load Stream — the real player opens here.</div>
+      <div id="streamHolder" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#f3f1ea;padding:20px;text-align:center">No stream loaded yet. Paste a Twitch, Kick or YouTube link above and press Load Stream — the real player opens here.</div>
     </div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px">
       <button class="btn" id="makeStreamClips" type="button">Auto-Create 10 Stream Clips</button>
@@ -2977,7 +2998,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
     </div>
     <label class="flabel">Editor preview</label>
     <div class="playerbox">
-      <div id="editHolder" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:var(--muted);padding:20px;text-align:center">No video loaded in the editor yet.</div>
+      <div id="editHolder" style="aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;color:#f3f1ea;padding:20px;text-align:center">No video loaded in the editor yet.</div>
       <div class="caption-overlay" id="editCapOverlay" hidden><span id="editCapText"></span></div>
       <div id="editTitleOverlay" hidden style="position:absolute;top:10px;left:10px;background:rgba(10,9,5,.85);border:1px solid var(--gold-dim);color:var(--gold2);font-weight:800;border-radius:8px;padding:6px 12px;font-size:.92rem"></div>
     </div>
@@ -3826,7 +3847,7 @@ html[data-theme="light"] .key-row input{background:#ffffff!important;color:#1a1a
       <input type="text" id="lenTitle" placeholder="Type your title…">
       <div class="len-meter"><i id="lenTitleBar"></i></div>
       <div class="len-count" id="lenTitleCount">0 / 100 characters</div>
-      <div class="status" id="lenTitlePreview" style="margin-top:10px">Phone preview: your title as phones show it will appear here.</div>
+      <div class="status" id="lenTitlePreview" style="margin-top:10px;overflow-wrap:anywhere">Phone preview: your title as phones show it will appear here.</div>
       <label class="flabel" for="lenDesc">Description</label>
       <textarea id="lenDesc" rows="4" placeholder="Paste your description…"></textarea>
       <div class="len-meter"><i id="lenDescBar"></i></div>
@@ -5307,13 +5328,13 @@ var analysisNoted=false;
 function speechRatio(a,b){
   if(!state.speechMap||!state.speechMap.length)return 0;
   var n=0,s=0;
-  for(var i=Math.floor(a*4);i<state.speechMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b){n++;if(state.speechMap[i])s++}}
+  for(var i=Math.floor(a*4);i<state.speechMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b&&typeof state.speechMap[i]==="boolean"){n++;if(state.speechMap[i])s++}}
   return n?s/n:0;
 }
 function energyPeakRatio(a,b){
   if(!state.rmsMap||!state.rmsMap.length)return 0;
   var n=0,sum=0,pk=0;
-  for(var i=Math.floor(a*4);i<state.rmsMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b){n++;var v=state.rmsMap[i];sum+=v;if(v>pk)pk=v}}
+  for(var i=Math.floor(a*4);i<state.rmsMap.length&&i<b*4;i++){var t=i*0.25;if(t>=a&&t<b&&Number.isFinite(state.rmsMap[i])){n++;var v=state.rmsMap[i];sum+=v;if(v>pk)pk=v}}
   return n?Math.min(1,(sum/n)*0.65+pk*0.35):0;
 }
 function snapBoundaryToPause(sec,winMin,winMax,isEnd){
@@ -5321,6 +5342,7 @@ function snapBoundaryToPause(sec,winMin,winMax,isEnd){
   var map=state.speechMap,best=sec,bestDist=1e9;
   var loIdx=Math.max(1,Math.floor((sec+winMin)/0.25)),hiIdx=Math.min(map.length-2,Math.ceil((sec+winMax)/0.25));
   for(var i=loIdx;i<=hiIdx;i++){
+    if(map[i-1]==null||map[i]==null)continue;
     var match=isEnd?(map[i-1]&&!map[i]):(!map[i-1]&&map[i]);
     if(match){var t=i*0.25,d=Math.abs(t-sec);if(d<bestDist){bestDist=d;best=t}}
   }
@@ -5352,7 +5374,8 @@ function analysisDoneNote(){
   if(state.source!=="file"||analysisNoted)return;
   if(state.speechMap&&state.sceneCuts){
     analysisNoted=true;
-    setStatus("<b>Media analysis ready</b> for "+escapeHtml(state.fileName)+": <b>"+fmt(state.silenceSec||0)+"</b> of silence / dead air measured, <b>"+state.sceneCuts.length+" scene cuts</b> found, face / subject tracking mapped. Press <b>Find Highlights</b> — Auto Curation places clips on the speech, starts them on scene cuts, and keeps the subject centred in vertical frames.");
+    var audioNote=state.silenceSec==null?"Audio sampled at scene checkpoints":"<b>"+fmt(state.silenceSec)+"</b> of silence measured";
+    setStatus("<b>Media analysis ready</b> for "+escapeHtml(state.fileName)+" · "+audioNote+", <b>"+state.sceneCuts.length+" scene cuts</b> found, face / subject tracking mapped. Press <b>Find Highlights</b> — Auto Curation places clips on the speech, starts them on scene cuts, and keeps the subject centred in vertical frames.");
   }
 }
 function analyzeFileMedia(f){
@@ -5377,10 +5400,30 @@ function analyzeFileMedia(f){
   try{
     var url=URL.createObjectURL(f);
     var v=document.createElement("video");v.muted=true;v.playsInline=true;v.preload="auto";v.src=url;
+    // Sample large files at the frame checkpoints without reading the whole file into memory.
+    var audioCtx,meter,wave,sampled=[],reading=false,closed=false;
+    if(AC&&f.size>=150*1024*1024){
+      try{
+        audioCtx=new AC();
+        var input=audioCtx.createMediaElementSource(v),silent=audioCtx.createGain();
+        silent.gain.value=0;
+        meter=audioCtx.createAnalyser();meter.fftSize=2048;
+        wave=new Float32Array(meter.fftSize);
+        input.connect(meter);meter.connect(silent);silent.connect(audioCtx.destination);
+        v.muted=false;
+        audioCtx.resume().catch(function(){meter=null});
+      }catch(e){meter=null}
+    }
+    function releaseSampler(){
+      if(closed)return;
+      closed=true;v.pause();URL.revokeObjectURL(url);
+      if(audioCtx)audioCtx.close().catch(function(){});
+    }
+    v.addEventListener("error",releaseSampler,{once:true});
     var cv=document.createElement("canvas");cv.width=64;cv.height=36;var cx=cv.getContext("2d",{willReadFrequently:true});
     v.addEventListener("loadedmetadata",function(){
       var dur=v.duration;
-      if(!isFinite(dur)||dur<=0){URL.revokeObjectURL(url);return}
+      if(!isFinite(dur)||dur<=0){releaseSampler();return}
       /* 40 samples is plenty for scene cuts + subject tracking — the old
          100 sequential seeks kept the decoder busy for most of a minute
          on long videos and fought the main player for it. */
@@ -5388,12 +5431,19 @@ function analyzeFileMedia(f){
       var fd=null;try{fd=window.FaceDetector?new FaceDetector({fastMode:true}):null}catch(e){fd=null}
       var seekSeq=0;
       function sample(){
-        if(state.source!=="file"||state.fileUrl!==fileSource){URL.revokeObjectURL(url);return}
+        if(closed)return;
+        if(state.source!=="file"||state.fileUrl!==fileSource){releaseSampler();return}
         if(idx>=samples){
+          if(sampled.length){
+            var peak=sampled.reduce(function(m,x){return Math.max(m,x)},0);
+            state.rmsMap=sampled.map(function(x){return x/Math.max(peak,0.01)});
+            state.speechMap=sampled.map(function(x){return x>Math.max(0.008,peak*0.09)});
+            state.silenceSec=null;
+          }
           state.sceneCuts=cuts;state.trackStep=step;state.motionMap=motionPts;state.faceMap=facePts;state.focusMap=facePts.length?facePts.concat(motionPts):motionPts;
           var eb=$("trackEngineBadge");
           if(eb)eb.textContent=facePts.length?("👤 "+facePts.length+" Faces + ⚡ "+motionPts.length+" Motion"):("⚡ "+motionPts.length+" Motion Points Mapped");
-          URL.revokeObjectURL(url);analysisDoneNote();return;
+          releaseSampler();analysisDoneNote();return;
         }
         var mySeq=++seekSeq;
         v.currentTime=Math.min(dur-0.05,idx*step);
@@ -5403,6 +5453,7 @@ function analyzeFileMedia(f){
         setTimeout(function(){if(seekSeq===mySeq){idx++;sample()}},1200);
       }
       v.addEventListener("seeked",function(){
+        if(closed||reading)return;
         seekSeq++;
         try{
           cx.drawImage(v,0,0,64,36);
@@ -5418,13 +5469,27 @@ function analyzeFileMedia(f){
           prev=gray;
           if(fd&&v.videoWidth){var ft=Math.round(idx*step*10)/10;fd.detect(v).then(function(faces){if(faces&&faces.length){var b=faces[0].boundingBox;var fpt={t:ft,x:Math.min(0.92,Math.max(0.08,(b.x+b.width/2)/v.videoWidth))};facePts.push(fpt);focus.push(fpt)}}).catch(function(){})}
         }catch(e){}
-        idx++;sample();
+        if(!meter){idx++;sample();return}
+        reading=true;
+        var pos=Math.floor(v.currentTime*4);
+        v.play().catch(function(){meter=null});
+        setTimeout(function(){
+          if(closed)return;
+          v.pause();
+          if(meter&&audioCtx.state==="running"){
+            meter.getFloatTimeDomainData(wave);
+            var power=0;
+            for(var k=0;k<wave.length;k++)power+=wave[k]*wave[k];
+            sampled[pos]=Math.sqrt(power/wave.length);
+          }
+          reading=false;idx++;sample();
+        },150);
       });
       sample();
     });
   }catch(e){}
 }
-function escapeHtml(s){return s.replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 
 /* ---------- YouTube ---------- */
 function ytIdFrom(url){
@@ -5436,11 +5501,16 @@ function ytIdFrom(url){
      often add "Check this out:" before the URL). */
   var u=s.match(/https?:\/\/[^\s<>"']+/i);
   var link=u?u[0].replace(/[),.;]+$/,""):s;
-  var m=link.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?[^#\s]*v=|shorts\/|live\/|embed\/|v\/)|youtube-nocookie\.com\/embed\/)([A-Za-z0-9_-]{11})/i);
-  if(m)return m[1];
-  /* Any youtube.com URL carrying a v= parameter, in any position. */
-  m=link.match(/[?&]v=([A-Za-z0-9_-]{11})/);
-  return m?m[1]:null;
+  try{
+    var parsed=new URL(/^https?:\/\//i.test(link)?link:"https://"+link);
+    var host=parsed.hostname.toLowerCase(),parts=parsed.pathname.split("/");
+    var id=null;
+    if(/^(www\.)?youtu\.be$/.test(host))id=parts[1];
+    else if(/(^|\.)youtube\.com$/.test(host)||/(^|\.)youtube-nocookie\.com$/.test(host)){
+      id=/^(shorts|live|embed|v)$/.test(parts[1])?parts[2]:parsed.searchParams.get("v");
+    }
+    return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?id:null;
+  }catch(e){return null}
 }
 /* Auto-detect the FULL length of the loaded YouTube video — fully automatic,
    the user never has to press Play or wait on the video. Three routes run in
@@ -5570,6 +5640,10 @@ async function cmVideoInfo(id,needHighlights,active){
   var other=await backup;
   return usable(other)?other:primary;
 }
+function cmSourceLanguage(info){
+  // Some replays omit the audio language. A title hint only selects a track to try.
+  return info.language||(/[\u0900-\u097f]/.test(info.title||"")?"hi":"en");
+}
 async function cmCaptionLines(id,lang){
   var pc="http://127.0.0.1:8787";
   var base=String(window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG||{}).extractorUrl||"").replace(/\/+$/,"");
@@ -5666,13 +5740,10 @@ function probeYtMeta(id,cb){
    number, read off the video on YouTube. */
 function parseManualDur(str){
   if(!str)return 0;
-  var s=String(str).trim().replace(/\s+/g,"").replace("：",":");if(!s)return 0;
-  if(/^\d+$/.test(s))return +s;
-  var p=s.split(":").map(function(x){return +x});
-  if(p.some(function(x){return isNaN(x)||x<0}))return 0;
-  if(p.length===2)return p[0]*60+p[1];
-  if(p.length===3)return p[0]*3600+p[1]*60+p[2];
-  return 0;
+  var s=String(str).trim().replace(/：/g,":").replace(/\s*:\s*/g,":");
+  if(!/^\d+(?::[0-5]?\d){0,2}$/.test(s))return 0;
+  var total=s.split(":").reduce(function(n,part){return n*60+Number(part)},0);
+  return Number.isSafeInteger(total)?total:0;
 }
 function manualDuration(){var mi=$("manualDur");return mi?parseManualDur(mi.value):0}
 /* Typing a length takes effect IMMEDIATELY: the moment a valid time
@@ -6110,15 +6181,16 @@ function cmPreviewCaption(stage,c,t){
 function cmCaptionsOn(){return !!($("optCaptions")&&$("optCaptions").checked)}
 var cmCaptionCache=new Map();
 function cmGetCaptions(id,lang){
-  if(!cmCaptionCache.has(id)){
+  var key=id+"|"+(lang||"en");
+  if(!cmCaptionCache.has(key)){
     var request=cmCaptionLines(id,lang).then(function(lines){
-      if(!lines.length)cmCaptionCache.delete(id);
+      if(!lines.length&&cmCaptionCache.get(key)===request)cmCaptionCache.delete(key);
       return lines;
     });
     if(cmCaptionCache.size>=10)cmCaptionCache.delete(cmCaptionCache.keys().next().value);
-    cmCaptionCache.set(id,request);
+    cmCaptionCache.set(key,request);
   }
-  return cmCaptionCache.get(id);
+  return cmCaptionCache.get(key);
 }
 async function cmExportCues(c){
   if(!cmCaptionsOn())return [];
@@ -6209,7 +6281,7 @@ function cmHighlights(dur,low,high,heat,lines,audio,cuts,existing){
     var end=start+target;
     if(!peak&&starts.has(start))return;
     starts.add(start);
-    var nearby=cuts.filter(function(t){return t>=0&&Math.abs(t-start)<=2});
+    var nearby=cuts.filter(function(t){return t>=0&&Math.abs(t-start)<=2}).sort(function(a,b){return Math.abs(a-start)-Math.abs(b-start)});
     var snap=nearby.length?Math.round(nearby[0]):start;
     if(audio&&audio.length&&!nearby.length)snap=Math.round(snapBoundaryToPause(start,-2,2,false));
     if(snap>=0&&snap+target<=dur){start=snap;end=start+target}
@@ -6351,9 +6423,7 @@ function frameLabel(r){var s=ratioSize(r);var name=r==="9:16"?"9:16 Portrait":r=
    crop stretched over the full 1080×1920 canvas, exactly like the
    FFmpeg filter. */
 function cmEven(n){n=Math.round(n);return n%2?n+1:n}
-/* Crop-position setting for the whole Studio: "face" (default,
-   face-tracking ON), "centre" or "left" — picked with the
-   Left / Centre / Face-track buttons under the Crop Calculator. */
+/* Studio starts with a fixed center crop until a tracking mode is selected. */
 var cmCropMode="centre";
 var cmLastSrc={w:1920,h:1080};
 /* Crop in source coordinates before scaling to the Full HD output. */
@@ -6377,14 +6447,15 @@ function cmCrop916(vw,vh,fx,mode){
 }
 function cmSplit916(vw,vh,fx,mode){
   vw=Math.round(+vw)||1920;vh=Math.round(+vh)||1080;
-  var ch=vh-(vh%2),cw=cmEven(ch*9/8);if(cw>vw)cw=vw-(vw%2);
+  var ch=vh-(vh%2),cw=cmEven(ch*9/8);if(cw>vw){cw=vw-(vw%2);ch=Math.min(ch,cmEven(cw*8/9))}
+  var y=Math.max(0,Math.round((vh-ch)/2));
   var maxX=Math.max(0,vw-cw),bottomX=Math.round(maxX/2),topX=0;
   mode=mode||(typeof fx==="number"?"face":"centre");
   if(mode==="centre")topX=bottomX;
   else if((mode==="face"||mode==="motion")&&typeof fx==="number"&&isFinite(fx))topX=Math.max(0,Math.min(maxX,Math.round(fx*vw-cw/2)));
   var scale=1080/cw;
   var outW=1080,outH=960;
-  return{srcW:vw,srcH:vh,w:cw,h:ch,topX:topX,bottomX:bottomX,y:0,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"[0:v]crop="+cw+":"+ch+":"+topX+":0,scale="+outW+":"+outH+"[t];[0:v]crop="+cw+":"+ch+":"+bottomX+":0,scale="+outW+":"+outH+"[b];[t][b]vstack"};
+  return{srcW:vw,srcH:vh,w:cw,h:ch,topX:topX,bottomX:bottomX,y:y,mode:mode,outW:outW,outH:outH,scale:scale,scaleTxt:scale.toFixed(3),ffmpeg:"[0:v]crop="+cw+":"+ch+":"+topX+":"+y+",scale="+outW+":"+outH+"[t];[0:v]crop="+cw+":"+ch+":"+bottomX+":"+y+",scale="+outW+":"+outH+"[b];[t][b]vstack"};
 }
 function cmCropLine(c){
   var cr=(c&&c.crop)||cmCrop916(1920,1080,0.5,"centre");
@@ -6415,7 +6486,7 @@ function cmShowCropCalc(vw,vh){
     ff1="<code>FFmpeg: "+cr.ffmpeg+"</code>";
   }
   var sp=cmSplit916(W,H,cmCropMode==="left"?0:0.5,cmCropMode);
-  var line2="<span>Split screen: two <b>1080×960</b> halves stacked — top crop "+sp.w+"×"+sp.h+" "+(isTracked?"<b>follows the tracked subject</b>":("at x "+sp.topX))+", bottom at centre x "+sp.bottomX+", each scale "+sp.scaleTxt+"×</span>";
+  var line2="<span>Split screen: two <b>1080×960</b> halves stacked — top crop "+sp.w+"×"+sp.h+" "+(isTracked?"<b>follows the tracked subject</b>":("at x "+sp.topX))+", bottom at centre x "+sp.bottomX+", y "+sp.y+", each scale "+sp.scaleTxt+"×</span>";
   box.innerHTML=head+line1+ff1+line2+"<code>FFmpeg: "+sp.ffmpeg+"</code>";
 }
 var cmBuildRun=0;
@@ -6442,14 +6513,14 @@ async function buildClips(dur,transcriptOnly){
     lines=state.transcript.length?state.transcript:(info.lines||[]);
     if(!lines.length&&(cmCaptionsOn()||!(info.heatmap||[]).length)){
       if(cmCaptionsOn())setStatus("Loading timed captions for your video…");
-      lines=await cmGetCaptions(ytId,info.language||"en");
+      lines=await cmGetCaptions(ytId,cmSourceLanguage(info));
       if(!active())return;
     }
     if(lines.length&&!state.transcript.length){state.transcript=lines;renderTranscript("");showCaptionPreview()}
     if(info.title)state.ytTitle=info.title;
     if(info.duration>0)dur=info.duration;
   }else if(source==="file"&&!lines.length){
-    for(var wait=0;wait<100&&!state.rmsMap&&!state.sceneCuts;wait++){
+    for(var wait=0;wait<120&&(!state.sceneCuts||(!state.rmsMap&&state.fileSize<150*1024*1024));wait++){
       await new Promise(function(resolve){setTimeout(resolve,100)});
       if(!active())return;
     }
@@ -6479,7 +6550,7 @@ async function buildClips(dur,transcriptOnly){
     var c={n:n,start:p.start,end:p.end,peak:p.peak,sourceDuration:dur,score:p.score,why:p.why,
       title:"Clip "+n+" — "+label,caption:p.caption,source:source,ratio:state.ratio,mode:state.mode,
       split:!!($("optSplit")&&$("optSplit").checked),focusX:fx,cropMode:cmCropMode,crop:crop,cropFocus:(crop.x+crop.w/2)/w,
-      captionCues:cmCaptionCues(lines,p.start,p.end),language:info.language||"en",
+      captionCues:cmCaptionCues(lines,p.start,p.end),language:cmSourceLanguage(info),
       capTpl:opts.tpl,capPos:opts.pos,capSize:opts.size,capWords:opts.words,capAccent:opts.accent,
       fileUrl:file?state.fileUrl:null,ytId:file?null:ytId,sourceKey:key,
       batch:bulkNow?bulkNow.name:(file?state.fileName:state.ytTitle)};
@@ -6493,6 +6564,11 @@ async function buildClips(dur,transcriptOnly){
   $("exportAll").disabled=!file;
   var sourceHeight=file?h:info.sourceHeight;
   var note=sourceHeight&&sourceHeight<1920?" Source height "+sourceHeight+" px. Portrait export is upscaled.":"";
+  if(cmCaptionsOn()){
+    var covered=made.filter(function(c){return c.captionCues.length}).length;
+    note+=" Timed captions available for "+covered+" of "+made.length+" clips.";
+    if(covered<made.length)note+=" Add a timed transcript or enter text in Edit for clips missing captions.";
+  }
   finish(made.length,"<b>"+made.length+" highlight"+(made.length===1?"":"s")+" created</b> from "+escapeHtml(made[0].batch||"this video")+
     " ("+fmt(dur)+"). Strongest first, no overlapping clips. "+escapeHtml(made[0].why)+". Portrait output 1080 × 1920."+note);
   if(!bulkNow){
@@ -6786,7 +6862,12 @@ function renderClips(){
       var nt=tp.querySelector(".edit-title").value.trim();if(nt){c.hookTitle=nt;c.title="Clip "+c.n+" — "+nt}
       var nc=tp.querySelector(".edit-cap").value.trim();if(nc!==c.caption){c.caption=nc;c.manualCaption=!!nc}
       var nTpl=tp.querySelector(".edit-captpl").value;if(nTpl&&nTpl!==c.capTpl){c.capTpl=nTpl;c.customTpl=true}
-      var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio){c.ratio=nRatio;var edMode=c.cropMode||cmCropMode||"centre";var edFx=edMode==="left"?0:(edMode==="face"||edMode==="motion")?(c.focusX!=null?c.focusX:0.5):0.5;c.crop=cmCrop916(cmLastSrc.w,cmLastSrc.h,edFx,edMode);if(c.split)c.splitCrop=cmSplit916(cmLastSrc.w,cmLastSrc.h,edFx,edMode)}
+      var nRatio=tp.querySelector(".edit-ratio").value;if(nRatio){c.ratio=nRatio;var edMode=c.cropMode||cmCropMode||"centre";var edFx=edMode==="left"?0:(edMode==="face"||edMode==="motion")?(c.focusX!=null?c.focusX:0.5):0.5;
+        var width=c.crop&&c.crop.srcW||cmLastSrc.w,height=c.crop&&c.crop.srcH||cmLastSrc.h;
+        c.crop=cmCrop916(width,height,edFx,edMode);
+        c.cropFocus=(c.crop.x+c.crop.w/2)/width;
+        if(c.split)c.splitCrop=cmSplit916(width,height,edFx,edMode);
+      }
       if(c.peak!=null&&(c.peak<c.start||c.peak>=c.end)){c.score=null;c.why="Edited range";delete c.peak}
       renderClips();genPrompts(true);
       toast("Clip "+c.n+" edited — "+fmt(c.start)+" → "+fmt(c.end)+", title & caption saved.");
@@ -8217,6 +8298,7 @@ var dlAllBusy=false;
     }
   };
   function syncOwnerServerHealth(j){
+    if(owTokMsg&&j&&j.adminConfigured===false)owTokMsg.textContent="Server settings are read-only. Configure CLIPSME_OWNER_TOKEN in Render to enable changes.";
     if(oCkPill){
       var saved=!!(j&&j.cookiesSaved);
       oCkPill.className="pill "+(saved?"ok":"warn");
@@ -8917,6 +8999,10 @@ function syncOwnerRow(){
     cb.textContent=state.owner?"🔑 Owner Mode ✓":"🔑 Owner Mode";
   }
   document.body.classList.toggle("cm-owner",!!state.owner);
+  if(!state.owner){
+    try{sessionStorage.removeItem("cmOwnerToken")}catch(e){}
+    var tokenInput=$("ownerAdminTokenInput");if(tokenInput)tokenInput.value="";
+  }
   try{if(state.owner)localStorage.setItem("cmOwnerModeV1","1");else localStorage.removeItem("cmOwnerModeV1")}catch(e){}
   if(typeof window.__cmSyncGoogleUI==="function")window.__cmSyncGoogleUI();
 }
@@ -9110,7 +9196,7 @@ function vmScan(){
   var samples=[],prev=null,idx=0,step=1,dur=0,done=false;
   function finish(ok,msg){
     if(done)return;done=true;vmBusy=false;try{v.pause();v.removeAttribute("src");v.load()}catch(e){}
-    if(!ok){st.innerHTML="<b>Scan stopped:</b> "+msg;bar.style.width="0%";return}
+    if(!ok){st.textContent="Scan stopped: "+msg;bar.style.width="0%";return}
     /* smooth, then pick separated peaks */
     var sm=samples.map(function(s,i){var a=samples[Math.max(0,i-1)],b=samples[Math.min(samples.length-1,i+1)];return{t:s.t,m:(a.m+s.m+b.m)/3}});
     var ranked=sm.slice().sort(function(a,b){return b.m-a.m}),picked=[];
@@ -10239,8 +10325,8 @@ function routePages(){
            render every section for real (body.cm-jump), scroll, then
            restore the optimisation once the jump has landed. */
         document.body.classList.add("cm-jump");
-        setTimeout(function(){target.scrollIntoView({behavior:wasHidden?"smooth":"auto"})},wasHidden?60:30);
-        setTimeout(function(){target.scrollIntoView();document.body.classList.remove("cm-jump")},650);
+        setTimeout(function(){if(location.hash===h)target.scrollIntoView({behavior:wasHidden?"smooth":"auto"})},wasHidden?60:30);
+        setTimeout(function(){if(location.hash===h)target.scrollIntoView();document.body.classList.remove("cm-jump")},650);
       }
     }
   }
@@ -11920,12 +12006,13 @@ try{
 }catch(e){}
 
 /* ================= Chrome extension — real files, generated here ================= */
-var EXT_VERSION="1.0.1";
+var EXT_VERSION="1.0.2";
 var LIVE_APP_URL=(typeof location!=="undefined"&&/^https?:$/i.test(location.protocol)&&!/^(127\.0\.0\.1|localhost)$/i.test(location.hostname))?(location.origin+location.pathname.replace(/[^/]*$/,"")):"https://ahmedfarazrajpoot.github.io/clipsme/";
 var POPUP_HTML="<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n<style>\nbody{margin:0;width:320px;background:#0c0a06;color:#f7f1de;font-family:Arial,sans-serif;padding:16px}\nh1{font-size:17px;margin:0 0 4px;color:#f0d47a;letter-spacing:.14em}\np{font-size:12.5px;color:#c3b995;line-height:1.5;margin:6px 0}\n.url{background:#000;border:1px solid rgba(212,175,55,.35);border-radius:8px;padding:8px 10px;font-size:11.5px;word-break:break-all;color:#f7f1de;min-height:16px}\nbutton{display:block;width:100%;margin-top:10px;padding:11px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13.5px;cursor:pointer}\nbutton.ghost{background:transparent;color:#f0d47a;border-color:rgba(212,175,55,.5)}\nbutton:disabled{opacity:.45;cursor:default}\n#msg{font-size:12px;color:#7fc97f;min-height:16px;margin-top:8px}\n</style>\n</head>\n<body>\n<h1>CLIPSME</h1>\n<p id=\"tabTitle\">Reading the current tab…</p>\n<div class=\"url\" id=\"tabUrl\"></div>\n<button id=\"clipBtn\" type=\"button\">✂ Clip this video in ClipsMe</button>\n<button id=\"openBtn\" type=\"button\" class=\"ghost\">Open ClipsMe</button>\n<p id=\"msg\"></p>\n<p>Works on YouTube, Twitch and Kick video pages. ClipsMe opens with the link already filled in — press Load there and your clips are made.</p>\n<script src=\"popup.js\"><\/script>\n</body>\n</html>\n";
-var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction isVideoPage(url) {\n  if (!url) return false;\n  return /youtube\\.com\\/(watch|shorts\\/|live\\/)/.test(url) ||\n         /twitch\\.tv\\/videos\\//.test(url) ||\n         /kick\\.com\\/(video\\/|.*\\/videos\\/)/.test(url);\n}\ndocument.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!isVideoPage(currentUrl)) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
+var EXT_VIDEO_CHECK="function isVideoPage(url) {\n  try {\n    var u = new URL(url), host = u.hostname;\n    if (!/^https?:$/.test(u.protocol)) return false;\n    if (/(^|\\.)youtube\\.com$/.test(host)) return (u.pathname === '/watch' && !!u.searchParams.get('v')) || /^\\/(shorts|live)\\/[^/]+/.test(u.pathname);\n    if (/(^|\\.)twitch\\.tv$/.test(host)) return /^\\/videos\\/[^/]+/.test(u.pathname);\n    return /(^|\\.)kick\\.com$/.test(host) && /^\\/(video|[^/]+\\/videos)\\/[^/]+/.test(u.pathname);\n  } catch (_) { return false; }\n}\n";
+var POPUP_JS="\"use strict\";\n/* ClipsMe extension popup.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\n"+EXT_VIDEO_CHECK+"document.addEventListener(\"DOMContentLoaded\", function () {\n  var titleEl = document.getElementById(\"tabTitle\");\n  var urlEl = document.getElementById(\"tabUrl\");\n  var clipBtn = document.getElementById(\"clipBtn\");\n  var openBtn = document.getElementById(\"openBtn\");\n  var msg = document.getElementById(\"msg\");\n  var currentUrl = \"\";\n  chrome.tabs.query({ active: true, currentWindow: true }, function (tabs) {\n    var tab = tabs && tabs[0];\n    currentUrl = tab ? (tab.url || \"\") : \"\";\n    titleEl.textContent = tab && tab.title ? tab.title : \"Current tab\";\n    urlEl.textContent = currentUrl || \"(no URL available)\";\n    if (!isVideoPage(currentUrl)) {\n      clipBtn.disabled = true;\n      msg.style.color = \"#c3b995\";\n      msg.textContent = \"Open a YouTube, Twitch or Kick video page, then click Clip.\";\n    }\n  });\n  clipBtn.addEventListener(\"click\", function () {\n    if (!isVideoPage(currentUrl)) return;\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(currentUrl) + \"#studio\" });\n  });\n  openBtn.addEventListener(\"click\", function () {\n    chrome.tabs.create({ url: APP_URL });\n  });\n});\n";
 var CONTENT_JS="\"use strict\";\n/* ClipsMe content script — adds a gold \"Clip with ClipsMe\" button under\n   the title on YouTube watch pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nfunction clipsmeAddButton() {\n  var canon = document.querySelector(\"link[rel=canonical]\");\n  if (!canon || canon.href.indexOf(\"/watch?v=\") < 0) return;\n  if (document.getElementById(\"clipsme-clip-btn\")) return;\n  var host = document.querySelector(\"ytd-watch-metadata #title\") ||\n             document.querySelector(\"#above-the-fold #title\");\n  if (!host) return;\n  var b = document.createElement(\"button\");\n  b.id = \"clipsme-clip-btn\";\n  b.type = \"button\";\n  b.textContent = \"✂ Clip with ClipsMe\";\n  b.style.cssText = \"margin:10px 0;padding:9px 18px;border-radius:999px;border:1px solid #e9cd6f;background:linear-gradient(135deg,#f2d67c,#d4af37 45%,#a87f24);color:#1a1405;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit\";\n  b.addEventListener(\"click\", function () {\n    var cl = document.querySelector(\"link[rel=canonical]\");\n    if (!cl) return;\n    window.open(APP_URL + \"?clip=\" + encodeURIComponent(cl.href) + \"#studio\", \"_blank\", \"noopener\");\n  });\n  host.appendChild(b);\n}\nclipsmeAddButton();\nsetInterval(clipsmeAddButton, 1500);\n";
-var BG_JS="\"use strict\";\n/* ClipsMe background service worker — the right-click menu on video pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\nchrome.runtime.onInstalled.addListener(function () {\n  chrome.contextMenus.create({\n    id: \"clipsme-clip\",\n    title: \"Clip this video with ClipsMe\",\n    contexts: [\"page\"],\n    documentUrlPatterns: [\"*://*.youtube.com/*\", \"*://*.twitch.tv/*\", \"*://*.kick.com/*\"]\n  });\n});\nchrome.contextMenus.onClicked.addListener(function (info, tab) {\n  if (info.menuItemId === \"clipsme-clip\" && tab && tab.url) {\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(tab.url) + \"#studio\" });\n  }\n});\n";
+var BG_JS="\"use strict\";\n/* ClipsMe background service worker — the right-click menu on video pages.\n   APP_URL is the one line to change if your ClipsMe site lives at another address. */\nvar APP_URL = \""+LIVE_APP_URL+"\";\n"+EXT_VIDEO_CHECK+"chrome.runtime.onInstalled.addListener(function () {\n  chrome.contextMenus.create({\n    id: \"clipsme-clip\",\n    title: \"Clip this video with ClipsMe\",\n    contexts: [\"page\"],\n    documentUrlPatterns: [\"*://*.youtube.com/*\", \"*://*.twitch.tv/*\", \"*://*.kick.com/*\"]\n  });\n});\nchrome.contextMenus.onClicked.addListener(function (info, tab) {\n  if (info.menuItemId === \"clipsme-clip\" && tab && isVideoPage(tab.url)) {\n    chrome.tabs.create({ url: APP_URL + \"?clip=\" + encodeURIComponent(tab.url) + \"#studio\" });\n  }\n});\n";
 var README_TXT="ClipsMe Chrome Extension — v"+EXT_VERSION+"\n================================================\n\nWHAT IT DOES\n- Adds a gold \"Clip with ClipsMe\" button under the title on YouTube watch pages.\n- Toolbar popup: shows the tab you are on and sends its link to ClipsMe in one click.\n- Right-click menu on YouTube, Twitch and Kick: \"Clip this video with ClipsMe\".\n- ClipsMe opens with the video link already filled in.\n\nINSTALL (one tap + Chrome's one confirmation, about 30 seconds)\n1. On the ClipsMe Extension page, tap INSTALL EXTENSION — a signed file named clipsme-extension.crx downloads. No unzip, no folder.\n2. Open chrome://extensions (Edge: edge://extensions), drag the downloaded file onto that page, and tap \"Add extension\" when Chrome asks.\nThat's all — no Developer mode, no folder picking, no pin required. The gold \"Clip with ClipsMe\" button appears on YouTube watch pages by itself; the popup lives in the puzzle-piece menu.\n\nPERMISSIONS (exactly these, nothing more)\n- tabs: read the current tab's address; open ClipsMe in a new tab.\n- contextMenus: the right-click item.\n- youtube.com / twitch.tv / kick.com pages: add the button and menu there.\nNo data is collected and nothing is tracked.\n\nSETTING — YOUR CLIPSME ADDRESS\nThe extension opens "+LIVE_APP_URL+"\nIf your ClipsMe site lives at another address, change the APP_URL line at the\ntop of popup.js, background.js and content.js, then press Reload on the\nextensions page.\n";
 function extManifest(withIcons){
   var m={
@@ -13547,7 +13634,7 @@ function showTab(which){
   $("authTabLogin").setAttribute("aria-selected",isSu?"false":"true");
   $("signupForm").hidden=!isSu;$("loginForm").hidden=isSu;
   $("suErr").classList.remove("show");$("liErr").classList.remove("show");
-  var f=isSu?$("suName"):$("liEmail");if(f)setTimeout(function(){f.focus()},60);
+  var f=isSu?$("suName"):$("liEmail");if(f)setTimeout(function(){if(modal.classList.contains("open"))f.focus()},60);
 }
 function openAuth(which){showTab(which||"signup");modal.classList.add("open")}
 function closeAuth(){modal.classList.remove("open")}
@@ -13635,15 +13722,7 @@ renderAuth();
      layout, spacing and animations are not changed in any way. The ✕ button
      sits on the bar exactly like the bottom bar's; a small floating
      ☰ Menu pill at the top-right brings the bar back. Session-only state. -->
-<style>
-.menubar.cap-hidden{display:none}
-.cap-close{position:relative;top:auto;left:auto;flex:none;align-self:center;width:44px;height:44px;min-height:44px;border-radius:50%;border:1px solid #d4af37;background:linear-gradient(180deg,#2a2210,#14100a);color:#f0d47a;font-size:.95rem;font-weight:800;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;font-family:inherit;box-shadow:0 6px 14px rgba(0,0,0,.4),inset 0 1px 0 rgba(252,246,186,.25);z-index:3}
-.cap-close:hover{color:#fcf6ba;border-color:#f0d47a}
-.cap-close:active{transform:scale(.94)}
-.cap-open{display:none;position:fixed;top:calc(12px + env(safe-area-inset-top));right:14px;z-index:90;align-items:center;gap:7px;background:var(--gold-btn);color:#1a1405;border:1px solid #f6e08a;border-radius:999px;padding:11px 19px;font-weight:800;font-size:.9rem;letter-spacing:.03em;cursor:pointer;font-family:inherit;box-shadow:0 14px 30px rgba(0,0,0,.5),0 8px 20px rgba(212,175,55,.3),inset 0 1px 0 rgba(255,255,255,.55)}
-.cap-open:active{transform:scale(.96)}
-body.cap-nav-hidden .cap-open{display:inline-flex}
-</style>
+
 <button type="button" class="cap-open" id="capOpen" aria-label="Show the top menu bar">☰ Menu</button>
 
 <!-- Mobile bottom navigation (Step 5) — phones only, capsule bar untouched -->
@@ -16111,5 +16190,49 @@ function smExport(st,p,fStatus,btn,sourceBlob,onDone){
 })();
 </script>
 
+<script>
+(function(){
+  var stack=[], previous=new WeakMap();
+  var closes={playModal:"modalClose",browserModal:"browserModalClose",dlWizard:"wizClose",authModal:"authClose"};
+  function controls(dialog){
+    return Array.from(dialog.querySelectorAll('a[href],button,input,select,textarea,iframe,[tabindex]')).filter(function(el){
+      return el.tabIndex>=0&&!el.matches(":disabled")&&el.getClientRects().length&&getComputedStyle(el).visibility!=="hidden";
+    });
+  }
+  Object.keys(closes).forEach(function(id){
+    var dialog=document.getElementById(id);
+    function sync(){
+      var i=stack.indexOf(dialog);
+      if(dialog.classList.contains("open")){
+        if(i>=0)return;
+        previous.set(dialog,document.activeElement);
+        stack.push(dialog);
+        if(!dialog.contains(document.activeElement))document.getElementById(closes[id]).focus({preventScroll:true});
+      }else if(i>=0){
+        stack.splice(i,1);
+        var last=previous.get(dialog),top=stack[stack.length-1];
+        if(last&&last.isConnected&&(!top||top.contains(last)))last.focus({preventScroll:true});
+        previous.delete(dialog);
+      }
+    }
+    new MutationObserver(sync).observe(dialog,{attributes:true,attributeFilter:["class"]});
+    sync();
+  });
+  document.addEventListener("keydown",function(e){
+    var dialog=stack[stack.length-1];
+    if(!dialog)return;
+    if(e.key==="Escape"){
+      e.preventDefault();e.stopPropagation();
+      document.getElementById(closes[dialog.id]).click();
+    }else if(e.key==="Tab"){
+      var list=controls(dialog),first=list[0],last=list[list.length-1];
+      if(!dialog.contains(document.activeElement)||document.activeElement===(e.shiftKey?first:last)){
+        e.preventDefault();
+        if(first)(e.shiftKey?last:first).focus();
+      }
+    }
+  },true);
+})();
+</script>
 </body>
 </html>

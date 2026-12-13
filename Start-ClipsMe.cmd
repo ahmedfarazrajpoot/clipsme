@@ -1,6 +1,10 @@
 @echo off
 setlocal
 cd /d "%~dp0extractor-server"
+for %%T in (node ffmpeg ffprobe) do (
+    where %%T >nul 2>nul
+    if errorlevel 1 echo Warning: %%T is missing from PATH. Some clipping features may be unavailable.
+)
 if not exist ".venv\Scripts\python.exe" (
     python -m venv .venv
     if errorlevel 1 goto failed

@@ -335,3 +335,23 @@ test("Download All sends exact ranges for every PC source while cloud health is 
   assert.equal(new Set(saved).size, 3);
   assert.equal(button.disabled, false);
 });
+
+test("automatic captions try Hindi for a Devanagari title and cache tracks separately", async () => {
+  const calls=[];
+  const app=videoSandbox(async url=>{
+    const u=new URL(url);
+    if(u.origin===cloud)return Response.json({}, {status:404});
+    const lang=u.searchParams.get("lang");
+    calls.push(lang);
+    return Response.json({lines:[{t:5,text:lang}]});
+  });
+  vm.runInContext(html.slice(html.indexOf("var cmCaptionCache="),html.indexOf("async function cmExportCues(")),app);
+  const title="Show | जुगलबंदी";
+  assert.equal(app.cmSourceLanguage({title,language:"mr"}),"mr");
+  assert.equal(app.cmSourceLanguage({title:"A video"}),"en");
+  for(const lang of ["en",app.cmSourceLanguage({title}),"hi"]){
+    const lines=await app.cmGetCaptions("abcdefghijk",lang);
+    assert.equal(lines[0].text,lang);
+  }
+  assert.deepEqual(calls,["en","hi"]);
+});
