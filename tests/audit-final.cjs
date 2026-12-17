@@ -19,6 +19,20 @@ async function check(){
   const sample=pass===1?'<sample> A & B "text"':{value:1};
   assert.equal(await p.evaluate(s=>{const t=document.createElement('div');t.innerHTML=s;return t.children.length?'unexpected':t.textContent},escape(sample)),String(sample));
   assert(!html.includes('Scan stopped:</b> "+msg'));
+  const review = Buffer.from(JSON.stringify({
+   s:4,e:64,r:"9:16",yt:pass===1?"abcdefghijk":"invalid thumbnail",t:"<em>Review</em>",cap:"Caption <b>text</b>"
+  })).toString("base64url");
+  await p.goto("https://clipsme.vercel.app/#review="+review);
+  await p.reload({waitUntil:"domcontentloaded"});
+  assert.equal(await p.locator("#rvBox h4").textContent(),"<em>Review</em>");
+  assert.equal(await p.locator("#rvBox img").count(),pass===1?1:0);
+  assert.equal(await p.locator("#rvBox [onerror], #rvBox [onload], #rvBox h4 em").count(),0);
+  await p.locator("#rvApprove").click();
+  assert.match(await p.locator("#rvBox .nt-tag").textContent(),/Approved/);
+  assert.equal(await p.evaluate(async()=>{
+   try{await window.__cmServerClipFile("blob:fixture",{});return false}
+   catch(error){return error.message==="Local export requires permission"}
+  }),true);
  }else if(n===90){
   const env={URL};
   vm.runInNewContext(html.slice(html.indexOf('var EXT_VERSION='),html.indexOf('function extTextFiles(')),env);
@@ -30,8 +44,10 @@ async function check(){
   assert.equal(sent.length,1);assert(sent[0].url.endsWith('#studio'));
  }else if(n===91){
   let handle;
-  const ctx={URL,Response,addEventListener:(_,fn)=>handle=request=>fn({request,respondWith:v=>ctx.response=v})};
-  vm.runInNewContext(fs.readFileSync('clipsme-extractor-clean/clipsme-worker-with-upstream.js','utf8'),ctx);
+  const source=fs.readFileSync('clipsme-extractor-clean/clipsme-worker-with-upstream.js','utf8').replace(/\r\n/g,"\n").trim();
+  assert.equal(await p.evaluate(()=>window.CM_WORKER_CODE),source);
+  const ctx={URL,Response,fetch:()=>assert.fail("Worker must only redirect"),addEventListener:(_,fn)=>handle=request=>fn({request,respondWith:v=>ctx.response=v})};
+  vm.runInNewContext(source,ctx);
   if(pass===2)ctx.UPSTREAM='https://extractor.example';
   for(const [method,path,status] of [['OPTIONS','',204],['POST','',405],['GET','invalid',400],['GET','https://media.example/file.mp4',302]]){
     handle({method,url:'https://worker.example/?url='+encodeURIComponent(path)});

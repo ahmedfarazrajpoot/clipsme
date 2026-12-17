@@ -1,0 +1,11 @@
+.git
+clipsme/
+clipsme-extractor-clean/
+downloads/
+**/.venv/
+**/__pycache__/
+**/node_modules/
+*.zip
+**/.env
+**/.env.*
+**/cookies.txt

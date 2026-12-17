@@ -87,6 +87,30 @@ class LocalAppTest(unittest.TestCase):
                 self.assertEqual(self.request(self.path+limits).status,400)
             run.assert_not_called()
 
+    def test_hosted_private_routes_and_header_only_api_key(self):
+        app = self.enterContext(server.ExtractorHTTPServer(("0.0.0.0", 0), server.ExtractorHandler))
+        thread = threading.Thread(target=app.serve_forever, args=(0.05,), daemon=True)
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(app.shutdown)
+        conn = HTTPConnection("127.0.0.1", app.server_port, timeout=3)
+        self.addCleanup(conn.close)
+
+        def status(method, path, headers=None):
+            conn.request(method, path, headers=headers or {})
+            with conn.getresponse() as response:
+                response.read()
+                return response.status, response.getheader("X-Content-Type-Options")
+
+        self.assertEqual(status("POST", "/upload"), (403, "nosniff"))
+        self.assertEqual(status("GET", "/clip?file=" + "a"*32 + ".mp4"), (403, "nosniff"))
+        with patch.object(server, "API_KEY", "header-only"):
+            self.assertEqual(status("GET", "/info?key=header-only")[0], 401)
+            self.assertEqual(status("GET", "/info", {"X-API-Key":"header-only"})[0], 400)
+        for _ in range(server.MAX_ACTIVE_REQUESTS):
+            self.assertTrue(app.request_slots.acquire(timeout=2))
+        self.assertEqual(status("GET", "/health")[0], 503)
+
     def test_rate_table_is_bounded(self):
         from collections import defaultdict
         with patch.object(server,"_rate_buckets",defaultdict(list)):

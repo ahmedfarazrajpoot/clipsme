@@ -1,0 +1,58 @@
+name: Verify ClipsMe
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: node --test tests/highlights.test.cjs tests/media-transfer.test.mjs
+      - name: Validate the managed account UI
+        run: |
+          npm install --prefix "$RUNNER_TEMP/clipsme-browser" --ignore-scripts --no-audit --no-fund --no-package-lock playwright-core@1.66.0
+          NODE_PATH="$RUNNER_TEMP/clipsme-browser/node_modules" node tests/audit-auth.cjs
+      - run: python3 -B -m unittest discover -s extractor-server -p test_local_app.py
+      - name: Validate database migrations, tenant policies, and leases
+        run: |
+          set -o pipefail
+          docker run --detach --name clipsme-db --env POSTGRES_HOST_AUTH_METHOD=trust postgres:16-alpine@sha256:e7642ac3e515e24afb33f63eb6a21f3326e4c0ae6110129f5ef206ee48502c93
+          trap 'docker rm -f clipsme-db' EXIT
+          for attempt in $(seq 1 30); do
+            docker exec clipsme-db pg_isready -h 127.0.0.1 -U postgres && break
+            sleep 1
+          done
+          for file in tests/postgres-bootstrap.sql supabase/migrations/*.sql tests/postgres-policies.sql; do
+            docker exec -i clipsme-db psql -v ON_ERROR_STOP=1 -U postgres < "$file"
+          done
+          docker exec clipsme-db createdb -U postgres clipsme_restore
+          docker exec clipsme-db pg_dump -U postgres --no-owner postgres |
+            docker exec -i clipsme-db psql -v ON_ERROR_STOP=1 -U postgres -d clipsme_restore
+          docker exec -i clipsme-db psql -v ON_ERROR_STOP=1 -U postgres -d clipsme_restore < tests/postgres-policies.sql
+      - run: docker build --tag clipsme-local-extractor:ci extractor-server
+      - run: docker build --tag clipsme-export-worker:ci --file saas-worker/Dockerfile .
+      - run: docker run --rm -i --entrypoint python clipsme-export-worker:ci -B - < tests/test_export_worker.py
+      - name: Smoke test extractor readiness
+        run: |
+          docker run --detach --name clipsme-ci --publish 127.0.0.1:8787:8787 clipsme-local-extractor:ci
+          trap 'docker rm -f clipsme-ci' EXIT
+          curl --fail --retry 8 --retry-connrefused http://127.0.0.1:8787/readiness
+      - name: Package the committed static site
+        if: startsWith(github.ref, 'refs/tags/')
+        run: git archive --format=zip --output=clipsme-site.zip HEAD index.html assets fonts manifest.webmanifest robots.txt sitemap.xml
+      - name: Package the committed SaaS services
+        if: startsWith(github.ref, 'refs/tags/')
+        run: git archive --format=zip --output=clipsme-services.zip HEAD .dockerignore saas-worker supabase extractor-server/server.py OPERATIONS.md
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: clipsme-release
+          path: |
+            clipsme-site.zip
+            clipsme-services.zip
+          if-no-files-found: error

@@ -14,6 +14,19 @@ const key="abcdefghijk",other="12345678901";
   p.on('download',d=>files.push(d.suggestedFilename()));
   run('ffmpeg',['-v','error','-f','lavfi','-i','color=black:s=360x640:r=20:d=4','-f','lavfi','-i','sine=frequency=400:duration=4','-c:v','libx264','-preset','ultrafast','-c:a','aac',source]);
   await p.addInitScript(({key,other,test,pass})=>{
+   if(test===67&&pass===2){
+    const BrowserRecorder=window.MediaRecorder;
+    let injected=false;
+    window.MediaRecorder=class extends BrowserRecorder {
+     constructor(stream,options){
+      const audio=stream.getAudioTracks();
+      if(!injected&&audio.length){
+       injected=true;
+       super(new MediaStream(audio),{mimeType:"audio/mp4"});
+      }else super(stream,options);
+     }
+    };
+   }
    const clips=Array.from({length:test===68?10:1},(_,i)=>{
     const start=60+i*70;
     return {n:i+1,ytId:i>=5?other:key,source:"yt",start,end:start+(test===67?4:66),title:"Test "+i,caption:"",ratio:"9:16",score:60,batch:"Test source",captionCues:[{t:start,end:start+2,text:'First cue'},{t:start+2,end:start+4,text:'दूसरी पंक्ति'}]};
@@ -39,8 +52,15 @@ const key="abcdefghijk",other="12345678901";
   await p.goto(site+'/#library',{waitUntil:'domcontentloaded'});
   if(test===67){
    if(pass===2){await p.selectOption('#capPosition','middle');await p.selectOption('#capAccent','#22c55e')}
-   const dl=p.waitForEvent('download',{timeout:22000});
-   await p.locator(pass===1?'#clipGrid .clip-dl-btn':'#downloadAllClips').first().click({timeout:5500});await (await dl).saveAs(out);
+   const dl=p.waitForEvent('download',{timeout:30000});
+   await p.locator(pass===1?'#clipGrid .clip-dl-btn':'#downloadAllClips').first().click({timeout:5500});
+   const recording=await dl.catch(async error=>{
+    const detail=await p.evaluate(()=>({ toast:document.querySelector("#toast")?.textContent,
+      button:document.querySelector("#clipGrid .clip-dl-btn")?.textContent, status:document.querySelector("#dlAllStatus")?.textContent }));
+    throw new Error(error.message+" "+JSON.stringify({detail,errors,requests}));
+   });
+   if(pass===2)assert.match(recording.suggestedFilename(),/\.webm$/);
+   await recording.saveAs(out);
    const pixels=t=>run('ffmpeg',['-v','error','-ss',String(t),'-i',out,'-frames:v','1','-vf','scale=270:480','-pix_fmt','rgb24','-f','rawvideo','-']);
    const a=pixels(.9),b=pixels(2.8);let colored=0;
    for(let i=0;i<a.length;i+=3){

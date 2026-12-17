@@ -11,8 +11,9 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse, parse_qs, urlencode
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError
-import hashlib
+import hmac
 import math
+import secrets
 import threading
 import importlib.util
 import json
@@ -33,6 +34,9 @@ RUNTIME_COOKIES_FILE = os.path.join(tempfile.gettempdir(), "clipsme_yt_cookies.t
 PROXY_URL = os.environ.get("YTDLP_PROXY", "").strip()
 ALLOWED_ORIGIN = os.environ.get("ALLOWED_ORIGIN", "*")
 RATE_LIMIT_PER_MIN = int(os.environ.get("RATE_LIMIT_PER_MIN", "120"))
+MAX_ACTIVE_REQUESTS = max(1, int(os.environ.get("MAX_ACTIVE_REQUESTS", "4")))
+MAX_CLIP_SECONDS = max(1, int(os.environ.get("MAX_CLIP_SECONDS", "900")))
+MAX_OUTPUT_BYTES = max(1, int(os.environ.get("MAX_OUTPUT_BYTES", str(256 * 1024 * 1024))))
 YOUTUBE_API_KEY = os.environ.get("YOUTUBE_API_KEY", "").strip()
 YOUTUBE_REFERER = os.environ.get("YOUTUBE_REFERER", "https://ahmedfarazrajpoot.github.io/clipsme/").strip()
 LAST_DOWNLOAD_STATUS = "—"
@@ -48,6 +52,41 @@ ALLOWED_HOSTS = {
 
 _rate_buckets = defaultdict(list)
 _rate_lock = threading.Lock()
+
+
+class ExtractorHTTPServer(ThreadingHTTPServer):
+    def __init__(self, address, handler):
+        super().__init__(address, handler)
+        self.request_slots = threading.BoundedSemaphore(MAX_ACTIVE_REQUESTS)
+
+    def get_request(self):
+        connection, address = super().get_request()
+        connection.settimeout(20)
+        return connection, address
+
+    def process_request(self, request, client_address):
+        if not self.request_slots.acquire(blocking=False):
+            try:
+                # Read the beginning of the request before closing so Windows can deliver the 503.
+                request.settimeout(0.2)
+                request.recv(4096)
+                request.sendall(b"HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\nRetry-After: 5\r\nContent-Length: 0\r\n\r\n")
+            except OSError:
+                pass
+            finally:
+                self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except BaseException:
+            self.request_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self.request_slots.release()
 
 
 def _accept_request(ip, now):
@@ -147,7 +186,7 @@ def _looks_like_video_file(path: str) -> bool:
     ffmpeg = _ffmpeg_bin()
     if ffmpeg:
         try:
-            r = subprocess.run([ffmpeg, "-v", "error", "-i", path], capture_output=True, text=True, timeout=6)
+            r = subprocess.run([ffmpeg, "-v", "error", "-protocol_whitelist", "file", "-i", path], capture_output=True, text=True, timeout=6)
             if "Video:" in (r.stderr or "") or "Audio:" in (r.stderr or ""):
                 return True
         except Exception:
@@ -223,12 +262,25 @@ def _parse_vtt(vtt_text: str):
 class ExtractorHandler(BaseHTTPRequestHandler):
     server_version = "ClipsMeExtractor/1.1"
 
+    def log_request(self, code="-", size="-"):
+        path = self.path.partition("?")[0]
+        route = path if path in {"/health", "/readiness", "/yt-api", "/upload", "/clip", "/info", "/captions", "/download", "/cookies"} else "[other]"
+        method = self.command if self.command in {"GET", "POST", "DELETE", "OPTIONS", "HEAD"} else "[other]"
+        self.log_message("%s %s %s", method, route, code)
+
+    def log_error(self, _format, *args):
+        self.log_message("HTTP request rejected")
+
+    def end_headers(self):
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Referrer-Policy", "no-referrer")
+        super().end_headers()
+
     def _cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", getattr(self, "allowed_origin", ALLOWED_ORIGIN))
         self.send_header("Vary", "Origin")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, X-API-Key")
-        self.send_header("Access-Control-Allow-Private-Network", "true")
         self.send_header("Access-Control-Expose-Headers", "Content-Disposition, Content-Length, X-ClipsMe-Trimmed")
 
     def _json(self, code: int, payload: dict):
@@ -242,11 +294,14 @@ class ExtractorHandler(BaseHTTPRequestHandler):
 
     def _send_mp4_file(self, path: str, filename: str):
         size = os.path.getsize(path)
+        if size >= MAX_OUTPUT_BYTES:
+            return self._json(413, {"error": "media exceeds the output limit"})
         self.send_response(200)
         self._cors_headers()
         self.send_header("Content-Type", "video/mp4")
         self.send_header("Content-Length", str(size))
         self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+        self.send_header("Cache-Control", "private, no-store")
         self.send_header("X-ClipsMe-Trimmed", "1" if filename == "clipsme-clip.mp4" else "0")
         self.end_headers()
         try:
@@ -262,10 +317,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
     def _check_auth_and_rate(self) -> bool:
         if API_KEY:
             got = self.headers.get("X-API-Key", "").strip()
-            if not got:
-                qs = parse_qs(urlparse(self.path).query)
-                got = (qs.get("key") or [""])[0].strip()
-            if got != API_KEY:
+            if not hmac.compare_digest(got.encode(), API_KEY.encode()):
                 self._json(401, {"error": "unauthorized"})
                 return False
         if not _accept_request(self.client_address[0], time.monotonic()):
@@ -273,15 +325,16 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return False
         return True
 
-    def _can_change_cookies(self):
-        # Called only after the API key check. Local settings stay on this PC.
-        if API_KEY:
-            return True
+    def _is_local_request(self):
         origin = self.headers.get("Origin")
+        port = self.server.server_address[1]
         return (self.client_address[0] in ("127.0.0.1","::1")
                 and self.server.server_address[0] in ("127.0.0.1","::1")
-                and self.headers.get("Host") in (f"127.0.0.1:{PORT}", f"localhost:{PORT}")
-                and origin in (None,f"http://127.0.0.1:{PORT}",f"http://localhost:{PORT}"))
+                and self.headers.get("Host") in (f"127.0.0.1:{port}", f"localhost:{port}")
+                and origin in (None,f"http://127.0.0.1:{port}",f"http://localhost:{port}"))
+
+    def _can_change_cookies(self):
+        return bool(API_KEY) or self._is_local_request()
 
     def do_OPTIONS(self):
         self.send_response(204)
@@ -310,13 +363,14 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         if not self._check_auth_and_rate():
             return
         if parsed.path == "/upload":
+            if not self._is_local_request():
+                return self._json(403, {"error": "source uploads require the PC helper"})
             length = _safe_content_length(self.headers, 157286400)
             if length is None:
                 self._json(400, {"error": "invalid upload size (max 150MB)"})
                 return
-            up_dir = os.path.join(tempfile.gettempdir(), "clipsme_uploads")
-            os.makedirs(up_dir, exist_ok=True)
-            hasher = hashlib.sha256()
+            up_dir = os.path.join(tempfile.gettempdir(), "clipsme_uploads_private")
+            os.makedirs(up_dir, mode=0o700, exist_ok=True)
             remaining = length
             fd, tmp_path = tempfile.mkstemp(prefix="up_", suffix=".tmp", dir=up_dir)
             try:
@@ -326,17 +380,16 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                         if not chunk:
                             self._json(400, {"error": "incomplete upload stream"})
                             return
-                        hasher.update(chunk)
                         wf.write(chunk)
                         remaining -= len(chunk)
                 if not _looks_like_video_file(tmp_path):
                     self._json(400, {"error": "valid video file required"})
                     return
-                key = hasher.hexdigest()[:16]
-                out = os.path.join(up_dir, f"{key}.mp4")
+                filename = secrets.token_hex(16) + ".mp4"
+                out = os.path.join(up_dir, filename)
                 os.replace(tmp_path, out)
                 _prune_upload_dir(up_dir)
-                self._json(200, {"ok": True, "file": f"{key}.mp4", "bytes": length})
+                self._json(200, {"ok": True, "file": filename, "bytes": length})
             finally:
                 if os.path.exists(tmp_path):
                     try:
@@ -386,6 +439,10 @@ class ExtractorHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         qs = parse_qs(parsed.query, keep_blank_values=True)
+
+        if parsed.path == "/readiness":
+            ready = _has_ytdlp() and bool(_ffmpeg_bin())
+            return self._json(200 if ready else 503, {"ok": ready})
 
         if parsed.path == "/health":
             saved = bool(_active_cookies_file())
@@ -446,12 +503,14 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             return
 
         if parsed.path == "/clip":
+            if not self._is_local_request():
+                return self._json(403, {"error": "source clipping requires the PC helper"})
             ffmpeg = _ffmpeg_bin()
             fname = (qs.get("file") or [""])[0].strip()
-            if not re.fullmatch(r"[0-9a-f]{16}\.mp4", fname):
+            if not re.fullmatch(r"[0-9a-f]{32}\.mp4", fname):
                 self._json(400, {"error": "invalid file id"})
                 return
-            src_path = os.path.join(tempfile.gettempdir(), "clipsme_uploads", fname)
+            src_path = os.path.join(tempfile.gettempdir(), "clipsme_uploads_private", fname)
             if not os.path.isfile(src_path) or not ffmpeg:
                 self._json(404, {"error": "uploaded file or ffmpeg not found"})
                 return
@@ -463,18 +522,23 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 self._json(400, {"error": "valid start and end seconds required"})
                 return
             start_v, end_v = float(s_str), float(e_str)
+            if end_v - start_v > MAX_CLIP_SECONDS:
+                return self._json(400, {"error": "clip exceeds the duration limit"})
             fx_v = min(0.95, max(0.05, float(fx_s))) if re.fullmatch(r"0(\.\d+)?|1(\.0+)?", fx_s) else 0.5
             with tempfile.TemporaryDirectory() as tmpdir:
                 out_p = os.path.join(tmpdir, "clip.mp4")
                 vf = _clip_filter(ratio, fx_v)
                 pre = max(0.0, start_v - 1.5)
                 fine = max(0.0, start_v - pre)
-                ff_cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{pre:.3f}", "-i", src_path, "-ss", f"{fine:.3f}", "-t", f"{end_v - start_v:.3f}", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-movflags", "+faststart", out_p]
-                ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
+                ff_cmd = [ffmpeg, "-y", "-v", "error", "-ss", f"{pre:.3f}", "-protocol_whitelist", "file", "-i", src_path, "-ss", f"{fine:.3f}", "-t", f"{end_v - start_v:.3f}", "-vf", vf, "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-fs", str(MAX_OUTPUT_BYTES), "-movflags", "+faststart", out_p]
+                try:
+                    ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
+                except subprocess.TimeoutExpired:
+                    return self._json(504, {"error": "FFmpeg clip timed out"})
                 if ff_res.returncode == 0 and os.path.isfile(out_p):
                     self._send_mp4_file(out_p, "clipsme-clip.mp4")
                     return
-                self._json(502, {"error": (ff_res.stderr or "ffmpeg clip failed")[:200]})
+                self._json(502, {"error": "FFmpeg clip failed"})
             return
 
         target = (qs.get("url") or [""])[0].strip()
@@ -501,6 +565,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             if ("start" in qs or "end" in qs) and (start is None or end is None or
                     not math.isfinite(start) or not math.isfinite(end) or end <= start):
                 return self._json(400, {"error":"valid start and end seconds required"})
+            if start is not None and end - start > MAX_CLIP_SECONDS:
+                return self._json(400, {"error": "clip exceeds the duration limit"})
             self._handle_download(target, max(144, min(2160, q)), start, end, ratio, stream_mode, fx_v)
         else:
             self._json(404, {"error": "not found"})
@@ -510,7 +576,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
         try:
             res = subprocess.run(cmd, capture_output=True, text=True, timeout=25)
             if res.returncode != 0:
-                self._json(502, {"error": res.stderr.strip()[:300] or "yt-dlp failed"})
+                self._json(502, {"error": "metadata extraction failed"})
                 return
             info = json.loads(res.stdout)
             dur = int(round(info.get("duration") or 0))
@@ -530,8 +596,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             })
         except subprocess.TimeoutExpired:
             self._json(504, {"error": "yt-dlp info timed out"})
-        except Exception as exc:
-            self._json(500, {"error": str(exc)})
+        except Exception:
+            self._json(500, {"error": "metadata extraction failed"})
 
     def _handle_captions(self, target: str, lang: str):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -561,8 +627,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 self._json(200, {"lang": lang, "lines": lines})
             except subprocess.TimeoutExpired:
                 self._json(504, {"error": "caption extraction timed out"})
-            except Exception as exc:
-                self._json(500, {"error": str(exc)})
+            except Exception:
+                self._json(500, {"error": "caption extraction failed"})
 
     def _handle_download(self, target: str, quality: int, start, end, ratio: str, stream_mode: bool, fx: float = 0.5):
         ffmpeg = _ffmpeg_bin()
@@ -573,7 +639,7 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                 final_out = os.path.join(tmpdir, "clip.mp4")
                 fmt = (f"bestvideo[ext=mp4][vcodec^=avc1][height<={quality}]+bestaudio[ext=m4a]/"
                        f"bestvideo[ext=mp4][height<={quality}]+bestaudio[ext=m4a]/best[ext=mp4][height<={quality}]/best")
-                cmd = _base_cmd() + ["--concurrent-fragments", "4", "-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
+                cmd = _base_cmd() + ["--max-filesize", str(MAX_OUTPUT_BYTES), "--concurrent-fragments", "4", "-f", fmt, "--merge-output-format", "mp4", "-o", raw_out]
                 is_clip = start is not None and end is not None and end > start
                 if is_clip and not ffmpeg:
                     self._json(503, {"error": "FFmpeg is required for clip export"})
@@ -607,14 +673,16 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                             self._json(502, {"code": "youtube_bot_check", "error": "YouTube bot-check"})
                         else:
                             LAST_DOWNLOAD_STATUS = "Error"
-                            self._json(502, {"error": err_txt[-300:]})
+                            self._json(502, {"error": "platform media download failed"})
                         return
+                    if os.path.getsize(src_file) > MAX_OUTPUT_BYTES:
+                        return self._json(413, {"error": "source media exceeds the output limit"})
                     if is_clip:
                         ff_cmd = [
-                            ffmpeg, "-y", "-v", "error", "-i", src_file, "-t", f"{end-start:.3f}",
+                            ffmpeg, "-y", "-v", "error", "-protocol_whitelist", "file", "-i", src_file, "-t", f"{end-start:.3f}",
                             "-vf", _clip_filter(ratio or "9:16", fx), "-c:v", "libx264",
                             "-preset", "veryfast", "-crf", "19", "-c:a", "aac", "-b:a", "160k",
-                            "-movflags", "+faststart", final_out,
+                            "-fs", str(MAX_OUTPUT_BYTES), "-movflags", "+faststart", final_out,
                         ]
                         ff_res = subprocess.run(ff_cmd, capture_output=True, text=True, timeout=180)
                         if ff_res.returncode != 0 or not os.path.isfile(final_out):
@@ -633,8 +701,8 @@ class ExtractorHandler(BaseHTTPRequestHandler):
                     LAST_DOWNLOAD_STATUS = "Timed out"
                     self._json(504, {"error": "download timed out"})
                     return
-                except Exception as exc:
-                    self._json(500, {"error": str(exc)})
+                except Exception:
+                    self._json(500, {"error": "media download failed"})
                     return
 
         fmt = f"best[ext=mp4][height<={quality}]/best[height<={quality}]/best"
@@ -645,15 +713,15 @@ class ExtractorHandler(BaseHTTPRequestHandler):
             stream_url = next((ln for ln in reversed(lines) if ln.startswith("http")), "")
             title = lines[0] if len(lines) > 1 and not lines[0].startswith("http") else ""
             if res.returncode != 0 or not stream_url:
-                self._json(502, {"error": res.stderr.strip()[:300] or "no direct stream URL resolved"})
+                self._json(502, {"error": "no direct stream URL resolved"})
                 return
             self._json(200, {"url": stream_url, "title": title, "quality": quality})
         except subprocess.TimeoutExpired:
             self._json(504, {"error": "download resolve timed out"})
-        except Exception as exc:
-            self._json(500, {"error": str(exc)})
+        except Exception:
+            self._json(500, {"error": "media resolution failed"})
 
 
 if __name__ == "__main__":
     print(f"ClipsMe extractor listening on http://{HOST}:{PORT}")
-    ThreadingHTTPServer((HOST, PORT), ExtractorHandler).serve_forever()
+    ExtractorHTTPServer((HOST, PORT), ExtractorHandler).serve_forever()

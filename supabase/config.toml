@@ -1,0 +1,4 @@
+project_id = "clipsme"
+
+[functions.media-transfer]
+verify_jwt = true

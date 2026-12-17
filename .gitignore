@@ -6,6 +6,8 @@ __pycache__/
 *.zip
 /clipsme/
 /clipsme-extractor-clean/
+/supabase/.temp/
+/supabase/.branches/
 .DS_Store
 Thumbs.db
 

@@ -33,7 +33,9 @@
 window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
   extractorUrl:location.origin==="http://127.0.0.1:8787"?location.origin:"https://clipsme-extractor.onrender.com",
   workerUrl:"",    /* optional custom *.workers.dev URL */
-  youtubeApiKey:"" /* optional YouTube Data API v3 key for live Channel Stats */
+  youtubeApiKey:"", /* optional YouTube Data API v3 key for live Channel Stats */
+  supabaseUrl:"",
+  supabasePublishableKey:""
 };
 try{if(localStorage.getItem("cmTheme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}
 window.__cmBIP=null;window.__cmInstalled=false;
@@ -89,6 +91,7 @@ button{font-family:inherit;cursor:pointer}
 .auth-area{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .user-chip{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,#211B0F 0%,#120E07 55%,#090704 100%);border:1px solid var(--cap-border);border-radius:999px;padding:5px 6px 5px 5px;min-height:48px;box-shadow:0 12px 26px rgba(0,0,0,.5),0 3px 0 #040302,inset 0 1px 0 rgba(252,246,186,.22)}
 .user-chip[hidden]{display:none}
+#authArea [hidden],#authModal [hidden]{display:none!important}
 .user-avatar{width:38px;height:38px;flex:none;border-radius:50%;background:var(--gold-btn);border:1px solid #f6e08a;color:#1a1405;font-family:"Cinzel",serif;font-weight:700;font-size:1.05rem;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
 .user-name{color:var(--gold-hi);font-weight:800;font-size:.95rem;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .user-logout{background:transparent;border:1px solid rgba(212,175,55,.4);color:var(--gold2);border-radius:999px;padding:8px 15px;font-weight:800;font-size:.8rem;letter-spacing:.04em;min-height:38px;cursor:pointer;font-family:inherit;transition:all .25s}
@@ -1396,6 +1399,7 @@ body.cap-nav-hidden .cap-open{display:inline-flex}
       <div class="user-chip" id="userChip" hidden>
         <span class="user-avatar" id="userAvatar" aria-hidden="true">A</span>
         <span class="user-name" id="userName"></span>
+        <button type="button" class="user-logout" id="workspaceBtn" hidden>Workspaces</button>
         <button type="button" class="user-logout" id="logoutBtn">Log Out</button>
       </div>
     </div>
@@ -1805,6 +1809,7 @@ body.cap-nav-hidden .cap-open{display:inline-flex}
         </div>
         <p style="color:var(--muted);font-size:.86rem;margin:10px 0 0;line-height:1.5">🎯 Auto Face &amp; Motion Tracking and Caption controls are directly accessible above in the main Studio bar.</p>
         <label class="checkline"><input type="checkbox" id="optSplit"> <span><b style="color:var(--ink)">Split view (two speakers)</b> — vertical exports stack the left and right halves of the frame, the classic two-speaker layout.</span></label>
+        <label class="checkline" id="localExportOption" hidden style="display:none"><input type="checkbox" id="optLocalExport" autocomplete="off"> <span>Allow this tab to send full source files to the ClipsMe helper on this PC for eligible MP4 exports.</span></label>
         <label class="checkline"><input type="checkbox" id="optChar"> <span><b style="color:var(--ink)">Add my character</b> — your active character from My Characters appears on the preview and in exports.</span></label>
       </div>
     </div>
@@ -4514,7 +4519,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
     <p class="updated">Last updated: 28 November 2026 · Applies to the ClipsMe website and web app.</p>
     <p class="lead-p">The short version: ClipsMe was built so your videos never have to leave your device. This policy explains, in plain language, what that means, what little information is involved when you use the site, and the choices you have.</p>
     <h2>1. Your videos stay on your device</h2>
-    <p>When you upload a video file in the Studio, the file is opened and analysed <b>inside your own browser</b> by default. Clips, captions, transcripts, prompts and characters you create exist only in the memory of the open browser tab — when you close the tab, they are gone. If the optional ClipsMe FFmpeg extractor is connected for faster 1080×1920 cutting, clips from an uploaded file under 150 MB are processed ephemerally solely to return your trimmed MP4.</p>
+    <p>When you select a video file in the Studio, the browser opens and processes it on your device. The clip library and a portion of its transcript can stay in your browser storage after the tab closes. Use Clear Library to remove that saved library. If you run the Windows helper and enable local MP4 exports, ClipsMe sends eligible full source files up to 150 MiB to that helper on the same PC. The helper keeps a temporary copy for reuse.</p>
     <h2>2. Information we do not collect</h2>
     <ul>
       <li>We do not ask you to create an account to use this web version.</li>
@@ -4522,7 +4527,7 @@ Data collection: The extension does not collect, store, sell or transmit any use
       <li>We do not sell personal information. There is no personal-information database behind this page to sell from.</li>
     </ul>
     <h2>3. Videos from YouTube, Twitch and Kick</h2>
-    <p>When you paste a link, the video plays through that platform's <b>official embedded player</b>. Those players are run by Google (YouTube), Twitch and Kick, and they may set their own cookies and collect data under their own privacy policies. We do not control those players and we do not receive your viewing data from them. If you sign in to those services elsewhere, that is between you and them.</p>
+    <p>Linked videos may play through embeds operated by YouTube, Twitch, Kick, or Vimeo. Those providers receive requests and may set cookies. For metadata, captions, or downloads ClipsMe can send the source link or video ID to its configured extractor, embed metadata services, or public relays. The download settings control optional browser mirror routes. If you use transcript translation, the selected text is sent to the translation provider.</p>
     <h2>4. Cookies</h2>
     <p>This page itself does not set advertising or tracking cookies. The embedded players mentioned above may set their own. If, in the future, this site is served on its own domain with advertising (for example Google AdSense) or basic analytics, those providers may use cookies to serve and measure ads, and this policy will be updated <b>before</b> that change goes live, with the provider named here.</p>
     <h2>5. Downloads and your device</h2>
@@ -5076,23 +5081,23 @@ Data collection: The extension does not collect, store, sell or transmit any use
 <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-label="Sign up or log in to ClipsMe">
   <div class="box auth-box">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
-      <b style="color:var(--gold2)">Your ClipsMe Account</b>
+      <b style="color:var(--gold2)" id="authTitle">Account demo</b>
       <button class="btn ghost small" id="authClose" type="button">Close</button>
     </div>
-    <div class="tabs" role="tablist" aria-label="Sign up or log in" style="margin-bottom:18px">
+    <div class="tabs" id="demoAuthTabs" role="tablist" aria-label="Sign up or log in" style="margin-bottom:18px">
       <button class="tab" id="authTabSignup" role="tab" aria-selected="true" type="button">Sign Up</button>
       <button class="tab" id="authTabLogin" role="tab" aria-selected="false" type="button">Log In</button>
     </div>
 
     <form id="signupForm" autocomplete="off">
       <h3>Create your account</h3>
-      <p class="auth-sub">Sign up and your name appears in the header, so ClipsMe greets you by name every time you are signed in.</p>
+      <p class="auth-sub">Try signup with sample details. The demo shows your name in the header for this tab.</p>
       <label class="flabel" for="suName" style="margin-top:6px">Your name</label>
       <input type="text" id="suName" placeholder="e.g. Abdul" autocomplete="name">
       <label class="flabel" for="suEmail">Email</label>
       <input type="email" id="suEmail" placeholder="you@example.com" autocomplete="email">
       <label class="flabel" for="suPass">Password</label>
-      <input type="password" id="suPass" placeholder="At least 6 characters" autocomplete="new-password">
+      <input type="password" id="suPass" placeholder="Sample password, at least 6 characters" autocomplete="off">
       <div class="auth-err" id="suErr" role="alert"></div>
       <button class="btn" type="submit" style="width:100%;margin-top:18px">Sign Up — Create My Account</button>
     </form>
@@ -5103,12 +5108,67 @@ Data collection: The extension does not collect, store, sell or transmit any use
       <label class="flabel" for="liEmail" style="margin-top:6px">Email</label>
       <input type="email" id="liEmail" placeholder="you@example.com" autocomplete="email">
       <label class="flabel" for="liPass">Password</label>
-      <input type="password" id="liPass" placeholder="Your password" autocomplete="current-password">
+      <input type="password" id="liPass" placeholder="Sample password" autocomplete="off">
       <div class="auth-err" id="liErr" role="alert"></div>
       <button class="btn" type="submit" style="width:100%;margin-top:18px">Log In</button>
     </form>
 
-    <p class="auth-note">This public page has no server behind it, so your account is kept only in this open tab — nothing is sent anywhere, and closing the tab ends the account. Your clips and settings work exactly the same either way.</p>
+    <p class="auth-note" id="demoAuthNote">Use a sample email and password. Demo accounts reset when you reload or close this tab. Your clip library works independently.</p>
+    <form id="managedAuthForm" hidden>
+      <label class="flabel" for="managedEmail">Email address</label>
+      <input id="managedEmail" type="email" maxlength="254" autocomplete="email" required>
+      <div id="managedCodeField" hidden>
+        <label class="flabel" for="managedCode">Email verification code</label>
+        <input id="managedCode" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}">
+      </div>
+      <button class="btn" id="managedAuthSubmit" type="submit" style="margin-top:12px">Send sign-in code</button>
+      <button class="btn ghost" id="managedResend" type="button" hidden>Send another code</button>
+    </form>
+    <div id="managedWorkspacePanel" hidden>
+      <form id="managedWorkspaceForm">
+        <label class="flabel" for="managedWorkspaceName">New workspace name</label>
+        <input id="managedWorkspaceName" maxlength="120" required>
+        <button class="btn small" type="submit">Create workspace</button>
+      </form>
+      <label class="flabel" for="managedWorkspace">Workspace</label>
+      <select id="managedWorkspace"></select>
+      <form id="managedProjectForm" hidden>
+        <label class="flabel" for="managedProjectName">New project name</label>
+        <input id="managedProjectName" maxlength="200" required>
+        <button class="btn small" type="submit">Create project</button>
+      </form>
+      <ul id="managedProjects" aria-label="Workspace projects"></ul>
+      <form id="managedExportForm" hidden>
+        <label class="flabel" for="managedProject">Export project</label>
+        <select id="managedProject" required></select>
+        <label class="flabel" for="managedClip">Studio clip</label>
+        <select id="managedClip" required></select>
+        <p class="auth-note">Queueing sends the full source file to private workspace storage. Cloud export supports basic MP4 crops. Use browser export for captions or split layouts.</p>
+        <button class="btn small" id="managedQueue" type="submit">Upload source and queue MP4</button>
+      </form>
+      <p class="auth-note" id="managedJobStatus" role="status"></p>
+      <button class="btn ghost small" id="managedCancel" type="button" hidden>Cancel export</button>
+      <button class="btn ghost small" id="managedGetDownload" type="button" hidden>Prepare MP4 download</button>
+      <a id="managedDownload" hidden target="_blank" rel="noopener noreferrer">Open MP4</a>
+      <details>
+        <summary>Workspace invitations</summary>
+        <form id="managedInviteForm">
+          <label class="flabel" for="managedInviteEmail">Invite by email</label>
+          <input type="email" id="managedInviteEmail" maxlength="254" required>
+          <label class="flabel" for="managedInviteRole">Member role</label>
+          <select id="managedInviteRole"><option value="viewer">Viewer</option><option value="editor">Editor</option></select>
+          <button class="btn small" type="submit">Create invitation code</button>
+        </form>
+        <label class="flabel" id="managedInviteResultLabel" for="managedInviteResult" hidden>Share this code with the invited email address</label>
+        <input id="managedInviteResult" readonly hidden>
+        <form id="managedAcceptInvite">
+          <label class="flabel" for="managedInviteCode">Invitation code</label>
+          <input id="managedInviteCode" pattern="[a-f0-9]{64}" maxlength="64" autocomplete="off" required>
+          <button class="btn small" type="submit">Join workspace</button>
+        </form>
+      </details>
+    </div>
+    <p class="auth-note" id="managedAuthStatus" role="status" hidden></p>
   </div>
 </div>
 
@@ -6179,6 +6239,16 @@ function cmPreviewCaption(stage,c,t){
   cmPaintCaption(ctx,canvas.width,canvas.height,c,opts,shown);
 }
 function cmCaptionsOn(){return !!($("optCaptions")&&$("optCaptions").checked)}
+window.__cmWorkspaceClips=function(){
+  if(cmCaptionsOn())return [];
+  return state.clips.filter(function(clip){
+    return clip.source==="file"&&!clip.split&&!clip.convertedFromLink&&
+      typeof clip.fileUrl==="string"&&clip.fileUrl.startsWith("blob:");
+  }).map(function(clip){
+    return {title:clip.title,fileUrl:clip.fileUrl,start:clip.start,end:clip.end,
+      ratio:clip.ratio,cropFocus:clip.cropFocus,focusX:clip.focusX};
+  });
+};
 var cmCaptionCache=new Map();
 function cmGetCaptions(id,lang){
   var key=id+"|"+(lang||"en");
@@ -7719,12 +7789,13 @@ function playClip(c){
 
 /* ---------- export: uploaded file clips (real re-encode in browser) ---------- */
 function ratioSize(r){if(r==="9:16")return[1080,1920];if(r==="1:1")return[1080,1080];return[1920,1080]}
-function pickMime(hasAudio){
+function pickMime(hasAudio,preferWebm){
   /* Let the encoder select its AVC profile. Chrome can report High Profile
      as supported while only recording the audio track on some devices. */
   var av=["video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"];
   var vo=["video/mp4;codecs=avc1","video/mp4;codecs=avc1.42E01E","video/mp4","video/webm;codecs=vp9","video/webm;codecs=vp8","video/webm"];
   var opts=(hasAudio===false)?vo:av;
+  if(preferWebm)opts=opts.filter(function(format){return format.startsWith("video/webm")});
   for(var i=0;i<opts.length;i++){if(window.MediaRecorder&&MediaRecorder.isTypeSupported(opts[i]))return opts[i]}
   return""
 }
@@ -7756,6 +7827,7 @@ function cmSaveTrimmed(c,blob,btn){
   });
 }
 function cmRecordClip(c,btn,onDone,cues){
+  var sourceClip=c;
   var offset=c.alreadyTrimmed?c.start:0,opts=capOptionsNow();
   if(c.alreadyTrimmed)c=Object.assign({},c,{end:c.end-c.start,start:0});
   var notified=false;
@@ -7763,7 +7835,7 @@ function cmRecordClip(c,btn,onDone,cues){
   var srcUrl=c.fileUrl||state.fileUrl;
   var streamAudio=c.alreadyTrimmed||cmOriginalFiles.has(srcUrl)||cmLargeFiles.has(srcUrl);
   if(!srcUrl){toast("This clip's video file is not in this tab any more — re-upload the video in the Studio, then press Download again.");notify(false,"source video missing");return}
-  if(!cues.length&&!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmServerClipFile&&window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip){
+  if(!cues.length&&!c.split&&!c.convertedFromLink&&c.source==="file"&&!c.__skipServerClip&&window.__cmUseLocalExport&&window.__cmUseLocalExport()){
     var oldTxt0=btn.textContent;btn.disabled=true;btn.textContent="FFmpeg Cut…";
     window.__cmServerClipFile(srcUrl,c).then(function(blob){
       var exp="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+(c.ratio||"9:16").replace(":","x")+".mp4";
@@ -7788,6 +7860,8 @@ function cmRecordClip(c,btn,onDone,cues){
   if(cues.length)toast("Adding captions in real time. Keep this tab visible until the download starts.");
   var size=ratioSize(c.ratio),W=size[0],H=size[1];
   var canvas=document.createElement("canvas");var ctx=canvas.getContext("2d");
+  canvas.style.cssText="position:fixed;left:0;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none";
+  canvas.setAttribute("aria-hidden","true");document.body.appendChild(canvas);
   var v=document.createElement("video");v.src=srcUrl;v.playsInline=true;v.preload="auto";v.crossOrigin="anonymous";
   v.style.cssText="position:fixed;left:-9999px;top:0;width:16px;height:16px;opacity:0.001;pointer-events:none";
   document.body.appendChild(v);
@@ -7807,6 +7881,7 @@ function cmRecordClip(c,btn,onDone,cues){
     try{v.pause()}catch(e){}
     try{v.removeAttribute("src");v.load()}catch(e){}
     try{v.remove()}catch(e){}
+    canvas.remove();
     if(ownAc&&ac){try{ac.close()}catch(e){}}
     if(stream)try{stream.getTracks().forEach(function(t){t.stop()})}catch(e){}
   }
@@ -7831,7 +7906,7 @@ function cmRecordClip(c,btn,onDone,cues){
       W=sz[0];H=sz[1];
       canvas.width=W;canvas.height=H;
       ctx=canvas.getContext("2d");
-      if(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high"}
+      if(ctx){ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";ctx.fillStyle="#000";ctx.fillRect(0,0,W,H)}
       try{stream=canvas.captureStream(30)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;var capMsg="capture blocked";toast("The export could not start in this browser ("+(e&&e.name?e.name:capMsg)+"). Open ClipsMe in Chrome or Edge and press Download again.");notify(false,capMsg);return}
       v.muted=true;
       try{
@@ -7849,7 +7924,7 @@ function cmRecordClip(c,btn,onDone,cues){
           ac=null;
         }
       }catch(e){hasAudio=false}
-      mime=pickMime(hasAudio);
+      mime=pickMime(hasAudio,c.__preferWebm);
       var bps=Math.max(6000000,Math.min(18000000,Math.round(W*H*9)));
       var recOpts=mime?{mimeType:mime,videoBitsPerSecond:bps}:{videoBitsPerSecond:bps};
       try{rec=new MediaRecorder(stream,recOpts)}catch(e1){try{rec=new MediaRecorder(stream,mime?{mimeType:mime}:undefined)}catch(e){cleanupEl();btn.disabled=false;btn.textContent=old;toast("The recorder could not start in this browser. Open ClipsMe in Chrome or Edge and press Download again.");notify(false,"recorder start failed");return}}
@@ -7858,17 +7933,41 @@ function cmRecordClip(c,btn,onDone,cues){
         if(finished)return;
         finished=true;
         cleanupEl();
-        btn.disabled=false;btn.textContent=old;
+        btn.textContent=old;
         if(failed)return;
-        var ext=(mime.indexOf("mp4")>-1)?"mp4":"webm";
-        var blob=new Blob(chunks,{type:ext==="mp4"?"video/mp4":(mime||"video/webm")});
-        if(blob.size<2048){
-          toast("The export was empty. Keep this tab visible while exporting.");
-          notify(false,"empty export");return;
+        var format=rec.mimeType||mime||"video/webm";
+        var ext=(format.indexOf("mp4")>-1)?"mp4":"webm";
+        var blob=new Blob(chunks,{type:format});
+        function save(){
+          btn.disabled=false;
+          var name="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+"."+ext;
+          if(ext==="webm")fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,name);toast("Clip saved.");notify(true)});
+          else{downloadBlob(blob,name);toast("Clip saved.");notify(true)}
         }
-        var expName="clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".mp4";
-        if(ext==="webm"){fixWebmDuration(blob,Math.max(1,(c.end-c.start))*1000,function(fixed){downloadBlob(fixed,"clipsme-clip-"+(c.n<10?"0":"")+c.n+"-"+c.ratio.replace(":","x")+".webm");toast("Clip "+c.n+" saved as a real video file — check your Gallery / Downloads folder.");notify(true)})}
-        else{downloadBlob(new Blob([blob],{type:"video/mp4"}),expName);toast("Clip "+c.n+" saved as a real MP4 file — check your Downloads folder.");notify(true)}
+        function retryOrFail(){
+          if(ext==="mp4"&&!c.__preferWebm&&pickMime(hasAudio,true)){
+            exportFileClip(Object.assign({},sourceClip,{__preferWebm:true,__skipServerClip:true}),btn,onDone);
+            return;
+          }
+          btn.disabled=false;
+          toast("The export did not contain a playable video track. Keep this tab visible while exporting.");
+          notify(false,"missing video track");
+        }
+        if(blob.size<2048){retryOrFail();return;}
+        var check=document.createElement("video"), checkUrl=URL.createObjectURL(blob), checked=false;
+        var checkTimer=setTimeout(function(){done(false)},3500);
+        function done(valid){
+          if(checked)return;checked=true;clearTimeout(checkTimer);
+          check.onloadedmetadata=null;check.onerror=null;check.removeAttribute("src");check.load();check.remove();
+          URL.revokeObjectURL(checkUrl);
+          if(valid)save();else retryOrFail();
+        }
+        check.preload="metadata";
+        check.style.cssText="position:fixed;left:-9999px;width:1px;height:1px;pointer-events:none";
+        check.setAttribute("aria-hidden","true");
+        check.onloadedmetadata=function(){done(check.videoWidth>0&&check.videoHeight>0)};
+        check.onerror=function(){done(false)};
+        document.body.appendChild(check);check.src=checkUrl;
       };
       setTimeout(function(){if(!started&&!finished)failExport("Export could not start — the video did not load in time.")},15000);
       var targetT=Math.min(Math.max(0,c.start),Math.max(0,(v.duration||c.end)-0.2));
@@ -7952,6 +8051,8 @@ function cmRecordClip(c,btn,onDone,cues){
           var shown=cmCaptionAt(cues,v.currentTime+offset,opts.words);
           if(shown)cmPaintCaption(ctx,W,H,c,opts,shown);
         }
+        var canvasTrack=stream.getVideoTracks()[0];
+        if(canvasTrack&&canvasTrack.requestFrame)canvasTrack.requestFrame();
       }
       function draw(){
         if(finished||stopping||failed)return;
@@ -8235,16 +8336,15 @@ var dlAllBusy=false;
   var owTok=$("ownerAdminTokenInput"),owTokClr=$("ownerAdminTokenClear"),owTokMsg=$("ownerAdminTokenMsg");
   function ownerReqHeaders(){
     var h={"Content-Type":"application/json"};
-    var t="";try{t=(owTok&&owTok.value?owTok.value:sessionStorage.getItem("cmOwnerToken")||"").trim()}catch(e){t=(owTok&&owTok.value||"").trim()}
+    var t=(owTok&&owTok.value||"").trim();
     if(t)h["X-ClipsMe-Owner-Token"]=t;
     return h;
   }
   if(owTok){
-    try{var savedTok=sessionStorage.getItem("cmOwnerToken")||"";if(savedTok)owTok.value=savedTok}catch(e){}
+    try{sessionStorage.removeItem("cmOwnerToken")}catch(e){}
     owTok.addEventListener("input",function(){
       var v=(owTok.value||"").trim();
-      try{if(v)sessionStorage.setItem("cmOwnerToken",v);else sessionStorage.removeItem("cmOwnerToken")}catch(e){}
-      if(owTokMsg)owTokMsg.textContent=v?"Token held for this session ✓":"";
+      if(owTokMsg)owTokMsg.textContent=v?"Token is held until this page is closed or reloaded.":"";
     });
   }
   if(owTokClr)owTokClr.addEventListener("click",function(){
@@ -8260,16 +8360,28 @@ var dlAllBusy=false;
     toast("Upload your video file — ClipsMe exports trimmed MP4s directly on your device.");
   };
   window.__cmUploadedFileIds=window.__cmUploadedFileIds||{};
+  var localExport=$("optLocalExport");
+  if(location.origin==="http://127.0.0.1:8787"){
+    $("localExportOption").hidden=false;
+    $("localExportOption").style.removeProperty("display");
+    localExport.checked=false;
+    window.addEventListener("pageshow",function(){localExport.checked=false});
+  }
+  window.__cmUseLocalExport=function(){
+    return location.origin==="http://127.0.0.1:8787"&&localExport.checked&&
+      !!(window.__cmBackendMethod1&&window.__cmBackendMethod1.ffmpegClip);
+  };
   window.__cmServerClipFile=function(srcUrl,c){
-    var target=(window.CM_EXTRACTOR_URL||getPrimaryExt()).replace(/\/+$/,"");
-    if(!target)return Promise.reject(new Error("no server"));
+    if(!window.__cmUseLocalExport())return Promise.reject(new Error("Local export requires permission"));
+    var target=location.origin;
     function getUploadedId(){
       if(window.__cmUploadedFileIds[srcUrl])return Promise.resolve(window.__cmUploadedFileIds[srcUrl]);
       if(!window.__cmUploadPromises)window.__cmUploadPromises={};
       if(window.__cmUploadPromises[srcUrl])return window.__cmUploadPromises[srcUrl];
       window.__cmUploadPromises[srcUrl]=fetch(srcUrl).then(function(r){return r.blob()}).then(function(blob){
         if(!blob||blob.size>150*1024*1024)throw new Error("file over 150MB");
-        return fetch(target+"/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:blob});
+        if(!window.__cmUseLocalExport())throw new Error("Local export permission was cleared");
+        return fetch(target+"/upload",{method:"POST",headers:{"Content-Type":"application/octet-stream"},body:blob,redirect:"error"});
       }).then(function(r){return r.json()}).then(function(j){
         if(!j||!j.ok||!j.file)throw new Error((j&&j.error)||"upload failed");
         window.__cmUploadedFileIds[srcUrl]=j.file;
@@ -8280,7 +8392,7 @@ var dlAllBusy=false;
     return getUploadedId().then(function(fid){
       var fx=(c.cropFocus!=null)?c.cropFocus:(c.focusX!=null?c.focusX:0.5);
       var clipUrl=target+"/clip?file="+encodeURIComponent(fid)+"&start="+Number(c.start||0).toFixed(2)+"&end="+Number(c.end||10).toFixed(2)+"&ratio="+encodeURIComponent(c.ratio||"9:16")+"&fx="+Number(fx).toFixed(3);
-      return fetchWithTO(clipUrl,120000).then(function(r){
+      return fetchWithTO(clipUrl,120000,"error").then(function(r){
         if(!r.ok)throw new Error("clip http "+r.status);
         return r.blob();
       }).then(function(b){
@@ -8343,12 +8455,14 @@ var dlAllBusy=false;
   function getPrimaryExt(){
     return ((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?String(window.CM_SITE_CONFIG.extractorUrl).trim().replace(/\/+$/,""):"")||DEFAULT_EXT;
   }
-  function fetchWithTO(url,ms){
+  function fetchWithTO(url,ms,redirect){
+    var options={cache:"no-store",redirect:redirect||"follow"};
     if(window.AbortController){
       var ac=new AbortController(),to=setTimeout(function(){try{ac.abort()}catch(e){}},ms||18000);
-      return fetch(url,{cache:"no-store",signal:ac.signal}).then(function(r){clearTimeout(to);return r}).catch(function(e){clearTimeout(to);throw e});
+      options.signal=ac.signal;
+      return fetch(url,options).finally(function(){clearTimeout(to)});
     }
-    return fetch(url,{cache:"no-store"});
+    return fetch(url,options);
   }
   function setAllStatus(state,msg,showRetry){
     if(hdrPill){
@@ -9527,18 +9641,41 @@ cpRenderBoard();
 /* ---------- (7) share-a-link review ---------- */
 var rvState={p:null,decision:"",comments:[]};
 function rvEncode(p){return btoa(unescape(encodeURIComponent(JSON.stringify(p)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
-function rvDecode(s){try{return JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))))}catch(e){return null}}
+function rvDecode(s){
+  if(s.length>32768)return null;
+  try{
+    var p=JSON.parse(decodeURIComponent(escape(atob(s.replace(/-/g,"+").replace(/_/g,"/")))));
+    if(!p||typeof p!=="object"||!Number.isFinite(p.s)||!Number.isFinite(p.e)||p.s<0||p.e<p.s)return null;
+    return {s:p.s,e:p.e,t:typeof p.t==="string"?p.t:"",cap:typeof p.cap==="string"?p.cap:"",
+      r:["9:16","1:1","16:9"].includes(p.r)?p.r:"9:16",yt:typeof p.yt==="string"&&/^[\w-]{11}$/.test(p.yt)?p.yt:""};
+  }catch(e){return null}
+}
 function rvRenderBox(){
   var box=$("rvBox");if(!rvState.p){box.innerHTML="<div class='empty'>No clip is loaded for review yet. Create a review link on the left, or open one you were sent — the clip appears here with Approve / Reject and comments.</div>";return}
   var p=rvState.p;
   var badge=rvState.decision==="approved"?"<span class='nt-tag ok'>✓ Approved</span>":rvState.decision==="rejected"?"<span class='nt-tag warn'>✕ Rejected</span>":"<span class='nt-tag'>Waiting for a decision</span>";
-  box.innerHTML=(p.yt?"<img src='https://i.ytimg.com/vi/"+escapeHtml(p.yt)+"/maxresdefault.jpg' onerror='this.onerror=null;this.src=\"https://i.ytimg.com/vi/"+escapeHtml(p.yt)+"/hqdefault.jpg\"' onload='if(this.naturalWidth&&this.naturalWidth<=120)this.src=\"https://i.ytimg.com/vi/"+escapeHtml(p.yt)+"/hqdefault.jpg\"' alt='Thumbnail of the clip under review' style='width:100%;border-radius:10px;border:1px solid var(--line);margin-bottom:10px'>":"")
-    +badge+"<h4 style='margin:8px 0 4px;color:var(--ink)'>"+escapeHtml(p.t||"Clip")+"</h4>"
+  box.innerHTML=badge+"<h4 style='margin:8px 0 4px;color:var(--ink)'>"+escapeHtml(p.t||"Clip")+"</h4>"
     +"<p style='color:var(--muted);margin:0;font-size:.92rem;line-height:1.6'>Clip time: <b style='color:var(--ink)'>"+fmt(p.s||0)+" → "+fmt(p.e||0)+"</b> · Frame: "+escapeHtml(p.r||"9:16")+(p.cap?"<br>Caption: “"+escapeHtml(p.cap)+"”":"")+"<br>Open this clip in ClipsMe, seek to "+fmt(p.s||0)+", and it plays exactly this part.</p>"
     +"<div class='nt-row'><button type='button' class='mini-btn' id='rvApprove'>✓ Approve</button><button type='button' class='mini-btn danger' id='rvReject'>✕ Reject</button><button type='button' class='mini-btn' id='rvDl'>Download Review (.txt)</button></div>"
     +"<label class='flabel' for='rvComment'>Add a comment — no account needed</label><textarea id='rvComment' rows='2' placeholder='e.g. Love it — just trim the first second.'></textarea>"
     +"<div class='nt-row'><button type='button' class='mini-btn' id='rvAddComment'>Add Comment</button></div>"
     +"<div class='nt-list' id='rvComments'></div>";
+  if(typeof p.yt==="string"&&/^[\w-]{11}$/.test(p.yt)){
+    var thumb=document.createElement("img");
+    var base="https://i.ytimg.com/vi/"+p.yt+"/";
+    var fallback=function(){
+      thumb.removeEventListener("load",checkSize);
+      thumb.removeEventListener("error",fallback);
+      thumb.src=base+"hqdefault.jpg";
+    };
+    var checkSize=function(){if(thumb.naturalWidth<=120)fallback()};
+    thumb.alt="Thumbnail of the clip under review";
+    thumb.style.cssText="width:100%;border-radius:10px;border:1px solid var(--line);margin-bottom:10px";
+    thumb.addEventListener("load",checkSize);
+    thumb.addEventListener("error",fallback);
+    thumb.src=base+"maxresdefault.jpg";
+    box.prepend(thumb);
+  }
   function drawComments(){
     var cl=$("rvComments");cl.innerHTML=rvState.comments.length?"":"<div class='nt-item'>No comments yet.</div>";
     rvState.comments.forEach(function(cm){var d=document.createElement("div");d.className="nt-item";d.innerHTML="<b>"+escapeHtml(cm.who)+":</b> "+escapeHtml(cm.text);cl.appendChild(d)});
@@ -10128,6 +10265,14 @@ function downloadAppFile(){
     var cr=clone.querySelector("#calcResults");if(cr)cr.textContent="Your split plan will appear here — how many shorts, how long each one is, and the exact start–end time of every short.";
     var le=clone.querySelector("#libEmpty");if(le)le.removeAttribute("style");
     var tt=clone.querySelector("#toast");if(tt){tt.textContent="";tt.classList.remove("show")}
+    ["userName","managedWorkspace","managedProjects","managedProject","managedClip","managedJobStatus","managedAuthStatus"].forEach(function(id){
+      var entry=clone.querySelector("#"+id);if(entry)entry.textContent="";
+    });
+    var accountChip=clone.querySelector("#userChip");if(accountChip)accountChip.hidden=true;
+    var exportLink=clone.querySelector("#managedDownload");if(exportLink){exportLink.hidden=true;exportLink.removeAttribute("href")}
+    ["loginBtn","signupBtn"].forEach(function(id){
+      var button=clone.querySelector("#"+id);if(button){button.hidden=false;button.style.removeProperty("display")}
+    });
     clone.querySelectorAll(".modal.open").forEach(function(x){x.classList.remove("open")});
     var ti=clone.querySelector("title");if(ti)ti.textContent="ClipsMe — AI Video Clipping for Every Browser";
     var blob=new Blob(["<!doctype html>\n"+clone.outerHTML],{type:"text/html"});
@@ -13611,6 +13756,279 @@ if($("ideaGen")){
 (function(){
 "use strict";
 var $=function(id){return document.getElementById(id)};
+var settings=window.CM_SITE_CONFIG||{};
+var authOrigin;
+try{
+  var configured=new URL(settings.supabaseUrl);
+  if(configured.protocol==="https:"&&configured.href===configured.origin+"/"&&
+      typeof settings.supabasePublishableKey==="string"&&settings.supabasePublishableKey.startsWith("sb_publishable_")){
+    authOrigin=configured.origin;
+  }
+}catch(e){}
+if(authOrigin){
+  var authModal=$("authModal"), authForm=$("managedAuthForm"), email=$("managedEmail"), code=$("managedCode");
+  var notice=$("managedAuthStatus"), workspaces=$("managedWorkspace"), projects=$("managedProjects");
+  var workspacePanel=$("managedWorkspacePanel"), projectForm=$("managedProjectForm");
+  var projectChoice=$("managedProject"), clipChoice=$("managedClip"), exportForm=$("managedExportForm");
+  var jobNotice=$("managedJobStatus"), cancelJob=$("managedCancel"), getDownload=$("managedGetDownload"), downloadLink=$("managedDownload");
+  var assets=new Map(), requests=new Map(), jobTimer, shownJob=null, jobLoad=0, managedClips=[];
+  var sentTo="", accessToken="", expires=0, expiryTimer, workspaceLoad=0;
+  function showText(message){notice.textContent=message}
+  async function request(path,method,body,token){
+    var headers={apikey:settings.supabasePublishableKey};
+    if(token)headers.Authorization="Bearer "+token;
+    if(body!==undefined)headers["Content-Type"]="application/json";
+    var response=await fetch(authOrigin+path,{method:method,headers:headers,redirect:"error",cache:"no-store",
+      body:body===undefined?undefined:JSON.stringify(body),
+      signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(15000):undefined});
+    if(!response.ok)throw new Error(String(response.status));
+    return response.status===204?null:response.json().catch(function(){return null});
+  }
+  function clearSession(){
+    accessToken="";expires=0;workspaceLoad++;clearTimeout(expiryTimer);
+    $("userChip").hidden=true;$("userName").textContent="";$("loginBtn").style.display="";
+    workspaces.replaceChildren();projects.replaceChildren();projectForm.hidden=true;
+    assets.clear();requests.clear();managedClips=[];resetJob();exportForm.hidden=true;
+    $("managedInviteResult").value="";$("managedInviteResult").hidden=true;$("managedInviteResultLabel").hidden=true;
+    $("managedInviteEmail").value="";$("managedInviteCode").value="";
+    authForm.hidden=false;workspacePanel.hidden=true;
+  }
+  async function loadProjects(){
+    var revision=++workspaceLoad, selected=workspaces.value;
+    var previous=projectChoice.value;
+    projects.replaceChildren();projectChoice.replaceChildren();exportForm.hidden=true;resetJob();
+    projectForm.hidden=!selected;
+    if(!selected||!accessToken||Date.now()>=expires)return;
+    var items=await request("/rest/v1/projects?select=id,name&workspace_id=eq."+encodeURIComponent(selected)+"&order=created_at", "GET",undefined,accessToken);
+    if(revision!==workspaceLoad)return;
+    (items||[]).forEach(function(project){
+      var row=document.createElement("li");
+      row.textContent=project.name;projects.appendChild(row);
+      projectChoice.add(new Option(project.name,project.id));
+    });
+    if(Array.from(projectChoice.options).some(function(option){return option.value===previous}))projectChoice.value=previous;
+    refreshClipChoices();
+    if(projectChoice.value)refreshJob();
+  }
+  async function loadWorkspaces(){
+    var token=accessToken, selected=workspaces.value;
+    var items=await request("/rest/v1/workspaces?select=id,name&order=created_at","GET",undefined,token);
+    if(token!==accessToken)return;
+    workspaces.replaceChildren();
+    (items||[]).forEach(function(workspace){workspaces.add(new Option(workspace.name,workspace.id))});
+    if(Array.from(workspaces.options).some(function(option){return option.value===selected}))workspaces.value=selected;
+    await loadProjects();
+  }
+  function closeManaged(){authModal.classList.remove("open")}
+  function resetCode(){
+    sentTo="";code.value="";code.required=false;
+    $("managedCodeField").hidden=true;$("managedResend").hidden=true;
+    $("managedAuthSubmit").textContent="Send sign-in code";
+  }
+  function resetJob(){
+    clearTimeout(jobTimer);jobLoad++;shownJob=null;jobNotice.textContent="";
+    cancelJob.hidden=true;getDownload.hidden=true;downloadLink.hidden=true;downloadLink.removeAttribute("href");
+  }
+  function refreshClipChoices(){
+    clipChoice.replaceChildren();
+    managedClips=window.__cmWorkspaceClips?window.__cmWorkspaceClips():[];
+    managedClips.forEach(function(clip,index){clipChoice.add(new Option(clip.title,String(index)))});
+    exportForm.hidden=!projectChoice.value||!clipChoice.options.length;
+  }
+  async function refreshJob(jobId){
+    clearTimeout(jobTimer);
+    var revision=++jobLoad;
+    var token=accessToken, workspace=workspaces.value, project=projectChoice.value;
+    if(!token||!workspace||!project||Date.now()>=expires)return;
+    var query=new URLSearchParams({workspace_id:"eq."+workspace,project_id:"eq."+project,
+      order:"created_at.desc",limit:"1",select:"id,status,progress,output_id"});
+    if(jobId)query.set("id","eq."+jobId);
+    try{
+      var jobs=await request("/rest/v1/jobs?"+query,"GET",undefined,token);
+      if(revision!==jobLoad||token!==accessToken||workspace!==workspaces.value||project!==projectChoice.value)return;
+      var job=jobs&&jobs[0];
+      if(!job){resetJob();return;}
+      shownJob=job;
+      jobNotice.textContent="Cloud export: "+job.status+(job.status==="running"?" ("+job.progress+"%)":"");
+      var active=job.status==="queued"||job.status==="running";
+      cancelJob.hidden=!active;
+      getDownload.hidden=job.status!=="succeeded"||!job.output_id;
+      if(active)jobTimer=setTimeout(function(){refreshJob(job.id)},3000);
+    }catch(e){if(revision===jobLoad)jobNotice.textContent="Could not load export status. Reopen Workspaces to check again."}
+  }
+  function transfer(action,workspace,project,fields,token){
+    return request("/functions/v1/media-transfer","POST",
+      Object.assign({action:action,workspaceId:workspace,projectId:project},fields),token);
+  }
+  function trustedTransferUrl(url,path){
+    var parsed=new URL(url);
+    if(parsed.origin!==authOrigin||parsed.pathname!==path||!parsed.searchParams.has("token"))throw new Error("Unexpected storage destination");
+    return parsed.href;
+  }
+  function openManaged(){
+    authModal.classList.add("open");showText("");
+    if(accessToken&&Date.now()<expires){
+      authForm.hidden=true;workspacePanel.hidden=false;
+      loadWorkspaces().catch(function(){showText("Could not load workspaces.")});
+    }else{
+      clearSession();email.focus();
+    }
+  }
+  ["demoAuthTabs","demoAuthNote","signupForm","loginForm"].forEach(function(id){$(id).hidden=true});
+  $("authTitle").textContent="ClipsMe account";
+  $("authModal").setAttribute("aria-label","ClipsMe account and workspaces");
+  $("signupBtn").hidden=true;$("loginBtn").textContent="Sign in";notice.hidden=false;
+  $("loginBtn").addEventListener("click",openManaged);
+  $("workspaceBtn").addEventListener("click",openManaged);
+  $("authClose").addEventListener("click",closeManaged);
+  authModal.addEventListener("click",function(e){if(e.target===authModal)closeManaged()});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeManaged()});
+  email.addEventListener("input",function(){if(sentTo&&email.value.trim()!==sentTo)resetCode()});
+  $("managedResend").addEventListener("click",function(){
+    resetCode();
+    authForm.requestSubmit();
+  });
+  authForm.addEventListener("submit",async function(event){
+    event.preventDefault();
+    var button=$("managedAuthSubmit"), address=email.value.trim();
+    button.disabled=true;$("managedResend").disabled=true;
+    try{
+      if(!sentTo||address!==sentTo){
+        await request("/auth/v1/otp","POST",{email:address,create_user:true});
+        sentTo=address;code.value="";$("managedCodeField").hidden=false;code.required=true;
+        $("managedResend").hidden=false;button.textContent="Verify and sign in";code.focus();
+        showText("Check your email for the sign-in code.");return;
+      }
+      var session=await request("/auth/v1/verify","POST",{type:"email",email:address,token:code.value.trim()});
+      if(!session||typeof session.access_token!=="string"||!Number.isFinite(session.expires_in)||session.expires_in<=0){
+        throw new Error("invalid session");
+      }
+      accessToken=session.access_token;expires=Date.now()+session.expires_in*1000;
+      expiryTimer=setTimeout(function(){clearSession();showText("Session expired. Request another email code.")},Math.min(2147483647,session.expires_in*1000));
+      $("userName").textContent=address;$("userAvatar").textContent=address.charAt(0).toUpperCase();
+      $("loginBtn").style.display="none";$("workspaceBtn").hidden=false;$("userChip").hidden=false;
+      resetCode();
+      openManaged();
+    }catch(e){showText("Could not sign in. Check the code or request another email.")}
+    finally{button.disabled=false;$("managedResend").disabled=false}
+  });
+  $("logoutBtn").addEventListener("click",function(){
+    var token=accessToken;clearSession();closeManaged();
+    if(token)request("/auth/v1/logout?scope=local","POST",undefined,token).catch(function(){});
+  });
+  $("managedWorkspaceForm").addEventListener("submit",async function(event){
+    event.preventDefault();
+    var input=$("managedWorkspaceName"), button=this.querySelector("button");
+    button.disabled=true;
+    try{
+      await request("/rest/v1/rpc/create_clipsme_workspace","POST",{workspace_name:input.value.trim()},accessToken);
+      input.value="";await loadWorkspaces();showText("Workspace created.");
+    }catch(e){showText("Could not create the workspace.")}
+    finally{button.disabled=false}
+  });
+  projectForm.addEventListener("submit",async function(event){
+    event.preventDefault();
+    var input=$("managedProjectName"), button=this.querySelector("button");
+    if(!workspaces.value)return;
+    button.disabled=true;
+    try{
+      await request("/rest/v1/projects","POST",{workspace_id:workspaces.value,name:input.value.trim()},accessToken);
+      input.value="";await loadProjects();showText("Project created.");
+    }catch(e){showText("Could not create the project.")}
+    finally{button.disabled=false}
+  });
+  exportForm.addEventListener("submit",async function(event){
+    event.preventDefault();
+    var clip=clipChoice.value===""?null:managedClips[Number(clipChoice.value)];
+    var workspace=workspaces.value, project=projectChoice.value, token=accessToken;
+    if(!clip||!workspace||!project||!token)return;
+    var button=$("managedQueue");
+    button.disabled=true;resetJob();showText("Preparing source file…");
+    try{
+      var sourceKey=project+"|"+clip.fileUrl;
+      var asset=assets.get(sourceKey);
+      if(!asset){
+        var source=await fetch(clip.fileUrl);
+        var blob=await source.blob();
+        if(!source.ok||!blob.size||blob.size>150*1024*1024)throw new Error("Invalid source size");
+        var reservation=await transfer("upload",workspace,project,{bytes:blob.size},token);
+        var path="/storage/v1/object/upload/sign/clipsme-media/"+workspace+"/"+project+"/"+reservation.assetId;
+        if(token!==accessToken)return;
+        showText("Uploading the source file to your workspace…");
+        var uploaded=await fetch(trustedTransferUrl(reservation.uploadUrl,path),{method:"PUT",
+          headers:{"Content-Type":blob.type||"application/octet-stream"},body:blob,redirect:"error",
+          signal:typeof AbortSignal.timeout==="function"?AbortSignal.timeout(180000):undefined});
+        if(!uploaded.ok)throw new Error("Storage upload failed");
+        if(token!==accessToken)return;
+        await transfer("complete",workspace,project,{assetId:reservation.assetId},token);
+        asset=reservation.assetId;assets.set(sourceKey,asset);
+      }
+      if(token!==accessToken)return;
+      var params={target_workspace:workspace,target_project:project,source_asset:asset,
+        clip_start_ms:Math.round(clip.start*1000),clip_end_ms:Math.round(clip.end*1000),
+        clip_title:String(clip.title||"Clip").slice(0,250),ratio:clip.ratio||"9:16",
+        focus_x:Math.max(0,Math.min(1,clip.cropFocus??clip.focusX??0.5))};
+      var key=JSON.stringify(params);
+      if(!requests.has(key))requests.set(key,crypto.randomUUID());
+      params.request_key=requests.get(key);
+      var id=await request("/rest/v1/rpc/submit_clipsme_export","POST",params,token);
+      if(token===accessToken&&workspace===workspaces.value&&project===projectChoice.value){
+        showText("MP4 export queued.");await refreshJob(id);
+      }
+    }catch(e){showText("Could not upload or queue the clip. Check workspace access, the file size, and your connection.")}
+    finally{button.disabled=false}
+  });
+  projectChoice.addEventListener("change",function(){resetJob();refreshClipChoices();refreshJob()});
+  cancelJob.addEventListener("click",async function(){
+    if(!shownJob||!accessToken)return;
+    try{
+      await request("/rest/v1/rpc/cancel_clipsme_job","POST",{
+        job_workspace:workspaces.value,job_project:projectChoice.value,job_id:shownJob.id,
+      },accessToken);
+      await refreshJob();
+    }catch(e){showText("Could not cancel the export.")}
+  });
+  getDownload.addEventListener("click",async function(){
+    if(!shownJob||!shownJob.output_id||!accessToken)return;
+    var workspace=workspaces.value, project=projectChoice.value, asset=shownJob.output_id, token=accessToken;
+    try{
+      var result=await transfer("download",workspace,project,{assetId:asset},token);
+      if(token!==accessToken||workspace!==workspaces.value||project!==projectChoice.value)return;
+      downloadLink.href=trustedTransferUrl(result.downloadUrl,"/storage/v1/object/sign/clipsme-media/"+workspace+"/"+project+"/"+asset);
+      downloadLink.hidden=false;
+    }catch(e){showText("Could not prepare the download.")}
+  });
+  $("managedInviteForm").addEventListener("submit",async function(event){
+    event.preventDefault();
+    if(!accessToken||!workspaces.value)return;
+    var button=this.querySelector("button"), token=accessToken;
+    $("managedInviteResult").value="";$("managedInviteResult").hidden=true;$("managedInviteResultLabel").hidden=true;
+    button.disabled=true;
+    try{
+      var invitation=await request("/rest/v1/rpc/invite_clipsme_member","POST",{
+        target_workspace:workspaces.value,invite_email:$("managedInviteEmail").value.trim(),member_role:$("managedInviteRole").value,
+      },token);
+      if(token!==accessToken)return;
+      $("managedInviteResult").value=invitation;$("managedInviteResult").hidden=false;$("managedInviteResultLabel").hidden=false;
+      showText("Invitation created.");
+    }catch(e){showText("Could not create the invitation. Workspace owner access is required.")}
+    finally{button.disabled=false}
+  });
+  $("managedAcceptInvite").addEventListener("submit",async function(event){
+    event.preventDefault();
+    if(!accessToken)return;
+    var button=this.querySelector("button"), token=accessToken;
+    button.disabled=true;
+    try{
+      await request("/rest/v1/rpc/accept_clipsme_invitation","POST",{invitation_token:$("managedInviteCode").value.trim()},token);
+      if(token!==accessToken)return;
+      $("managedInviteCode").value="";await loadWorkspaces();showText("Joined workspace.");
+    }catch(e){showText("Could not join. Check the code and the email account used to sign in.")}
+    finally{button.disabled=false}
+  });
+  workspaces.addEventListener("change",function(){loadProjects().catch(function(){showText("Could not load projects.")})});
+  return;
+}
 var accounts={}; /* email (lowercase) -> {name, email, pass} */
 var current=null;
 var modal=$("authModal");
@@ -14599,6 +15017,39 @@ if(caBtn)caBtn.addEventListener("click",function(){
 })();
 </script>
 
+<script type="text/plain" id="clipsmeWorkerSource">
+// Redirect-only ClipsMe Worker. Set UPSTREAM to a trusted extractor HTTPS URL.
+var UPSTREAM = "";
+function isSafePublicHttpUrl(raw) {
+  try {
+    var u = new URL(raw);
+    if (u.protocol !== "https:" && u.protocol !== "http:") return false;
+    var h = (u.hostname || "").toLowerCase();
+    if (u.username || u.password || u.port || h.endsWith(".") || !h.includes(".") || h.endsWith(".localhost") || h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || /^\d+\.\d+\.\d+\.\d+$/.test(h) || h.indexOf(":") > -1) return false;
+    return true;
+  } catch (e) { return false; }
+}
+addEventListener("fetch", function(event) { event.respondWith(handleRequest(event.request)); });
+async function handleRequest(request) {
+  var cors = {
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Headers": "Content-Type",
+    "Access-Control-Expose-Headers": "Content-Disposition, X-ClipsMe-Trimmed"
+  };
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+  if (request.method !== "GET") return new Response(null, {status:405,headers:cors});
+  function redirect(location) {
+    return new Response(null, {status:302,headers:Object.assign({},cors,{Location:location})});
+  }
+  var reqUrl = new URL(request.url);
+  var target = (reqUrl.searchParams.get("url") || "").trim();
+  var quality = /^\d{3,4}$/.test(reqUrl.searchParams.get("quality") || "") ? reqUrl.searchParams.get("quality") : "1080";
+  if (!isSafePublicHttpUrl(target)) return new Response(JSON.stringify({ error: "valid public http(s) url required" }), { status: 400, headers: Object.assign({}, cors, {"Content-Type": "application/json"}) });
+  if (/^https:\/\//i.test(UPSTREAM)) return redirect(UPSTREAM.replace(/\/+$/, "") + "/download?url=" + encodeURIComponent(target) + "&quality=" + encodeURIComponent(quality));
+  if (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(target)) return redirect(target);
+  return new Response(JSON.stringify({ error: "not a direct video file - set UPSTREAM in this Worker code to your own extractor endpoint for platform pages" }), { status: 502, headers: Object.assign({}, cors, {"Content-Type": "application/json"}) });
+}</script>
 <script>
 /* ===== v5 (30 Nov 2026): All Social Shorts hub · Video Downloader · Character-from-Prompt (Muse-powered).
    Additive only — the capsule bar, the Studio engine and every earlier script are untouched.
@@ -14774,35 +15225,7 @@ cmLoadSavedWorkers();
 function cmWorkerList(){
  return CM_WORKERS.map(function(s){return String(s||"").trim().replace(/\/+$/,"")}).filter(function(s){return /^https?:\/\//.test(s)});
 }
-/* The free Cloudflare Worker the owner deploys: it receives ?url & ?quality
-   and fetches the target ITSELF — direct video-file links are redirected to
-   as-is, and a link is forwarded only to an upstream endpoint the OWNER
-   explicitly sets inside the code (UPSTREAM, empty by default). It sends
-   the link to no third-party download service. CORS * throughout. */
-var CM_WORKER_CODE=[
-"// ClipsMe download Worker - free Cloudflare Worker - no VPS needed",
-"// OPTIONAL: your own download endpoint that YOU run or choose (for example",
-"// your own yt-dlp server). Leave empty and this Worker only fetches direct",
-"// video-file links itself. Nothing is sent anywhere else.",
-"var UPSTREAM = \"\";",
-"addEventListener(\"fetch\", function(event) { event.respondWith(handleRequest(event.request)); });",
-"async function handleRequest(request) {",
-"  var cors = {\"Access-Control-Allow-Origin\": \"*\", \"Access-Control-Allow-Methods\": \"GET, OPTIONS\", \"Access-Control-Allow-Headers\": \"Content-Type\"};",
-"  if (request.method === \"OPTIONS\") return new Response(null, { headers: cors });",
-"  var reqUrl = new URL(request.url);",
-"  var target = reqUrl.searchParams.get(\"url\") || \"\";",
-"  var quality = reqUrl.searchParams.get(\"quality\") || \"720\";",
-"  if (!target) return new Response(JSON.stringify({ error: \"missing url\" }), { status: 400, headers: Object.assign({}, cors, {\"Content-Type\": \"application/json\"}) });",
-"  if (UPSTREAM) return Response.redirect(UPSTREAM.replace(/\\/+$/, \"\") + \"/download?url=\" + encodeURIComponent(target) + \"&quality=\" + encodeURIComponent(String(quality)), 302);",
-"  if (/\\.(mp4|webm|mov|m4v)(\\?|#|$)/i.test(target)) return Response.redirect(target, 302);",
-"  try {",
-"    var res = await fetch(target, { redirect: \"follow\" });",
-"    var ct = res.headers.get(\"content-type\") || \"\";",
-"    if (res.ok && (/video\\//.test(ct) || /octet-stream/.test(ct))) return Response.redirect(res.url, 302);",
-"  } catch (err) {}",
-"  return new Response(JSON.stringify({ error: \"not a direct video file - set UPSTREAM in this Worker code to your own extractor endpoint for platform pages\" }), { status: 502, headers: Object.assign({}, cors, {\"Content-Type\": \"application/json\"}) });",
-"}"
-].join("\n");
+var CM_WORKER_CODE=document.getElementById("clipsmeWorkerSource").textContent.trim();
 window.CM_WORKER_CODE=CM_WORKER_CODE;window.__cmWorkerCode=CM_WORKER_CODE;
 window.__cmWorkers=function(){return cmWorkerList()};
 var CM_PIPED=["https://pipedapi.kavin.rocks","https://pipedapi.adminforge.de","https://pipedapi.leptons.xyz","https://pipedapi-libre.kavin.rocks","https://pipedapi.reallyaweso.me"];

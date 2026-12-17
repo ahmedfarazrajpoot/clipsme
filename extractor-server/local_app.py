@@ -16,6 +16,11 @@ VERCEL_SITE = "https://clipsme.vercel.app"
 
 
 class LocalApp(server.ExtractorHandler):
+    def _cors_headers(self):
+        super()._cors_headers()
+        if self.from_site:
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+
     def parse_request(self):
         if not super().parse_request():
             return False
@@ -59,7 +64,8 @@ class LocalApp(server.ExtractorHandler):
             return
         data = file.read_bytes()
         self.send_response(200)
-        self.send_header("Content-Type", mimetypes.guess_type(file)[0] or "application/octet-stream")
+        content_type = "application/manifest+json" if file.suffix == ".webmanifest" else mimetypes.guess_type(file)[0]
+        self.send_header("Content-Type", content_type or "application/octet-stream")
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", "no-cache")
         self.end_headers()
@@ -67,7 +73,7 @@ class LocalApp(server.ExtractorHandler):
 
 
 if __name__ == "__main__":
-    with server.ThreadingHTTPServer(("127.0.0.1", 8787), LocalApp) as app:
+    with server.ExtractorHTTPServer(("127.0.0.1", 8787), LocalApp) as app:
         print(f"ClipsMe is running at {ORIGIN}/. Press Ctrl+C to stop.")
         if "--open" in sys.argv:
             webbrowser.open(ORIGIN + "/")
