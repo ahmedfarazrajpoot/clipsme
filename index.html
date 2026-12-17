@@ -31,7 +31,7 @@
    Download button looks dead. The download script at the bottom adopts
    window.__cmBIP and calls the real prompt from the button tap. */
 window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
-  extractorUrl:location.origin==="http://127.0.0.1:8787"?location.origin:"https://clipsme-extractor.onrender.com",
+  extractorUrl:location.origin==="http://127.0.0.1:8787"?location.origin:"https://clipsme-extractor-1.onrender.com",
   workerUrl:"",    /* optional custom *.workers.dev URL */
   youtubeApiKey:"", /* optional YouTube Data API v3 key for live Channel Stats */
   supabaseUrl:"",
@@ -1597,7 +1597,7 @@ body.cap-nav-hidden .cap-open{display:inline-flex}
   <div class="sec-head"><h2>Studio</h2><p>Paste a link or upload a file, press <b style="color:var(--gold2)">Get Clips</b> — done. Your clips appear in the Library right below.</p></div>
 
   <div class="panel">
-    <div class="status owner-only" id="studioExtReady" style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>⏳ Waking ClipsMe Extractor (<code>clipsme-extractor.onrender.com</code>)… Studio will show ready automatically.</span></div>
+    <div class="status owner-only" id="studioExtReady" style="margin:0 0 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap"><span>⏳ Waking ClipsMe Extractor (<code>clipsme-extractor-1.onrender.com</code>)… Studio will show ready automatically.</span></div>
     <div class="tabs" role="tablist" aria-label="Source">
       <button class="tab" id="tab-yt" role="tab" aria-selected="true">Paste a YouTube Link</button>
       <button class="tab" id="tab-upload" role="tab" aria-selected="false">Upload a Video File</button>
@@ -1891,14 +1891,14 @@ body.cap-nav-hidden .cap-open{display:inline-flex}
       <b style="color:var(--gold2)">YouTube / Platform MP4 Download Server (yt-dlp + FFmpeg)</b>
       <span class="pill warn" id="extServerPill">Waking Extractor…</span>
     </div>
-    <p style="color:var(--muted);font-size:.88rem;margin:6px 0 10px">ClipsMe uses our built-in Extractor Server (<code>https://clipsme-extractor.onrender.com</code>) automatically on every Download. You can also connect a local or custom <code>extractor-server/server.py</code> address below if needed.</p>
+    <p style="color:var(--muted);font-size:.88rem;margin:6px 0 10px">ClipsMe uses our built-in Extractor Server (<code>https://clipsme-extractor-1.onrender.com</code>) automatically on every Download. You can also connect a local or custom <code>extractor-server/server.py</code> address below if needed.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <input type="url" id="extServerUrl" placeholder="https://clipsme-extractor.onrender.com" style="flex:1;min-width:220px" aria-label="Extractor server URL">
+      <input type="url" id="extServerUrl" placeholder="https://clipsme-extractor-1.onrender.com" style="flex:1;min-width:220px" aria-label="Extractor server URL">
       <button class="btn small" id="extServerSave" type="button">Save &amp; Test</button>
       <button class="btn small ghost" id="extServerClear" type="button">Clear</button>
       <button class="btn small ghost" id="dlClipSheetBtn" type="button">⬇ Clip Sheet + Commands (.txt)</button>
     </div>
-    <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor.onrender.com</code>)… Downloads try it first automatically.</div>
+    <div class="status" id="extServerStatus" style="margin-top:10px">⏳ Waking primary Extractor Server (<code>https://clipsme-extractor-1.onrender.com</code>)… Downloads try it first automatically.</div>
     <p style="color:var(--muted);font-size:.82rem;margin:8px 0 0;line-height:1.5">If YouTube asks for verification, use the original file on the clip card. On a Windows PC with the ClipsMe project, you can also run <code>Start-ClipsMe.cmd</code> and open <a href="http://127.0.0.1:8787/">ClipsMe on this PC</a>.</p>
   </div>
   <div class="panel owner-only" id="extOwnerStatusCard" style="padding:16px 18px;margin-bottom:14px">
@@ -8352,7 +8352,7 @@ var dlAllBusy=false;
     try{sessionStorage.removeItem("cmOwnerToken")}catch(e){}
     if(owTokMsg)owTokMsg.textContent="Session token cleared.";
   });
-  var DEFAULT_EXT="https://clipsme-extractor.onrender.com";
+  var DEFAULT_EXT="https://clipsme-extractor-1.onrender.com";
   window.__cmUploadVideoInstead=function(){
     var tu=$("tab-upload");if(tu)tu.click();
     var stSec=$("studio");if(stSec)stSec.scrollIntoView({behavior:"smooth",block:"start"});
@@ -8514,7 +8514,7 @@ var dlAllBusy=false;
   });
   if(saveB)saveB.addEventListener("click",function(){
     var u=(inp?inp.value:"").trim().replace(/\/+$/,"");
-    if(!/^https?:\/\//.test(u)){syncExtUI("<b>Invalid URL:</b> paste e.g. <code>https://clipsme-extractor.onrender.com</code> or <code>http://127.0.0.1:8787</code>.",false);return}
+    if(!/^https?:\/\//.test(u)){syncExtUI("<b>Invalid URL:</b> paste e.g. <code>https://clipsme-extractor-1.onrender.com</code> or <code>http://127.0.0.1:8787</code>.",false);return}
     try{localStorage.setItem("cmExtractorUrl",u)}catch(e){}
     window.CM_EXTRACTOR_URL=u;
     syncExtUI("Testing <code>"+escapeHtml(u)+"/health</code>…");
@@ -11109,7 +11109,7 @@ function cmApiFetch(endpoint,query){
   if(key){
     reqPromise=fetch("https://www.googleapis.com/youtube/v3/"+endpoint+"?"+query,{headers:{"X-Goog-Api-Key":key}});
   }else if(window.__cmServerYtApiReady){
-    var base=(window.__cmServerYtApiBase||window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||"https://clipsme-extractor.onrender.com").replace(/\/+$/,"");
+    var base=(window.__cmServerYtApiBase||window.CM_EXTRACTOR_URL||(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)||"https://clipsme-extractor-1.onrender.com").replace(/\/+$/,"");
     reqPromise=fetch(base+"/yt-api?endpoint="+encodeURIComponent(endpoint)+"&"+query,{cache:"no-store"});
   }else{
     return Promise.reject(new Error("API key not connected — add it in Owner Mode."));
@@ -15187,13 +15187,13 @@ function detectLink(u){
    stay an OPTIONAL top-reliability extra, never a requirement. ---------- */
 /* Centralized production settings — paste your deployed HTTPS URLs here before publishing */
 window.CM_SITE_CONFIG=window.CM_SITE_CONFIG||{
-  extractorUrl:"https://clipsme-extractor.onrender.com", /* primary yt-dlp extractor URL */
+  extractorUrl:"https://clipsme-extractor-1.onrender.com", /* primary yt-dlp extractor URL */
   workerUrl:"",    /* optional custom *.workers.dev URL */
   youtubeApiKey:"" /* optional YouTube Data API v3 key for live Channel Stats */
 };
 try{if(localStorage.getItem("cmTheme")==="light")document.documentElement.setAttribute("data-theme","light")}catch(e){}
 try{if(window.CM_SITE_CONFIG.youtubeApiKey&&!localStorage.getItem("ytKey"))localStorage.setItem("ytKey",window.CM_SITE_CONFIG.youtubeApiKey)}catch(e){}
-var CM_DL_SERVER=((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?window.CM_SITE_CONFIG.extractorUrl.trim():"")||"https://clipsme-extractor.onrender.com";
+var CM_DL_SERVER=((window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.extractorUrl)?window.CM_SITE_CONFIG.extractorUrl.trim():"")||"https://clipsme-extractor-1.onrender.com";
 var CM_DEFAULT_WORKER=(window.CM_SITE_CONFIG&&window.CM_SITE_CONFIG.workerUrl?window.CM_SITE_CONFIG.workerUrl.trim():"")||["https://clipsme","-downloader",".abduljawadwains",".workers",".dev"].join("");
 var CM_WORKERS=[CM_DEFAULT_WORKER];
 var CM_WORKERS_SAVED_KEY="cmWorkers";
