@@ -1,7 +1,7 @@
 const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {execFileSync:run}=require('node:child_process');
 const test=+process.argv[2],pass=+process.env.AUDIT_PASS;
-const site="https://clipsme.vercel.app",pc="http://127.0.0.1:8787",cloud="https://clipsme-extractor.onrender.com";
+const site="https://clipsme.vercel.app",pc="http://127.0.0.1:8787",cloud="https://clipsme-extractor-1.onrender.com";
 const key="abcdefghijk",other="12345678901";
 (async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'cm-player-'));
@@ -9,6 +9,7 @@ const key="abcdefghijk",other="12345678901";
  const browser=await require('playwright-core').chromium.launch({channel:'chrome',headless:true});
  try{
   const p=await browser.newPage(),errors=[],requests=[],files=[],thumbs=[];
+  let allowPreview=test!==72||pass===1;
   await p.context().grantPermissions(['local-network-access'],{origin:site});
   p.on('pageerror',e=>errors.push(e.message));
   p.on('download',d=>files.push(d.suggestedFilename()));
@@ -46,6 +47,7 @@ const key="abcdefghijk",other="12345678901";
    if(u.pathname==='/health')return r.fulfill({headers,json:{ok:true,ffmpegClip:true}});
    if(u.pathname!=='/download')return r.abort();
    requests.push([u.origin,u.searchParams.get('start')]);
+   if(!allowPreview)return r.fulfill({status:403,headers,json:{code:"youtube_region_unavailable"}});
    if(test===68&&pass===2&&u.searchParams.get('url').endsWith(key))return r.fulfill({status:403,headers,json:{code:"youtube_region_unavailable"}});
    return r.fulfill({headers:{...headers,'X-ClipsMe-Trimmed':'1'},path:source,contentType:'video/mp4'});
   });
@@ -80,10 +82,17 @@ const key="abcdefghijk",other="12345678901";
    assert.ok(data[0].includes(pass===1?'hqdefault':'maxresdefault')&&data[1]>120);
   }else if(test===72){
    await p.locator('#clipGrid .lib-yt-wrap button').first().click({timeout:6000});
+    if(pass===2){
+      const player=p.locator('#clipGrid');
+      await player.getByRole('status').filter({hasText:'The preview is unavailable in the extractor’s region.'}).waitFor({timeout:20000});
+      allowPreview=true;
+      await player.getByRole('button',{name:'Retry preview'}).click();
+    }
    const v=p.locator('#clipGrid video').first();
    await v.waitFor({state:'attached',timeout:25000});
    await p.waitForFunction(()=>document.querySelector('#clipGrid video')?.readyState>=2,null,{timeout:6000});
-   assert.equal(requests.length,1);assert.deepEqual(requests[0],[cloud,'60.00']);
+    if(pass===1)assert.equal(requests.length,1);
+    assert.deepEqual(requests.at(-1),[cloud,'60.00']);
   }else throw Error('test number');
   assert.deepEqual(errors,[]);
  }finally{await browser.close();fs.rmSync(dir,{recursive:true,force:true})}
