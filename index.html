@@ -6850,7 +6850,7 @@ function renderClips(){
     var du=document.createElement("span");du.className="dur";du.textContent=fmt(c.end-c.start)+" • "+c.ratio;thumb.appendChild(du);
     card.appendChild(thumb);
     var body=document.createElement("div");body.className="body";
-    body.innerHTML="<h3>"+escapeHtml(c.hookTitle||c.title)+"</h3><div class='meta'>"+fmt(c.start)+" → "+fmt(c.end)+" • "+frameLabel(c.ratio,c.crop)+(c.batch?" • from "+escapeHtml(c.batch):"")+"</div>"+(c.ratio==="9:16"?"<div class='cropmeta' title='FFmpeg: "+escapeHtml((c.crop||cmCrop916(1920,1080)).ffmpeg)+"'>✂ "+escapeHtml(cmCropLine(c))+(c.split?"<br>"+escapeHtml(cmSplitLine(c)):"")+"</div>":"")+"<div class='cap'>“"+escapeHtml(c.caption)+"”</div>";
+    body.innerHTML="<h3>"+escapeHtml(c.hookTitle||c.title)+"</h3><div class='meta'>"+fmt(c.start)+" → "+fmt(c.end)+" • "+frameLabel(c.ratio,c.crop)+(c.batch?" • from "+escapeHtml(c.batch):"")+"</div>"+(c.ratio==="9:16"?"<div class='cropmeta' title='FFmpeg: "+escapeHtml((c.crop||cmCrop916(1920,1080)).ffmpeg)+"'>✂ "+escapeHtml(cmCropLine(c))+(c.split?"<br>"+escapeHtml(cmSplitLine(c)):"")+"</div>":"")+(c.caption?"<div class='cap'>“"+escapeHtml(c.caption)+"”</div>":"");
     if(cmCaptionsOn()){
       var cc=document.createElement("div");cc.className="meta";
       cc.textContent=c.manualCaption?"CC · Custom caption":c.captionCues&&c.captionCues.length?"CC · "+c.captionCues.length+" timed lines":"CC · No timed lines yet. Add a transcript or edit this clip.";
@@ -9089,7 +9089,7 @@ function genPrompts(silent){
   $("masterPrompt").textContent=master;state.prompts=[master];
   var box=$("clipPrompts");box.innerHTML="";
   state.clips.forEach(function(c){
-    var p="CLIP "+c.n+" PROMPT ("+fmt(c.start)+"–"+fmt(c.end)+", "+c.ratio+")\nCreate a "+Math.round(c.end-c.start)+"-second video: "+c.title.replace(/^Clip \d+ — /,"")+". Mode: "+(c.mode==="game"?"Gaming — action first, face cam over gameplay":c.mode==="sport"?"Sports — peak action kept centred, crowd energy up":"Talk / Podcast — clear storytelling, speaker framed centre")+". Scene: recreate the moment at "+fmt(c.start)+" of the source video. Caption on screen: “"+c.caption+"”."+charSentence()+" Camera: start tight on the subject, slow push-in, cut on the strongest word. Ending: freeze on the reaction, gold ClipsMe end card.";
+    var p="CLIP "+c.n+" PROMPT ("+fmt(c.start)+"–"+fmt(c.end)+", "+c.ratio+")\nCreate a "+Math.round(c.end-c.start)+"-second video: "+c.title.replace(/^Clip \d+ — /,"")+". Mode: "+(c.mode==="game"?"Gaming — action first, face cam over gameplay":c.mode==="sport"?"Sports — peak action kept centred, crowd energy up":"Talk / Podcast — clear storytelling, speaker framed centre")+". Scene: recreate the moment at "+fmt(c.start)+" of the source video."+(c.caption?(" Caption on screen: “"+c.caption+"”."):"")+charSentence()+" Camera: start tight on the subject, slow push-in, cut on the strongest word. Ending: freeze on the reaction, gold ClipsMe end card.";
     state.prompts.push(p);
     var wrap=document.createElement("div");
     wrap.innerHTML="<label class='flabel' style='margin-top:0'>Clip "+c.n+" prompt</label>";
@@ -11568,10 +11568,11 @@ function cmRenderVideoCard(v,box){
       .then(function(res){
         if(!res)return;
         var html="<div class='search-list'>";
+        var decodeYt=function(s){return String(s||"").replace(/&#(\d+);/g,function(_,n){var code=parseInt(n,10);return code?String.fromCharCode(code):""}).replace(/&#x([0-9a-f]+);/gi,function(_,h){var code=parseInt(h,16);return code?String.fromCharCode(code):""}).replace(/&quot;/g,'"').replace(/&#39;|&apos;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&amp;/g,"&")};
         res.items.forEach(function(x,i){
           var sn=x.snippet||{},v=res.byId[x.id.videoId]||{},vs=v.statistics||{},cd=v.contentDetails||{};
           var thumb=(sn.thumbnails&&(sn.thumbnails.maxres||sn.thumbnails.high||sn.thumbnails.medium||sn.thumbnails.default))?(sn.thumbnails.maxres||sn.thumbnails.high||sn.thumbnails.medium||sn.thumbnails.default).url:"";
-          html+="<div class='search-item'>"+(thumb?"<img src='"+esc(thumb)+"' alt=''>":"")+"<div><b>"+(i+1)+". "+esc(sn.title||"")+"</b><small>"+esc(sn.channelTitle||"")+" · "+(sn.publishedAt?new Date(sn.publishedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"")+(vs.viewCount!==undefined?" · <b style='color:var(--gold2)'>"+fmtNum(parseInt(vs.viewCount,10))+" views</b>":"")+(cd.duration?" · "+cmIsoDuration(cd.duration):"")+"</small><small>"+esc((sn.description||"").slice(0,140))+"</small></div></div>";
+          html+="<div class='search-item'>"+(thumb?"<img src='"+esc(thumb)+"' alt=''>":"")+"<div><b>"+(i+1)+". "+esc(decodeYt(sn.title||""))+"</b><small>"+esc(decodeYt(sn.channelTitle||""))+" · "+(sn.publishedAt?new Date(sn.publishedAt).toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}):"")+(vs.viewCount!==undefined?" · <b style='color:var(--gold2)'>"+fmtNum(parseInt(vs.viewCount,10))+" views</b>":"")+(cd.duration?" · "+cmIsoDuration(cd.duration):"")+"</small><small>"+esc(decodeYt((sn.description||"").slice(0,140)))+"</small></div></div>";
         });
         html+="</div>";
         box.innerHTML=html;
@@ -12737,7 +12738,7 @@ var LANGS={
 };
 var vo={clips:[],sel:-1,lang:"en",voices:[],playing:false,mode:null,timer:null,runId:0,scripts:null};
 function setVoStatus(html){var s=$("voStatus");if(s)s.innerHTML=html}
-function clipLabel(c,i){return "Clip "+(c.n||(i+1))+" — "+(c.title||"Untitled clip")+" ("+fmt(c.start)+" → "+fmt(c.end)+")"}
+function clipLabel(c,i){var cleanT=String(c.title||"Untitled clip").replace(/^Clip \d+\s*[—–-]\s*/i,"");return "Clip "+(c.n||(i+1))+" — "+(cleanT||"Untitled clip")+" ("+fmt(c.start)+" → "+fmt(c.end)+")"}
 function currentClip(){return vo.sel>=0&&vo.sel<vo.clips.length?vo.clips[vo.sel]:null}
 
 /* ---------- clip intake ---------- */
@@ -13220,7 +13221,8 @@ function renderRows(){
       stats="<div class='an-meta'>Not posted yet — post it, then log its real numbers in the form below and its views, engagement and CTR land right here.</div>";
     }
     var row=document.createElement("div");row.className="an-row";
-    row.innerHTML="<h4>Clip "+c.n+" — "+esc(c.title)+"</h4>"
+    var cleanAnT=String(c.title||"").replace(/^Clip \d+\s*[—–-]\s*/i,"");
+    row.innerHTML="<h4>Clip "+c.n+(cleanAnT?(" — "+esc(cleanAnT)):"")+"</h4>"
       +"<div class='an-meta'>"+fmtT(c.start)+" → "+fmtT(c.end)+" · "+Math.round(c.end-c.start)+"s"+(c.ratio?" · "+esc(c.ratio):"")+"</div>"
       +"<div class='an-bar'><i style='width:"+Math.max(0,Math.min(100,(+c.score||0)/99*100))+"%'></i></div>"
       +"<div class='an-meta'><span class='an-chip'>Virality "+(+c.score||0)+"/99</span><span class='an-chip'>"+tierFor(c.score)+"</span>"+(c.why?"<span>"+esc(c.why)+"</span>":"")+"</div>"
@@ -13293,7 +13295,7 @@ function fillLogClips(){
   var prev=sel.value;sel.innerHTML="";
   if(!an.clips.length){var o=document.createElement("option");o.value="";o.textContent="No clips yet — create clips in the Studio first";sel.appendChild(o);sel.disabled=true;return}
   sel.disabled=false;
-  an.clips.forEach(function(c,i){var o=document.createElement("option");o.value=""+i;o.textContent="Clip "+c.n+" — "+(c.title||"")+" ("+fmtT(c.start)+" → "+fmtT(c.end)+")";sel.appendChild(o)});
+  an.clips.forEach(function(c,i){var o=document.createElement("option");o.value=""+i;var cleanLogT=String(c.title||"").replace(/^Clip \d+\s*[—–-]\s*/i,"");o.textContent="Clip "+c.n+(cleanLogT?(" — "+cleanLogT):"")+" ("+fmtT(c.start)+" → "+fmtT(c.end)+")";sel.appendChild(o)});
   var i,chosen=false;
   if(an.pickKey){for(i=0;i<an.clips.length;i++){if(keyOf(an.clips[i])===an.pickKey){sel.value=""+i;chosen=true;break}}}
   if(!chosen&&prev!==""&&+prev<an.clips.length)sel.value=prev;
